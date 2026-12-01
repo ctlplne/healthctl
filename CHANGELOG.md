@@ -13,6 +13,13 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Background sections and review of systems (`background-development-v1`, development content)
+- A full interview asks six more background topics: hospital stays, traditional and home remedies, family conditions, tobacco, alcohol and work. Medicine and allergy prompts ask for more detail. Each topic can be answered "none" or skipped, and the interview shows the section and progress.
+- Answers to the family question are read as about relatives, so a relative's condition can't become the user's finding or warning.
+- A tick-box review of eight body systems closes a full interview. Ticked symptoms are recorded by the app and screened like typed words.
+- Background topics and system lists live in `internal/clinical/content/background.json` and appear on the review sheet.
+- Short, return, report-first and demonstration visits are unchanged.
+
 ### Clinical content files
 - Each kind of concern's checklist (required details, safety questions, dangerous causes, model guidance) moved from Go code to one file under `internal/clinical/content/pathways/`. The content itself is unchanged, and the same checks run.
 - [docs/clinical-content.md](docs/clinical-content.md) is a generated review sheet for clinicians; a test fails if it differs from the files.

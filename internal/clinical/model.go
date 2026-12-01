@@ -166,7 +166,7 @@ func (e *Encounter) Accept(task string, p Proposal, meta ModelMeta, emergency st
 					}
 				}
 			}
-		case (p.Action == "review" || overBudget) && !e.Focused && e.ReturnSource == "" && len(e.Answers) < 64 && (e.askOpeningDetail(in) || e.askNextBackground() || e.askNextRedFlag() || e.askNextGap()):
+		case (p.Action == "review" || overBudget) && !e.Focused && e.ReturnSource == "" && len(e.Answers) < 64 && (e.askOpeningDetail(in) || e.askNextBackground() || e.askNextRedFlag() || e.askNextGap() || e.askNextSystem()):
 		default:
 			e.State = "history_review"
 		}
@@ -389,6 +389,9 @@ func validateFinding(in Input, f FindingProposal) error {
 		if topic := backgroundFor(a.Question); topic != nil && (f.Status != "explicitly_denied" || !topic.acceptsDenial(f.Concept)) {
 			return reasonErr(ReasonBackgroundScope, "A background denial applies only to the question the user answered")
 		}
+	}
+	if tickedSystems(a) {
+		return reasonErr(ReasonScreenAnswer, "The application records ticked symptoms itself")
 	}
 	if a.Kind == "screen" {
 		return reasonErr(ReasonScreenAnswer, "The emergency screen cannot establish other clinical findings")

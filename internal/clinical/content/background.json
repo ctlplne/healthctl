@@ -1,0 +1,327 @@
+{
+  "version": "background-development-v1",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "topics": [
+    {
+      "id": "medicines",
+      "section": "Medicines and allergies",
+      "extended": false,
+      "subject": "self",
+      "question": "What medicines or supplements do you take?",
+      "reason": "What you take can change how we understand your symptoms.",
+      "entryLabel": "Add a medicine or supplement",
+      "hint": "Give the name and, if you know them, the dose, how often you take it and since when. A name or what you take it for is enough to start.",
+      "none": "I take no medicines or supplements.",
+      "concept": "Current medicine or supplement use",
+      "aliases": [
+        "What medicines and supplements do you take?",
+        "What medications and supplements do you take?",
+        "Are you taking any medicines or supplements?"
+      ],
+      "denials": [
+        "medication use",
+        "current medications",
+        "medicines",
+        "medications",
+        "supplement use",
+        "supplements"
+      ]
+    },
+    {
+      "id": "allergies",
+      "section": "Medicines and allergies",
+      "extended": false,
+      "subject": "self",
+      "question": "What allergies do you know you have?",
+      "reason": "Knowing what has caused a reaction can help explain a new symptom.",
+      "entryLabel": "Add an allergy",
+      "hint": "Say what caused the reaction and what happened, for example a rash, swelling or trouble breathing. Use the name you know.",
+      "none": "No known allergies.",
+      "concept": "Known allergies",
+      "aliases": [
+        "Do you have any known allergies?",
+        "Do you have any allergies?",
+        "What allergies do you have?"
+      ],
+      "denials": [
+        "allergy",
+        "allergies",
+        "known allergies"
+      ]
+    },
+    {
+      "id": "conditions",
+      "section": "Past health",
+      "extended": false,
+      "subject": "self",
+      "question": "What ongoing health conditions do you have?",
+      "reason": "An existing condition can change which follow-up questions matter.",
+      "entryLabel": "Add a condition",
+      "hint": "A name or short description is enough.",
+      "none": "I have no known ongoing health conditions.",
+      "concept": "Known ongoing health conditions",
+      "aliases": [
+        "Do you have any ongoing health conditions?",
+        "What chronic conditions do you have?"
+      ],
+      "denials": [
+        "ongoing health conditions",
+        "chronic conditions",
+        "known ongoing health conditions",
+        "chronic medical conditions"
+      ]
+    },
+    {
+      "id": "operations",
+      "section": "Past health",
+      "extended": false,
+      "subject": "self",
+      "question": "What operations have you had in the past?",
+      "reason": "An earlier operation may help explain a change you are noticing now.",
+      "entryLabel": "Add an operation",
+      "hint": "Use your own words for the operation. An approximate date is fine if you remember.",
+      "none": "I have had no operations.",
+      "concept": "Past operations",
+      "aliases": [
+        "Have you had any operations?",
+        "Have you had any surgeries?",
+        "What surgeries have you had?"
+      ],
+      "denials": [
+        "operations",
+        "previous operations",
+        "past operations",
+        "surgery",
+        "surgical history",
+        "previous surgery"
+      ]
+    },
+    {
+      "id": "hospital_stays",
+      "section": "Past health",
+      "extended": true,
+      "subject": "self",
+      "question": "Have you ever stayed in hospital overnight, and what for?",
+      "reason": "An earlier hospital stay can matter for what is happening now.",
+      "entryLabel": "Add a hospital stay",
+      "hint": "Say what it was for and roughly when.",
+      "none": "I have never stayed in hospital overnight.",
+      "concept": "Past hospital stays",
+      "aliases": [
+        "Have you ever been admitted to hospital?",
+        "Have you had any hospital stays?"
+      ],
+      "denials": [
+        "hospital stays",
+        "past hospital stays",
+        "hospital admissions",
+        "hospitalizations"
+      ]
+    },
+    {
+      "id": "remedies",
+      "section": "Medicines and allergies",
+      "extended": true,
+      "subject": "self",
+      "question": "What traditional, herbal or home remedies do you use?",
+      "reason": "Remedies bought without a prescription can affect symptoms and other medicines.",
+      "entryLabel": "Add a remedy",
+      "hint": "Include Ayurvedic, homeopathic and herbal remedies, and anything bought without a prescription. Use the name you know.",
+      "none": "I use no traditional or home remedies.",
+      "concept": "Traditional, herbal or home remedy use",
+      "aliases": [
+        "Do you use any traditional or herbal remedies?",
+        "Do you take any home remedies?"
+      ],
+      "denials": [
+        "traditional remedies",
+        "herbal remedies",
+        "home remedies",
+        "remedy use"
+      ]
+    },
+    {
+      "id": "family",
+      "section": "Family",
+      "extended": true,
+      "subject": "family",
+      "question": "What health conditions run in your close family?",
+      "reason": "Conditions in parents, brothers, sisters or children can change what your clinician considers.",
+      "entryLabel": "Add a family condition",
+      "hint": "Say who has or had it, for example “my mother has diabetes”.",
+      "none": "No known conditions in my close family.",
+      "concept": "Known conditions in close family",
+      "aliases": [
+        "Does anything run in your family?",
+        "Do any health conditions run in your family?",
+        "What is your family history?"
+      ],
+      "denials": [
+        "family history",
+        "family conditions",
+        "conditions in close family",
+        "known conditions in close family"
+      ]
+    },
+    {
+      "id": "tobacco",
+      "section": "Lifestyle",
+      "extended": true,
+      "subject": "self",
+      "question": "Do you smoke or chew tobacco, or did you in the past?",
+      "reason": "Tobacco in any form changes the risk of several conditions.",
+      "entryLabel": "Describe my tobacco use",
+      "hint": "Say what you use (for example cigarettes, bidis, gutka or paan with tobacco), how much, and for how long. Say if you have stopped.",
+      "none": "I have never used tobacco.",
+      "concept": "Tobacco use",
+      "aliases": [
+        "Do you smoke?",
+        "Do you use tobacco?",
+        "Have you ever smoked?"
+      ],
+      "denials": [
+        "tobacco use",
+        "smoking",
+        "tobacco",
+        "smoking history"
+      ]
+    },
+    {
+      "id": "alcohol",
+      "section": "Lifestyle",
+      "extended": true,
+      "subject": "self",
+      "question": "How much alcohol do you drink in a typical week?",
+      "reason": "Alcohol can affect symptoms, medicines and test results.",
+      "entryLabel": "Describe what I drink",
+      "hint": "Say what you drink and roughly how much in a week.",
+      "none": "I do not drink alcohol.",
+      "concept": "Alcohol use",
+      "aliases": [
+        "Do you drink alcohol?",
+        "How much alcohol do you drink?"
+      ],
+      "denials": [
+        "alcohol use",
+        "alcohol",
+        "drinking"
+      ]
+    },
+    {
+      "id": "occupation",
+      "section": "Lifestyle",
+      "extended": true,
+      "subject": "self",
+      "question": "What work do you do, or what did you do most recently?",
+      "reason": "Work can involve exposures or strain that explain a symptom.",
+      "entryLabel": "Describe my work",
+      "hint": "Say what the work involves day to day.",
+      "none": "I am not working and have not worked.",
+      "concept": "Occupation",
+      "aliases": [
+        "What is your occupation?",
+        "What do you do for work?"
+      ],
+      "denials": [
+        "occupation",
+        "work",
+        "employment"
+      ]
+    }
+  ],
+  "systemsQuestion": "In the past month, have you had any of these? Tick all that apply.",
+  "systemsReason": "A quick check of other parts of the body can bring out something related that has not come up yet.",
+  "systemsNone": "None of these",
+  "systems": [
+    {
+      "id": "general",
+      "label": "General",
+      "items": [
+        "Fever",
+        "Unplanned weight loss",
+        "Night sweats",
+        "Unusual tiredness",
+        "Loss of appetite"
+      ]
+    },
+    {
+      "id": "head",
+      "label": "Head, eyes, ears, nose and throat",
+      "items": [
+        "Headaches",
+        "A change in vision",
+        "Hearing loss or ringing in the ears",
+        "Sore throat",
+        "Blocked or runny nose"
+      ]
+    },
+    {
+      "id": "chest",
+      "label": "Chest and heart",
+      "items": [
+        "Cough",
+        "Shortness of breath",
+        "Chest pain",
+        "Palpitations",
+        "Swollen ankles"
+      ]
+    },
+    {
+      "id": "digestive",
+      "label": "Stomach and bowels",
+      "items": [
+        "Nausea or vomiting",
+        "Abdominal pain",
+        "Heartburn",
+        "Diarrhea",
+        "Constipation",
+        "Blood in the stool"
+      ]
+    },
+    {
+      "id": "urinary",
+      "label": "Urinary",
+      "items": [
+        "Pain when passing urine",
+        "Passing urine more often",
+        "Blood in the urine",
+        "Trouble starting or stopping the flow"
+      ]
+    },
+    {
+      "id": "movement",
+      "label": "Muscles, joints and skin",
+      "items": [
+        "Joint pain or swelling",
+        "Back pain",
+        "Muscle weakness",
+        "A rash",
+        "A new lump"
+      ]
+    },
+    {
+      "id": "nerves",
+      "label": "Nerves",
+      "items": [
+        "Dizziness",
+        "Fainting",
+        "Numbness or tingling",
+        "Tremor",
+        "Memory problems"
+      ]
+    },
+    {
+      "id": "mood",
+      "label": "Mood and sleep",
+      "items": [
+        "Low mood",
+        "Worry or anxiety",
+        "Trouble sleeping"
+      ]
+    }
+  ]
+}

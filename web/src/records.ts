@@ -52,6 +52,10 @@ export type QuestionsSource = {
   key?: string
   entryLabel?: string
   answerHint?: string
+  // The part of the history an app question belongs to, with its position.
+  section?: string
+  // The user can tick several choices; the last choice is "none of these".
+  multiple?: boolean
   documentId: string
   rowId: string
   reviewId: string

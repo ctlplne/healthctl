@@ -59,3 +59,11 @@ All of this is development content. It has not been clinically reviewed.
 - **Four more question types.** Whether it spreads (radiation), a 0 to 10 rating at its worst (intensity), how long each episode lasts (duration) and how often it happens (frequency). The model can choose them, and the app can require them.
 - **Longer checklists.** Headache now also requires location and intensity; abdominal concerns character and radiation; dizziness duration; bowel changes frequency. Histories recorded under `adult-development-v4` keep that version.
 
+## Background version background-development-v1: more background topics and a review of systems
+
+All of this is development content in `content/background.json`. It has not been clinically reviewed.
+
+- **Six more background topics** in a full interview: past hospital stays; traditional, herbal or home remedies; conditions in close family; tobacco, smoked or chewed; alcohol; and work. The medicine prompt now asks for dose, frequency and start, and the allergy prompt for what the reaction was. Short, return, report-first and demonstration visits keep the original four topics.
+- **Family answers are about relatives.** A symptom or condition written in answer to the family question is read as someone else's: it raises no warning about the user, opens no checklist, and a finding from it must have the subject `family`. A clause that says "I" or "my" (other than "my mother" and the like) is still read as the user's own and is screened as usual. This is a deliberate exception to "a bare urgent phrase is the user's own": in that box a bare "stroke" is far more likely a relative's.
+- **Review of systems.** At the end of a full interview the app asks about eight body systems, one at a time, as tick boxes ending in "None of these". Each ticked symptom is recorded by the app as the user's own report for the past month, and the answer goes through the urgent screen exactly as the same words typed would. "None of these" is recorded as one denial that names the listed symptoms. The model may not add findings to a ticked answer. A ticked symptom does not start that symptom's checklist; whether it should is an open clinical question.
+

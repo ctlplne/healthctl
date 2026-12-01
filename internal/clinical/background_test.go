@@ -68,7 +68,13 @@ func TestGuidedHistoryFromSparseConcernToCorrectedExport(t *testing.T) {
 	apply(t, e, Command{Action: "answer", Text: "I notice it when I stand up."})
 	turn(t, e, Proposal{Action: "review"})
 	var medication Answer
-	for i, choice := range []string{backgroundTopics[0].none, "Not sure", "N/A", "I prefer not to answer."} {
+	// The first four topics get one answer of each kind; the topics a full
+	// interview adds are left as "Not sure".
+	choices := []string{backgroundTopics[0].none, "Not sure", "N/A", "I prefer not to answer."}
+	for len(choices) < len(backgroundTopics) {
+		choices = append(choices, "Not sure")
+	}
+	for i, choice := range choices {
 		topic := backgroundTopics[i]
 		if e.State != "interviewing" || e.Question != topic.question || e.Pending != "" || e.QuestionSource.Reason == "" {
 			t.Fatalf("topic %d: %q, %q", i, e.State, e.Question)
@@ -88,6 +94,13 @@ func TestGuidedHistoryFromSparseConcernToCorrectedExport(t *testing.T) {
 			t.Fatalf("expected the app's own question before review, got %q (%s)", e.Question, e.State)
 		}
 		apply(t, e, Command{Action: "answer", Text: reply})
+	}
+	// Then the review of systems, one body system at a time.
+	for _, sys := range bodySystems {
+		if e.State != "interviewing" || systemSource(e.QuestionSource) != sys.id || e.Pending != "" || !e.QuestionSource.Multiple {
+			t.Fatalf("expected the %s review-of-systems question, got %q (%s)", sys.id, e.Question, e.State)
+		}
+		apply(t, e, Command{Action: "answer", Text: "Not sure"})
 	}
 	turn(t, e, Proposal{Action: "review"})
 	if e.State != "history_review" || len(e.Facts) != 1 || e.Facts[0].Status != "explicitly_denied" || e.Facts[0].Concept != backgroundTopics[0].concept {

@@ -28,7 +28,7 @@ func matchPathways(answers []Answer) []Pathway {
 	for _, p := range pathways {
 		found := false
 		for _, a := range answers {
-			if !a.Active || a.SourceOutdated || a.Kind == "screen" || pastEvent(a) {
+			if !a.Active || a.SourceOutdated || a.Kind == "screen" || pastEvent(a) || systemSource(a.QuestionSource) != "" {
 				continue
 			}
 			for _, span := range p.concern.FindAllStringIndex(a.Text, -1) {

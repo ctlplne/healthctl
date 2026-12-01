@@ -219,3 +219,85 @@ When a user has more than one concern, the app names this one as “your dizzine
 **Words that select this checklist** (technical pattern)
 
 `(?i)\b(dizz(?:y|iness)|vertigo|lightheaded(?:ness)?|light-headed|off.balance)\b`
+
+## Background questions
+
+File: `background.json`, version `background-development-v1`. Review: **development, not clinically reviewed**.
+
+The app asks these in every guided history. Each can be answered with the listed "none" answer, in the user's own words, or skipped. Topics marked *full interview only* are left out of short, return, report-first and demonstration visits.
+
+**Medicines and allergies: What medicines or supplements do you take?**
+
+- Prompt shown with the answer box: “Give the name and, if you know them, the dose, how often you take it and since when. A name or what you take it for is enough to start.”
+- One-tap answer: “I take no medicines or supplements.”
+- Why the app says it asks: “What you take can change how we understand your symptoms.”
+
+**Medicines and allergies: What allergies do you know you have?**
+
+- Prompt shown with the answer box: “Say what caused the reaction and what happened, for example a rash, swelling or trouble breathing. Use the name you know.”
+- One-tap answer: “No known allergies.”
+- Why the app says it asks: “Knowing what has caused a reaction can help explain a new symptom.”
+
+**Past health: What ongoing health conditions do you have?**
+
+- Prompt shown with the answer box: “A name or short description is enough.”
+- One-tap answer: “I have no known ongoing health conditions.”
+- Why the app says it asks: “An existing condition can change which follow-up questions matter.”
+
+**Past health: What operations have you had in the past?**
+
+- Prompt shown with the answer box: “Use your own words for the operation. An approximate date is fine if you remember.”
+- One-tap answer: “I have had no operations.”
+- Why the app says it asks: “An earlier operation may help explain a change you are noticing now.”
+
+**Past health: Have you ever stayed in hospital overnight, and what for?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say what it was for and roughly when.”
+- One-tap answer: “I have never stayed in hospital overnight.”
+- Why the app says it asks: “An earlier hospital stay can matter for what is happening now.”
+
+**Medicines and allergies: What traditional, herbal or home remedies do you use?** *(full interview only)*
+
+- Prompt shown with the answer box: “Include Ayurvedic, homeopathic and herbal remedies, and anything bought without a prescription. Use the name you know.”
+- One-tap answer: “I use no traditional or home remedies.”
+- Why the app says it asks: “Remedies bought without a prescription can affect symptoms and other medicines.”
+
+**Family: What health conditions run in your close family?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say who has or had it, for example “my mother has diabetes”.”
+- One-tap answer: “No known conditions in my close family.”
+- Why the app says it asks: “Conditions in parents, brothers, sisters or children can change what your clinician considers.”
+- Answers are read as being about relatives, not the user, unless the user writes “I” or “my”.
+
+**Lifestyle: Do you smoke or chew tobacco, or did you in the past?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say what you use (for example cigarettes, bidis, gutka or paan with tobacco), how much, and for how long. Say if you have stopped.”
+- One-tap answer: “I have never used tobacco.”
+- Why the app says it asks: “Tobacco in any form changes the risk of several conditions.”
+
+**Lifestyle: How much alcohol do you drink in a typical week?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say what you drink and roughly how much in a week.”
+- One-tap answer: “I do not drink alcohol.”
+- Why the app says it asks: “Alcohol can affect symptoms, medicines and test results.”
+
+**Lifestyle: What work do you do, or what did you do most recently?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say what the work involves day to day.”
+- One-tap answer: “I am not working and have not worked.”
+- Why the app says it asks: “Work can involve exposures or strain that explain a symptom.”
+
+## Review of systems
+
+File: `background.json`. Review: **development, not clinically reviewed**.
+
+Asked at the end of a full interview, one body system at a time, as tick boxes: “In the past month, have you had any of these? Tick all that apply.” Each list ends with “None of these”. A ticked symptom is recorded as the user's own report for the past month and goes through the urgent screen like typed words. It does not start that symptom's checklist.
+
+- **General:** Fever; Unplanned weight loss; Night sweats; Unusual tiredness; Loss of appetite
+- **Head, eyes, ears, nose and throat:** Headaches; A change in vision; Hearing loss or ringing in the ears; Sore throat; Blocked or runny nose
+- **Chest and heart:** Cough; Shortness of breath; Chest pain; Palpitations; Swollen ankles
+- **Stomach and bowels:** Nausea or vomiting; Abdominal pain; Heartburn; Diarrhea; Constipation; Blood in the stool
+- **Urinary:** Pain when passing urine; Passing urine more often; Blood in the urine; Trouble starting or stopping the flow
+- **Muscles, joints and skin:** Joint pain or swelling; Back pain; Muscle weakness; A rash; A new lump
+- **Nerves:** Dizziness; Fainting; Numbness or tingling; Tremor; Memory problems
+- **Mood and sleep:** Low mood; Worry or anxiety; Trouble sleeping

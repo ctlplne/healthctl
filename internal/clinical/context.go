@@ -20,11 +20,17 @@ type textSource int
 const (
 	fromUser    textSource = iota // the user's own words, or a document about the user
 	fromWitness                   // someone describing the user
+	aboutFamily                   // the user answering the app's family-history question
 )
 
 func sourceOf(a Answer) textSource {
 	if a.Kind == "witness" {
 		return fromWitness
+	}
+	if a.Kind == "reply" {
+		if t := backgroundFor(a.Question); t != nil && t.family {
+			return aboutFamily
+		}
 	}
 	return fromUser
 }
@@ -449,7 +455,7 @@ func otherAt(text string, toks []token, start, end int, src textSource) bool {
 				isOther = true
 			}
 		case thirdPronouns[t.word]:
-			marks, isOther = true, src == fromUser
+			marks, isOther = true, src != fromWitness
 		case relativeNouns[strings.TrimSuffix(t.word, "'s")] && (t.start == cs || i > 0 && toks[i-1].start < cs || i == 0 || i > 0 && (toks[i-1].word == "a" || toks[i-1].word == "the" || toks[i-1].word == "one")):
 			marks, isOther = true, true
 		case someonePronouns[t.word] && t.start < start:
@@ -463,7 +469,9 @@ func otherAt(text string, toks []token, start, end int, src textSource) bool {
 		}
 	}
 	if !found {
-		return false
+		// An answer to the family-history question is about relatives unless
+		// the clause says "I" or "my".
+		return src == aboutFamily
 	}
 	return other
 }

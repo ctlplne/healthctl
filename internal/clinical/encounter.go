@@ -489,8 +489,9 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 	e.Answers[len(e.Answers)-1].ReviewIDs = append([]string(nil), deps...)
 	e.recordRedFlag(e.Answers[len(e.Answers)-1], emergency)
 	if topic := backgroundFor(question); kind == "reply" && topic != nil && a.Disposition == "none" {
-		e.recordFinding(FindingProposal{Evidence: Evidence{a.ID, a.Text}, Concept: topic.concept, Status: "explicitly_denied", Subject: "self"}, "patient_answer", "", false)
+		e.recordFinding(FindingProposal{Evidence: Evidence{a.ID, a.Text}, Concept: topic.concept, Status: "explicitly_denied", Subject: topic.subject()}, "patient_answer", "", false)
 	}
+	ticked := kind == "reply" && e.recordSystems(e.Answers[len(e.Answers)-1])
 	switch kind {
 	case "concern":
 		e.Concern = a.Text
@@ -508,7 +509,12 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 	// A plain answer to one of the app's own questions needs no model call
 	// before the app asks its next one.
 	if c.Action == "answer" && appQuestion(source) && a.Disposition != "provided" && e.Pending == "interview" {
-		_ = e.askNextRedFlag() || e.askNextGap()
+		_ = e.askNextRedFlag() || e.askNextGap() || e.askNextSystem()
+	}
+	// The app records a ticked review-of-systems answer itself, so the next
+	// system follows without a model call.
+	if c.Action == "answer" && systemSource(source) != "" && (ticked || a.Disposition != "provided") && e.Pending == "interview" {
+		e.askNextSystem()
 	}
 	return nil
 }

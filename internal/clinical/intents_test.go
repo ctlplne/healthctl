@@ -101,12 +101,12 @@ func TestCompletenessGate(t *testing.T) {
 	}
 	turn(t, e, Proposal{Action: "review"})
 	// The first app step is the opening detail, then background questions.
-	for guard := 0; e.State == "interviewing" && guard < 20; guard++ {
+	for guard := 0; e.State == "interviewing" && guard < 60; guard++ {
 		if e.Pending == "interview" {
 			turn(t, e, Proposal{Action: "review"})
 			continue
 		}
-		if !appQuestion(e.QuestionSource) && e.QuestionSource.Key != "background" && e.QuestionSource.Key != "symptom_story" {
+		if !appQuestion(e.QuestionSource) && e.QuestionSource.Key != "background" && e.QuestionSource.Key != "symptom_story" && systemSource(e.QuestionSource) == "" {
 			t.Fatalf("unexpected question source %+v", e.QuestionSource)
 		}
 		reply := "Not sure"

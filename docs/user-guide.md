@@ -13,7 +13,11 @@ Some questions come from the app and some from the model you connected.
 - **The app's own questions** cover what every concern of your kind needs: when it started, how it has changed, how much it affects you, and safety questions such as "Have you coughed up any blood?". A yes to a safety question shows the emergency warning at once.
 - **The model's questions** follow your story. The app writes the wording of most of them and checks every one. **Why this question?** is always the app's explanation. Where the model added its own note, it is labeled as the model's suggestion.
 
-Answer in your own words or pick a choice. Choices never name a symptom you haven't mentioned. You can stop at any time with **Review my history**; anything the app still expected is listed under **Not yet asked**, and goes into your brief.
+- **Background questions** ask about medicines, allergies, ongoing conditions and operations. A full interview also asks about hospital stays, traditional and home remedies, conditions in your close family, tobacco, alcohol and your work. Each has a one-tap "none" answer and can be skipped. What you write about your family is recorded as being about your relatives, not you.
+- **Other symptoms** closes a full interview: for eight parts of the body, tick anything you have had in the past month, or **None of these**. A ticked symptom is recorded as your own report, and ticking one that can need urgent care shows the same warning as typing it.
+- If you report two concerns, the app asks its questions for each one and names the concern in the question.
+
+Answer in your own words or pick a choice. Outside the **Other symptoms** tick boxes, choices never name a symptom you haven't mentioned. You can stop at any time with **Review my history**; anything the app still expected is listed under **Not yet asked**, and goes into your brief.
 
 ## Warnings
 

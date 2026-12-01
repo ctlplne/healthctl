@@ -311,7 +311,7 @@ type coveredAnswer struct {
 func (e *Encounter) coverage() coverage {
 	c := coverage{several: len(e.Pathways) > 1}
 	for _, a := range e.Answers {
-		if !a.Active || a.SourceOutdated || a.Kind == "screen" {
+		if !a.Active || a.SourceOutdated || a.Kind == "screen" || systemSource(a.QuestionSource) != "" {
 			continue
 		}
 		var ca coveredAnswer

@@ -20,8 +20,10 @@ services:
       target: server
     profiles: [verify]
     # The PostgreSQL suite runs for about four minutes under the race detector
-    # (bcrypt sign-ins dominate); the limit still stops a hung test.
-    command: ["go","test","-race","-count=1","-timeout=600s","-v","./..."]
+    # (bcrypt sign-ins dominate) and the clinical package for about seven. On a
+    # busy machine the two together passed ten minutes, so the limit is
+    # fifteen; it still stops a hung test.
+    command: ["go","test","-race","-count=1","-timeout=900s","-v","./..."]
     depends_on:
       db: {condition: service_healthy}
     environment:

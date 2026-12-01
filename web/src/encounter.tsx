@@ -26,6 +26,7 @@ import type { AssessmentNotice, Encounter, Fact, Fields, Provider, Report } from
 import { date, kinds, stateName } from './types'
 import { Callout, ContextBox, DemoTag, Notice, PageTitle } from './shared'
 import { AssessmentRequest, History } from './history'
+import { ticked, toggleTick } from './ticks'
 import { Estimate, ReportBody, UrgencyReminder } from './report'
 import type { Run } from './forms'
 import { api, download } from './api'
@@ -143,7 +144,10 @@ export function EncounterPage({
   const choices = [...new Set(e.choices || [])].filter(
     (c) => !isStandardOption(c),
   )
-  const background = e.questionSource?.key === 'background' && !!e.question
+  const multiple = !!e.questionSource?.multiple && !!e.question
+  // Background and tick-box questions show their choices first; the text box
+  // opens when the user chooses their own words.
+  const background = (e.questionSource?.key === 'background' || multiple) && !!e.question
   const [revealedQuestion, setRevealedQuestion] = useState('')
   const questionKey = e.historyRevision + '|' + e.question
   const storyFirst =
@@ -554,6 +558,9 @@ export function EncounterPage({
                         onAnswer={(answer) => void act({ action: 'safety_check', category: 'return', status: answer })}
                       />
                     )}
+                    {e.question && e.questionSource?.section && (
+                      <p className="section-label">{e.questionSource.section}</p>
+                    )}
                     <h2 aria-live="polite" aria-atomic="true" id="current-question" tabIndex={-1} ref={questionHeading}>
                       {e.question || 'Add to your history'}
                     </h2>
@@ -656,12 +663,12 @@ export function EncounterPage({
                               type="button"
                               key={choice}
                               className={
-                                !ownWords && answer === choice ? 'chosen' : ''
+                                !ownWords && (multiple ? ticked(answer, choices).includes(choice) : answer === choice) ? 'chosen' : ''
                               }
-                              aria-pressed={!ownWords && answer === choice}
+                              aria-pressed={!ownWords && (multiple ? ticked(answer, choices).includes(choice) : answer === choice)}
                               onClick={() => {
                                 setAnswerMode('choice')
-                                setAnswer(choice)
+                                setAnswer(multiple ? toggleTick(ownWords ? '' : answer, choice, choices) : choice)
                               }}
                             >
                               {choice}
