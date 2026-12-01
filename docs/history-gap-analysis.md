@@ -71,6 +71,10 @@ The gaps above describe the app on December 1. This is what has been built since
 
 The model contract is `clinical-v10`, which no longer asks for topics in plausible order (HANDOFF 6).
 
+### How this was checked
+
+On December 2, 2026, at the tip of `pilot-ready`: `python3 scripts/check_hardening.py` passed every part (race-detector tests, 25 PostgreSQL tests, web build, lint and 53 unit tests, corpus and property tests, the evaluation scorecard without drift, 14 of 14 mutants killed, documentation checks, and the Docker backend and browser suites with 62 browser tests). `scripts/verify_release.py --baseline-image` built from tag `v0.2.0-beta.6` passed all 24 stages of the upgrade, rollback and restore drill, including the clinic migration. All of it used synthetic data and the test model fixture. No live model was called, and the drill was not rerun from the older baseline that the qualification workflow uses.
+
 ## HANDOFF: what needs the hospital or a person
 
 These cannot be finished from here. Each says what is needed and what changes when it arrives.
