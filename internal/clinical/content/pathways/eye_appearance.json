@@ -1,0 +1,30 @@
+{
+  "id": "eye_appearance",
+  "label": "Eye appearance",
+  "order": 2,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(eye whites?|whites? of (?:my |the )?eyes?|yellow eyes?|jaundice)\\b",
+  "interviewGuidance": [
+    "Clarify which part of the eye looks different, when it changed and associated symptoms if these affect urgency. A user description or a photo does not confirm or exclude jaundice. Never delay urgent care to collect an image."
+  ],
+  "requiredDetails": [
+    "onset",
+    "associated"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "yellow",
+      "question": "Do the whites of your eyes or your skin look newly yellow?"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Liver or bile duct problem",
+      "line": "Yellow eyes or skin can come from the liver or bile ducts. Ask your clinician about it promptly."
+    }
+  ]
+}

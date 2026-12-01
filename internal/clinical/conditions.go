@@ -103,30 +103,7 @@ func renderItems(items []Item) []Item {
 // Don't-miss conditions for each pathway. If an assessment doesn't include
 // one, the app adds a fixed line asking the user to raise it with a
 // clinician. It is never presented as a diagnosis.
-var dontMiss = map[string][]struct{ condition, line string }{
-	"respiratory": {
-		{"Pneumonia", "Ask your clinician whether a chest infection such as pneumonia needs to be checked for, especially if you feel very unwell or breathless."},
-		{"Blood clot in the lung", "Ask your clinician about a blood clot in the lung if you have sudden breathlessness or chest pain."},
-	},
-	"headache": {
-		{"Subarachnoid hemorrhage", "A sudden, severe headache can be a sign of bleeding around the brain. Ask your clinician about it, and seek emergency care if it happens."},
-		{"Meningitis", "Ask your clinician about meningitis if the headache comes with fever, a stiff neck or a rash."},
-	},
-	"abdominal": {
-		{"Appendicitis", "Ask your clinician whether appendicitis needs to be checked for, especially if the pain moves to the lower right side or gets worse."},
-		{"Bowel obstruction", "Ask your clinician about a blocked bowel if you are vomiting and can't pass stool or wind."},
-	},
-	"dizziness": {
-		{"Stroke", "Dizziness with weakness, numbness, slurred speech or double vision can be a stroke. Ask your clinician about it, and seek emergency care if it happens."},
-		{"Heart problem", "Ask your clinician whether a heart rhythm problem could cause the dizziness, especially if you fainted or felt your heart racing."},
-	},
-	"bowel_change": {
-		{"Bleeding in the digestive tract", "Ask your clinician about bleeding in the gut if you see blood or black stools."},
-	},
-	"eye_appearance": {
-		{"Liver or bile duct problem", "Yellow eyes or skin can come from the liver or bile ducts. Ask your clinician about it promptly."},
-	},
-}
+// The lines live in the content files; see content.go.
 
 // dontMissLines lists the app's fixed lines for dangerous causes the
 // assessment doesn't include.

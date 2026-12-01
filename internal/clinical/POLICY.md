@@ -44,3 +44,10 @@ Version `development-5` and pathway version `adult-development-v4` move more of 
 - **Urgent signs the app records.** A finding the app records from urgent words is titled with its vocabulary term when the urgent-sign rules still recognize that term ("face drooped" becomes "Facial droop", vocabulary `development-2`), and otherwise with the user's words. The review marks it as an urgent sign the app recognized. Development content, not clinically reviewed.
 - **"They" in the user's own words** (`validator-3`). When the app checks the model's findings, "they" or "them" with no person named before it, in the answer or in the question it answers, is read as the user's own symptoms: "They have become more frequent" about headaches. A relative or a family question keeps it someone else's. Screening for warnings still reads a bare "they" as someone else. Development content, not clinically reviewed.
 - **Concept vocabulary.** Findings are mapped to a plain term with an ICD-10-CM code where one is well established (`vocabulary.go`, `development-1`), so contradiction checks compare synonyms as one finding.
+
+## Where the pathway content lives
+
+Since December 2026 each pathway's checklist is one file under `content/pathways/`: the words that select it, the details the app requires, its safety questions, the dangerous causes it tells the user to raise, and the guidance given to the model. The move changed no content; pathway version `adult-development-v4` and policy `development-5` still apply. [The review sheet](../../docs/clinical-content.md) shows the same content for clinical review and is checked against the files by a test.
+
+Every file is marked `development`. A file may be marked `reviewed` only with a named reviewer and a date, and the app refuses to start if a file is malformed, names an unknown detail or condition, or claims a review without both. No file has been clinically reviewed.
+

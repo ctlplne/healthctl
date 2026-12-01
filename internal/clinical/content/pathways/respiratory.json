@@ -1,0 +1,40 @@
+{
+  "id": "respiratory",
+  "label": "Breathing and cough",
+  "order": 4,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(cough|coughing|breathless|breathing|wheez(?:e|ing)|sore throat|runny nose|nose is runny|sneez(?:e|ing))\\b",
+  "interviewGuidance": [
+    "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
+    "Consider respiratory limitations and urgent breathing concerns separately from likely explanations."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "severity"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "rest",
+      "question": "Are you short of breath at rest, or too breathless to speak in full sentences?"
+    },
+    {
+      "key": "blood",
+      "question": "Have you coughed up any blood?"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Pneumonia",
+      "line": "Ask your clinician whether a chest infection such as pneumonia needs to be checked for, especially if you feel very unwell or breathless."
+    },
+    {
+      "condition": "Blood clot in the lung",
+      "line": "Ask your clinician about a blood clot in the lung if you have sudden breathlessness or chest pain."
+    }
+  ]
+}

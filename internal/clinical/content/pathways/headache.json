@@ -1,0 +1,41 @@
+{
+  "id": "headache",
+  "label": "Headache",
+  "order": 5,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(headach(?:e|es)|head pain|migraine)\\b",
+  "interviewGuidance": [
+    "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
+    "Ask about recent medication changes or injury if relevant. Sudden severe onset may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "character",
+    "prior"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "sudden",
+      "question": "Did this headache come on suddenly and severely, reaching its worst within about a minute?"
+    },
+    {
+      "key": "neck",
+      "question": "Do you have a fever with a stiff neck, or any new weakness, numbness or confusion?"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Subarachnoid hemorrhage",
+      "line": "A sudden, severe headache can be a sign of bleeding around the brain. Ask your clinician about it, and seek emergency care if it happens."
+    },
+    {
+      "condition": "Meningitis",
+      "line": "Ask your clinician about meningitis if the headache comes with fever, a stiff neck or a rash."
+    }
+  ]
+}

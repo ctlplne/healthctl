@@ -1,0 +1,37 @@
+{
+  "id": "dizziness",
+  "label": "Dizziness",
+  "order": 7,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(dizz(?:y|iness)|vertigo|lightheaded(?:ness)?|light-headed|off.balance)\\b",
+  "interviewGuidance": [
+    "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
+    "Ask about recent medication changes if they could affect urgency or possible causes."
+  ],
+  "requiredDetails": [
+    "onset",
+    "character",
+    "triggers",
+    "medicines"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "neuro",
+      "question": "Have you fainted, or had new weakness on one side, slurred speech or double vision?"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Stroke",
+      "line": "Dizziness with weakness, numbness, slurred speech or double vision can be a stroke. Ask your clinician about it, and seek emergency care if it happens."
+    },
+    {
+      "condition": "Heart problem",
+      "line": "Ask your clinician whether a heart rhythm problem could cause the dizziness, especially if you fainted or felt your heart racing."
+    }
+  ]
+}

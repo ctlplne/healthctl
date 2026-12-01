@@ -1,0 +1,41 @@
+{
+  "id": "abdominal",
+  "label": "Abdominal pain",
+  "order": 6,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(abdomen|abdominal|belly|stomach|flank|pelvic)\\b",
+  "interviewGuidance": [
+    "Clarify location, onset, progression and associated digestive or urinary changes.",
+    "Review recent medication changes, exposures and relevant prior episodes without guessing pregnancy status."
+  ],
+  "requiredDetails": [
+    "onset",
+    "location",
+    "course",
+    "severity"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "severe",
+      "question": "Is the pain in your abdomen severe right now, or getting rapidly worse?"
+    },
+    {
+      "key": "blood",
+      "question": "Have you vomited blood, or passed black or tarry stools?"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Appendicitis",
+      "line": "Ask your clinician whether appendicitis needs to be checked for, especially if the pain moves to the lower right side or gets worse."
+    },
+    {
+      "condition": "Bowel obstruction",
+      "line": "Ask your clinician about a blocked bowel if you are vomiting and can't pass stool or wind."
+    }
+  ]
+}

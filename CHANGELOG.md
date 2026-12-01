@@ -8,6 +8,11 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - The clinician brief and the FHIR export label the section "Software-generated from patient-reported history. Not verified. Not a diagnosis."
 - The acknowledgment notice has new wording (`assessment-2026-12-01-v2`), so users acknowledge it again on their next request.
 
+### Clinical content files
+- Each kind of concern's checklist (required details, safety questions, dangerous causes, model guidance) moved from Go code to one file under `internal/clinical/content/pathways/`. The content itself is unchanged, and the same checks run.
+- [docs/clinical-content.md](docs/clinical-content.md) is a generated review sheet for clinicians; a test fails if it differs from the files.
+- A file records its review status. `reviewed` needs a named reviewer and a date. The app refuses to start on a malformed file. Every file is still development content.
+
 ## Unreleased: hardening
 
 Safety and correctness, then reliability, then polish. [HARDENING.md](HARDENING.md) lists every item with its proof; the [decision records](docs/decisions/README.md) explain the main choices.

@@ -1,0 +1,20 @@
+{
+  "id": "nail_change",
+  "label": "Nail changes",
+  "order": 1,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(fingernails?|toenails?|nails?|koilonychia)\\b",
+  "interviewGuidance": [
+    "Invite the user's description of the change before naming a shape. Ask which nails, when the change began, and how it has progressed. Use the distribution to choose the next question: local injury or exposure for one nail, shared timing or other changes for several. Never infer anemia or a nail sign from a photo."
+  ],
+  "requiredDetails": [
+    "onset",
+    "location"
+  ],
+  "safetyQuestions": [],
+  "dangerousCauses": []
+}

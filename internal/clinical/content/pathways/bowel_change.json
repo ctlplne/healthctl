@@ -1,0 +1,31 @@
+{
+  "id": "bowel_change",
+  "label": "Bowel changes",
+  "order": 3,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(loose stools?|stools?|diarrh(?:ea|oea)|bowel movements?)\\b",
+  "interviewGuidance": [
+    "Start with the user's usual bowel pattern, then establish what changed in consistency, frequency, timing, and daily function. If travel preceded the change, establish the order and ask about relevant food, water, sick contacts, or medicines one at a time. Clarify reported blood, pain or difficulty keeping fluids down when they could change urgency."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "severity"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "blood",
+      "question": "Have you seen blood in your stool, or passed black or tarry stools?"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Bleeding in the digestive tract",
+      "line": "Ask your clinician about bleeding in the gut if you see blood or black stools."
+    }
+  ]
+}

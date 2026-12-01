@@ -227,17 +227,6 @@ var coveredByWords = map[string]*regexp.Regexp{
 	"medicines": regexp.MustCompile(`(?i)\b(medicines?|medications?|tablets?|pills?|supplements?|inhaler|prescri(bed|ption))\b`),
 }
 
-// Completeness elements the app expects for each pathway.
-var completeness = map[string][]string{
-	"respiratory":    {"onset", "course", "severity"},
-	"headache":       {"onset", "course", "character", "prior"},
-	"abdominal":      {"onset", "location", "course", "severity"},
-	"dizziness":      {"onset", "character", "triggers", "medicines"},
-	"bowel_change":   {"onset", "course", "severity"},
-	"eye_appearance": {"onset", "associated"},
-	"nail_change":    {"onset", "location"},
-}
-
 var elementIntent = map[string]string{
 	"onset": "onset", "course": "course", "severity": "severity", "location": "location", "character": "character",
 	"triggers": "triggers", "associated": "associated", "prior": "prior", "medicines": "medicine_change",
@@ -327,15 +316,6 @@ func pathwayLabel(id string) string { return strings.ReplaceAll(id, "_", " ") }
 
 // Red-flag questions for each pathway are asked by the app before review.
 type redFlag struct{ key, question string }
-
-var redFlags = map[string][]redFlag{
-	"respiratory":    {{"rest", "Are you short of breath at rest, or too breathless to speak in full sentences?"}, {"blood", "Have you coughed up any blood?"}},
-	"headache":       {{"sudden", "Did this headache come on suddenly and severely, reaching its worst within about a minute?"}, {"neck", "Do you have a fever with a stiff neck, or any new weakness, numbness or confusion?"}},
-	"abdominal":      {{"severe", "Is the pain in your abdomen severe right now, or getting rapidly worse?"}, {"blood", "Have you vomited blood, or passed black or tarry stools?"}},
-	"dizziness":      {{"neuro", "Have you fainted, or had new weakness on one side, slurred speech or double vision?"}},
-	"bowel_change":   {{"blood", "Have you seen blood in your stool, or passed black or tarry stools?"}},
-	"eye_appearance": {{"yellow", "Do the whites of your eyes or your skin look newly yellow?"}},
-}
 
 func redFlagReason(pathway string) string {
 	return "The app asks this safety question for every " + pathwayLabel(pathway) + " concern because a yes can need urgent care."

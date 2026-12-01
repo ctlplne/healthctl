@@ -56,7 +56,7 @@ Every question, required detail and red flag is labelled development content. A 
 ## Suggested order of work
 
 1. **Agree the top complaints with the hospital.** Ask the partner for the 8 to 10 most common reasons for a visit in the pilot clinic. This sets the scope of everything below.
-2. **Move the checklists into reviewable content files.** One file per kind of concern: required details, pertinent negatives, red flags, each with its review status and reviewer. Clinicians review a document, the app loads it, and POLICY.md records the version. This closes gap 9 and makes gaps 1 and 2 a content task.
+2. **Move the checklists into reviewable content files.** Done on December 1, 2026: see [the review sheet](clinical-content.md). One file per kind of concern: required details, pertinent negatives, red flags, each with its review status and reviewer. Clinicians review a document, the app loads it, and POLICY.md records the version. This closes gap 9 and makes gaps 1 and 2 a content task.
 3. **Per-concern tracking and the missing question types** (gaps 2 and 3): radiation, duration, frequency, severity scale, and named concerns in every question.
 4. **Structured background sections** (gaps 4 and 5): family, social, medicine detail, allergy reaction, review of systems, with "none" and "skip" on every item.
 5. **A thorough mode with a completeness score** (gap 7): sections, progress, and a per-history score against the reviewed checklist, shown to the doctor and tracked in the evaluation.
