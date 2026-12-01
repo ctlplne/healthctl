@@ -162,3 +162,72 @@ func TestNewQuestionTypes(t *testing.T) {
 		}
 	}
 }
+
+// Each content file is checked at startup; these mistakes must be refused.
+func TestOtherContentFileChecks(t *testing.T) {
+	q := questionContent
+	if err := q.check(); err != nil {
+		t.Fatalf("shipped questions rejected: %v", err)
+	}
+	bad := q
+	bad.Details = append(append(bad.Details[:0:0], q.Details...), bad.Details[0])
+	if bad.check() == nil {
+		t.Error("a repeated detail was accepted")
+	}
+	bad = q
+	bad.QuestionTypes = append(bad.QuestionTypes[:0:0], q.QuestionTypes...)
+	bad.QuestionTypes[0].Question = "Tell me."
+	if bad.check() == nil {
+		t.Error("a question type that is not a question was accepted")
+	}
+	c := conditionContent
+	if err := c.check(); err != nil {
+		t.Fatalf("shipped conditions rejected: %v", err)
+	}
+	wrong := c
+	wrong.Version = "other"
+	if wrong.check() == nil {
+		t.Error("a condition list with the wrong version was accepted")
+	}
+	clash := c
+	clash.Conditions = append(append(clash.Conditions[:0:0], c.Conditions...), c.Conditions[0])
+	clash.Conditions[len(clash.Conditions)-1].Name = "A second name"
+	if clash.check() == nil {
+		t.Error("two conditions sharing a synonym were accepted")
+	}
+	v := vocabularyContent
+	if err := v.check(); err != nil {
+		t.Fatalf("shipped vocabulary rejected: %v", err)
+	}
+	dup := v
+	dup.Terms = append(append(dup.Terms[:0:0], v.Terms...), v.Terms[0])
+	dup.Terms[len(dup.Terms)-1].Term = "Second term"
+	if dup.check() == nil {
+		t.Error("two terms sharing a synonym were accepted")
+	}
+	s := signContent
+	if err := s.check(); err != nil {
+		t.Fatalf("shipped urgent signs rejected: %v", err)
+	}
+	broken := s
+	broken.Signs = append(broken.Signs[:0:0], s.Signs...)
+	broken.Signs[0].Pattern = "("
+	if broken.check() == nil {
+		t.Error("an urgent sign with a broken pattern was accepted")
+	}
+	broken.Signs[0].Pattern, broken.Signs[0].Level = s.Signs[0].Pattern, "maybe"
+	if broken.check() == nil {
+		t.Error("an urgent sign with an unknown level was accepted")
+	}
+	empty := s
+	empty.Signs = nil
+	if empty.check() == nil {
+		t.Error("an empty urgent screen was accepted")
+	}
+	sheet := ReviewSheet()
+	for _, want := range []string{"## Question wordings", "## Condition list", "## Symptom vocabulary", "## Urgent signs", "**Chest**"} {
+		if !strings.Contains(sheet, want) {
+			t.Errorf("review sheet is missing %q", want)
+		}
+	}
+}

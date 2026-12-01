@@ -46,8 +46,10 @@ MUTANTS = [
      "if !present && !contains(out, d.line) {", "if !present && !contains(out, d.line) && false {"),
     ("context.go", "negation reaches far past the words it governs",
      "if count >= 8 {", "if count >= 80 {"),
-    ("safety.go", "chest pain is not an urgent sign",
-     "sign(warningEmergency, false, `chest (?:pains?|pressure", "sign(warningEmergency, false, `chestx (?:pains?|pressure"),
+    # The urgent signs moved to content/urgent-signs.json, which an overlay
+    # cannot replace, so the same sign is broken where the file is loaded.
+    ("content.go", "chest pain is not an urgent sign",
+     "\t\texpr := s.Pattern\n", "\t\texpr := strings.Replace(s.Pattern, \"chest (?:pains?|pressure\", \"chestx (?:pains?|pressure\", 1)\n"),
     ("transitions.go", "every state change is accepted by the transition check",
      "if slices.Contains(r.to, to) || to == from && slices.Contains(r.to, same) {", "if true {"),
 ]

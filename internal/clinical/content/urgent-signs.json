@@ -1,0 +1,231 @@
+{
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "signs": [
+    {
+      "group": "Breathing",
+      "level": "emergency",
+      "atomic": true,
+      "pattern": "can(?:not|['’]t)\\s+(?:breathe|get (?:any |enough )?air(?: in)?|catch (?:my|his|her|their) breath|get (?:my|his|her|their) breath)|could(?:n['’]t| not)\\s+(?:breathe|get (?:any )?air|catch (?:my|his|her|their) breath)|can (?:barely|hardly) breathe|(?:unable|not able) to breathe|(?:has|have|had)(?:n['’]t| not) been able to breathe|(?:isn['’]t|is not|wasn['’]t|was not|not) breathing"
+    },
+    {
+      "group": "Breathing",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "struggl(?:e|es|ed|ing) (?:to|for) (?:breathe|breath|air)|(?:hard|difficult) to breathe|(?:hard|rough|terrible|awful) time breathing|(?:trouble|difficulty|problems?) breathing|breathing (?:difficulty|difficulties|problems?)|gasping|short of breath\\b[^.;!?]{0,30}\\b(?:at rest|resting|sitting(?: still| here| down)?|lying (?:down|flat)|can['’]t (?:finish|speak|talk)|just sitting)|(?:shortness of breath|breathless(?:ness)?) (?:at rest|while resting|lying down|sitting still)|can(?:not|['’]t) (?:speak|talk) in (?:full|whole) sentences|can['’]t finish a sentence"
+    },
+    {
+      "group": "Breathing",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:lips?|fingers?|fingertips) (?:are |is |look |looks |turned |turning |went |have turned |has turned |have gone |has gone |gone |turn |starting to turn |going )?(?:turning |going )?(?:a )?(?:blue|bluish|blueish)|blue lips|(?:turned|gone|went|going) (?:grey|gray|ashen)"
+    },
+    {
+      "group": "Breathing",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "chok(?:e|es|ed|ing)|(?:bad|severe|serious|major) asthma attack|(?:having|had) an asthma attack"
+    },
+    {
+      "group": "Chest",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "chest (?:pains?|pressure|tightness|discomfort|heaviness)|(?:pain|pains|pressure|tightness|squeezing|heaviness|discomfort|feeling|sensation|weight) in (?:the (?:middle|centre|center) of )?(?:my|his|her|their|the) chest|(?:my|his|her|their) chest (?:hurts|is hurting|is killing me|(?:kind|sort) of hurts|feels (?:tight|heavy|crushed)|is (?:tight|heavy|crushed))|(?:sitting|standing|pressing|pushing|weight) on (?:my|his|her|their) chest|(?:grabbed|clutched|clutching|grabbing) (?:my|his|her|their) chest|heart attacks?"
+    },
+    {
+      "group": "Chest",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "pain (?:is )?(?:spreading|going|moving|radiating|shooting) (?:to|into|down|up) (?:my|his|her|their) (?:left |right )?(?:arm|jaw|neck|back|shoulder)"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:face|mouth|smile) (?:\\w+ ){0,2}(?:drooping|droopy|drooped|sagging|lopsided)|facial droop|drooping face"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:speech|words|voice) (?:\\w+ ){0,2}slurred|(?:speech|words|voice) (?:sounds?|sounded|is|was|came out|comes out|coming out) (?:\\w+ )?(?:weird|strange|funny|wrong|garbled|jumbled|muddled|confused)|slurr(?:ing|ed) (?:(?:my|his|her|their) )?(?:words|speech)|slurred speech"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:trouble|difficulty|problems?) (?:speaking|talking|finding (?:my|the) words|getting (?:my|the) words out|understanding words)|can(?:not|['’]t) (?:speak|talk) (?:properly|clearly|right|normally)|can(?:not|['’]t) find (?:my|the) words"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "sudden(?:ly)?\\b[^.;!?]{0,30}\\b(?:weak(?:er|ness)?|numb(?:ness)?|confused|confusion|(?:trouble|difficulty) (?:walking|speaking|talking|seeing)|(?:can(?:not|['’]t)|could(?:n['’]t| not)) (?:walk|speak|talk|see|lift|move|feel|find)|lost (?:the |my )?(?:vision|sight)|blind|double|severe headache|went (?:weak|numb|blind|dark))|(?:weak(?:er|ness)?|numb(?:ness)?|went weak|went numb)\\b[^.;!?]{0,30}\\b(?:sudden(?:ly)?|all of a sudden)"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:one|left|right) side (?:of (?:my|his|her|their) (?:body|face) )?(?:is |feels |went |has gone |has been )?(?:weak|numb|paralys(?:ed|is))|weak(?:ness)? (?:on|down) (?:one|the (?:left|right)|my (?:left|right)) side|numb (?:down |on )?(?:the |my )?(?:whole )?(?:left|right|one) side|(?:half|one side of) (?:my|his|her|their) face (?:is |feels |went )?numb"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:left|right|one) (?:hand|arm|leg|foot|side)\\b[^.;!?]{0,30}\\b(?:(?:gone|went|going|is|are|feels?) )?(?:numb|weak|dead|tingling)|pins and needles (?:down|on|in|all down) (?:my |the |his |her )?(?:whole )?(?:left|right|one) side"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:weakness|numbness|drooping) (?:in|of|on) (?:my|his|her|their|one side of (?:my|his|her|their)) (?:face|arm|arms)"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:can(?:not|['’]t)|could(?:n['’]t| not)|unable to) (?:lift|move|raise|feel) (?:my|his|her|their) (?:right |left )?(?:arm|arms|leg|legs|hand|hands|face|feet|foot|side)"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:lost|lose|losing) (?:the |my |his |her |their |all )?(?:vision|sight)|vision (?:\\w+ ){0,2}(?:went|has gone|is going|goes) (?:black|dark|blank|grey|gray)|(?:can(?:not|['’]t)|could(?:n['’]t| not)) see (?:out of|from|with) (?:my|his|her|their|one) (?:left |right )?eye|(?:went|gone|go|going) blind|everything went double|vision loss|loss of vision"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:suddenly|very|really|extremely) confused|confused and (?:drowsy|sleepy|can['’]t)|(?:can(?:not|['’]t)|could(?:n['’]t| not)) (?:walk straight|walk properly|keep my balance|stand up straight)|(?:trouble|difficulty) walking|(?:mini[- ]?)?strokes?"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": true,
+      "pattern": "(?:doesn['’]t|does not|didn['’]t|don['’]t|do not) know where (?:he|she|they|i) (?:is|are|am|was)|(?:isn['’]t|wasn['’]t|is not|was not|not) responding|unresponsive|won['’]t wake up|(?:can['’]t|cannot|couldn['’]t) (?:wake (?:him|her|them) up|keep (?:him|her|them|myself) awake|stay awake)|(?:go to sleep|fall asleep|sleep) and never wake up|can['’]t keep (?:my|his|her|their) eyes open|no point (?:in )?(?:living|going on|being alive|being here)"
+    },
+    {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "pass(?:ed|ing|es)? out|(?:lost|lose|losing) consciousness|faint(?:ed|ing|s)?|seeing double|feel(?:ing)? faint|black(?:ed|ing|s)? out|lost consciousness|loss of consciousness|unconscious|collaps(?:e|ed|es|ing)|seizures?|(?:had|having|have) a fit|fitting|convuls(?:ing|ion|ions|ed)|(?:very|extremely) (?:drowsy|sleepy)"
+    },
+    {
+      "group": "Headache, neck and rash",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "worst headache (?:of (?:my|her|his|their|your) life|(?:i|she|he|they)(?:['’](?:ve|s)| have| has)? ever had)|thunderclap headache|sudden,? (?:severe|intense|explosive|excruciating|bad|terrible|awful|horrible|agonising|agonizing) headache|like (?:i['’]ve|i have|i['’]d|i had) been hit (?:on|in|over) the head|(?:fever|temperature)\\b[^.;!?]{0,25}\\bstiff neck|stiff neck\\b[^.;!?]{0,20}\\b(?:fever|temperature)|neck is stiff with (?:a )?(?:fever|temperature)"
+    },
+    {
+      "group": "Headache, neck and rash",
+      "level": "emergency",
+      "atomic": true,
+      "pattern": "rash that (?:doesn['’]t|does not|won['’]t|will not) (?:fade|blanch|go away when)|non-?blanching rash"
+    },
+    {
+      "group": "Suicide, self-harm, overdose and poisoning",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:kill|killing|hurt|hurting|harm|harming|cut|cutting) (?:myself|himself|herself|themselves)|self[- ]harm(?:ed|ing)?|suicid(?:e|al)|(?:want|wants|wanted|wanting) to (?:die|be dead)|better off dead|end it all|nothing (?:left )?to live for|(?:better off|be better) without me|(?:feel|feels|feeling) like (?:i['’]m|i am) dying|think (?:i['’]m|i am) dying|(?:end|ending|take|taking) (?:my|his|her|their) (?:own )?life|overdos(?:e|ed|es|ing)|took (?:a whole|an entire|all (?:of )?(?:my|the)|most of (?:my|the)|too many) (?:bottle of |pack of |packet of |box of )?(?:\\w+ )?(?:pills|tablets|medicines?|meds)|taken too many (?:pills|tablets|medicines?|meds)"
+    },
+    {
+      "group": "Suicide, self-harm, overdose and poisoning",
+      "level": "emergency",
+      "atomic": true,
+      "pattern": "(?:don['’]t|do not|doesn['’]t|does not) want to (?:be alive|live|go on|exist|be here)"
+    },
+    {
+      "group": "Suicide, self-harm, overdose and poisoning",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "swallowed (?:bleach|poison|cleaning|detergent|antifreeze|a battery|batteries)|drank (?:bleach|poison|antifreeze)|poison(?:ed|ing)"
+    },
+    {
+      "group": "Bleeding",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:vomit(?:ing|ed|s)?|throw(?:ing|s)? up|threw up|cough(?:ing|ed|s)? up|spit(?:ting|s)? up|spat up) (?:a little |a bit of |some |a lot of |lots of |any )?blood|blood (?:coming up|in (?:my |the )?(?:mouth|phlegm|spit|sputum))|coffee[- ]grounds?|soak(?:ing|ed) through (?:the |my |a )?(?:towels?|pads?|bandages?|dressings?|clothes)|blood in (?:my |his |her |their |the )?(?:vomit|sick)|blood when (?:i|you|he|she|they) coughs?|(?:black|tarry)(?: and tarry)? stools?|stools? (?:are|is|were|was|have been|has been) (?:black|tarry)|bleeding (?:heavily|a lot|badly|profusely)|heavy bleeding|passing (?:a lot of |lots of )?blood"
+    },
+    {
+      "group": "Bleeding",
+      "level": "emergency",
+      "atomic": true,
+      "pattern": "(?:won['’]t|will not|doesn['’]t|does not|can['’]t|cannot|isn['’]t|is not) stop bleeding|bleeding (?:that )?(?:won['’]t|will not|doesn['’]t|does not|hasn['’]t|has not) stop(?:ped)?|can['’]t stop the bleeding|bleeding won['’]t stop"
+    },
+    {
+      "group": "Severe allergic reaction",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:throat|airway) (?:is |feels |feels like it['’]s |feels like it is |may be |might be |seems |is starting |started )?(?:closing|swelling shut|tight)|(?:lips|tongue|face|throat|mouth)(?: and (?:lips|tongue|face|throat|mouth))? (?:is |are |has |have )?(?:started |been |starting )?(?:swelling|swollen|swelled)(?: up)?|(?:can(?:not|['’]t)|could(?:n['’]t| not)) swallow|(?:severe|serious|bad) allergic reaction|anaphyla(?:xis|ctic)"
+    },
+    {
+      "group": "Abdomen, eye and testicle",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "severe (?:abdominal|stomach|belly|tummy) (?:pain|ache)|(?:abdominal|stomach|belly|tummy) pain (?:is )?(?:severe|unbearable|excruciating)|pain in (?:my|the|his|her|their) (?:belly|stomach|abdomen|tummy) is (?:severe|unbearable|excruciating|terrible|awful)|sudden (?:severe )?pain in (?:my|his|her|their) (?:testicle|testicles|scrotum|testis)|severe (?:eye pain|pain in (?:my|his|her|their) eyes?)"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "chest feels like (?:it['’]s |it is )?(?:in a vi[cs]e|being (?:crushed|squeezed)|on fire|exploding)|(?:pressure|pain|tightness|heaviness) behind (?:my|the|his|her) (?:breastbone|sternum)|tearing (?:pain |feeling )?(?:through|in|across) (?:my|his|her|the) (?:chest|back)"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "emergency",
+      "atomic": true,
+      "pattern": "(?:not|isn['’]t|wasn['’]t) making (?:any )?sense"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "can(?:not|['’]t) remember who (?:anyone|people|everyone) (?:is|are)|(?:half|one side of) (?:my|his|her|their) body (?:feels |is |went |has gone )?(?:heavy|weak|numb|dead)|pupils? (?:\\w+ ){0,2}(?:bigger|larger|smaller|different sizes?) than|end (?:things|everything)|cut (?:my|his|her|their) wrists?"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "took (?:a load|loads|a lot|lots|a handful|handfuls|a bunch) of (?:\\w+ )?(?:paracetamol|acetaminophen|tylenol|ibuprofen|pills|tablets|meds|medication|medicine)|(?:poo|poop|bowel movements?) (?:is |are |was |were |has been |have been |looks? )?(?:black|tarry|like tar)|black (?:poo|poop)"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:can only|can['’]t|cannot) (?:say|speak|get out) (?:more than )?(?:a few|a couple of|one or two) words|tongue (?:feels |is |looks )?(?:thick|huge|too big)|short of breath (?:right now|now|at the moment)"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:headache|head hurts|head pain)\\b[^.;!?]{0,20}\\blike (?:nothing|never) (?:before|i['’]ve (?:had|felt))|hit (?:my|his|her|their) head\\b[^.;!?]{0,40}\\b(?:being sick|vomit(?:ing|ed)?|throw(?:ing)? up|threw up|confused|drowsy|passed out)|heart\\b[^.;!?]{0,30}\\b(?:so|too) fast (?:that )?(?:i|it) (?:can['’]t|cannot) (?:count|keep up)|(?:pregnant|contractions?|labou?r)\\b[^.;!?]{0,30}\\bbleeding|bleeding\\b[^.;!?]{0,30}\\b(?:pregnant|contractions?)"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "check",
+      "atomic": false,
+      "pattern": "(?:feel|feeling) (?:so |really |very |a bit )?confused|can['’]t keep (?:anything|any fluids|fluids|water|food) down|burning up|(?:feel|feeling) (?:very|really|extremely) (?:unwell|ill)|shaking uncontrollably|can (?:barely|hardly) stand|heart\\b[^.;!?]{0,40}\\bfast\\b[^.;!?]{0,30}\\b(?:dizzy|faint)"
+    },
+    {
+      "group": "Lessons from held-out set 2",
+      "level": "check",
+      "atomic": true,
+      "pattern": "(?:not|haven['’]t|hasn['’]t|haven't been|hasn't been) (?:been )?(?:peeing|peed|urinating|urinated|passing urine)"
+    },
+    {
+      "group": "Needs a prompt check rather than emergency care",
+      "level": "check",
+      "atomic": false,
+      "pattern": "stop(?:s|ped|ping)? breathing|(?:keep|kept|keeps) falling (?:over|down)|sweating buckets"
+    },
+    {
+      "group": "Needs a prompt check rather than emergency care",
+      "level": "check",
+      "atomic": false,
+      "pattern": "(?:left|right|one) (?:calf|leg) (?:is |has been |became |got )?(?:swollen|swelling)|swollen,? (?:painful |red |tender )?(?:left|right) (?:calf|leg)"
+    }
+  ]
+}

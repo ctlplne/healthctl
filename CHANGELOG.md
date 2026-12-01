@@ -13,6 +13,9 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### All clinical content in content files
+- Question wordings, the condition list, the symptom vocabulary and the urgent signs moved to `internal/clinical/content/`, with the same review status, startup checks and review sheet as the checklists. No content changed.
+
 ### Completeness count (`completeness-1`)
 - Each history shows how many of the items the app expects were covered, how many were asked and not answered, and how many were never asked, by section. The interview shows a running count.
 - The count is in the review, the report, the clinician brief, the JSON and the FHIR export. It always says it is a count against the app's unreviewed lists and not a measure of quality, and it says when a concern has no checklist.

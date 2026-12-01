@@ -1,0 +1,281 @@
+{
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "questionTypes": [
+    {
+      "key": "also_have",
+      "question": "Have you also noticed {symptom}?",
+      "reason": "Whether this is also present can change what might explain your symptoms.",
+      "choices": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "detail": "associated",
+      "slot": "symptom"
+    },
+    {
+      "key": "associated",
+      "question": "Have you noticed anything else along with {topic}?",
+      "reason": "Other changes at the same time can change the picture.",
+      "choices": [],
+      "detail": "associated",
+      "slot": ""
+    },
+    {
+      "key": "character",
+      "question": "How would you describe {topic} in your own words?",
+      "reason": "Your own description often matters more than a label.",
+      "choices": [],
+      "detail": "character",
+      "slot": ""
+    },
+    {
+      "key": "concern",
+      "question": "What worries you most about {topic}?",
+      "reason": "Your main worry helps your clinician focus the visit.",
+      "choices": [],
+      "detail": "concern",
+      "slot": ""
+    },
+    {
+      "key": "course",
+      "question": "How has {topic} changed since it started?",
+      "reason": "Whether it is getting better or worse can change what to do next.",
+      "choices": [
+        "Getting better",
+        "About the same",
+        "Getting worse",
+        "It comes and goes"
+      ],
+      "detail": "course",
+      "slot": ""
+    },
+    {
+      "key": "duration",
+      "question": "When {topic} comes on, how long does it last?",
+      "reason": "How long each episode lasts helps tell apart possible causes.",
+      "choices": [
+        "Seconds",
+        "Minutes",
+        "Hours",
+        "It is there all the time"
+      ],
+      "detail": "duration",
+      "slot": ""
+    },
+    {
+      "key": "exposure",
+      "question": "Have you been around anyone with similar symptoms, or travelled recently?",
+      "reason": "Contacts and travel can change the likely causes.",
+      "choices": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "detail": "exposure",
+      "slot": ""
+    },
+    {
+      "key": "frequency",
+      "question": "How often does {topic} happen?",
+      "reason": "How often it happens shows the pattern over time.",
+      "choices": [
+        "It is constant",
+        "Several times a day",
+        "About once a day",
+        "A few times a week",
+        "Less often"
+      ],
+      "detail": "frequency",
+      "slot": ""
+    },
+    {
+      "key": "intensity",
+      "question": "On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is {topic} at its worst?",
+      "reason": "A number makes it easier to compare over time and between visits.",
+      "choices": [
+        "0 to 3 (mild)",
+        "4 to 6 (moderate)",
+        "7 to 10 (severe)"
+      ],
+      "detail": "intensity",
+      "slot": ""
+    },
+    {
+      "key": "location",
+      "question": "Where exactly do you notice {topic}?",
+      "reason": "The exact place can point toward different causes.",
+      "choices": [],
+      "detail": "location",
+      "slot": ""
+    },
+    {
+      "key": "medicine_change",
+      "question": "Have you started, stopped or changed any medicine recently?",
+      "reason": "A recent medicine change can explain new symptoms.",
+      "choices": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "detail": "medicines",
+      "slot": ""
+    },
+    {
+      "key": "onset",
+      "question": "When did {topic} start?",
+      "reason": "When it began helps tell apart possible causes.",
+      "choices": [
+        "Today",
+        "Yesterday",
+        "2 to 7 days ago",
+        "More than a week ago"
+      ],
+      "detail": "onset",
+      "slot": ""
+    },
+    {
+      "key": "prior",
+      "question": "Have you had {topic} before?",
+      "reason": "A first episode and a repeat episode are looked at differently.",
+      "choices": [
+        "No, this is new",
+        "Yes, it's similar",
+        "Yes, but this is different"
+      ],
+      "detail": "prior",
+      "slot": ""
+    },
+    {
+      "key": "radiation",
+      "question": "Does {topic} spread or move anywhere else?",
+      "reason": "Where it spreads can point toward different causes.",
+      "choices": [
+        "No, it stays in one place",
+        "Yes, it spreads",
+        "Not sure"
+      ],
+      "detail": "radiation",
+      "slot": ""
+    },
+    {
+      "key": "red_flag",
+      "question": "",
+      "reason": "The app asks this safety question for this kind of concern because a yes can need urgent care.",
+      "choices": [
+        "Yes",
+        "No",
+        "Not sure"
+      ],
+      "detail": "red_flags",
+      "slot": "pathway"
+    },
+    {
+      "key": "relief",
+      "question": "Does anything make {topic} better?",
+      "reason": "What helps can point toward a cause.",
+      "choices": [],
+      "detail": "triggers",
+      "slot": ""
+    },
+    {
+      "key": "severity",
+      "question": "How much is {topic} affecting what you can usually do?",
+      "reason": "The effect on daily life helps describe how much it matters.",
+      "choices": [
+        "I can do my usual activities",
+        "Some activities are harder",
+        "I have stopped my usual activities"
+      ],
+      "detail": "severity",
+      "slot": ""
+    },
+    {
+      "key": "tried",
+      "question": "What have you tried for {topic} so far?",
+      "reason": "What you have tried, and whether it helped, is useful for your clinician.",
+      "choices": [],
+      "detail": "tried",
+      "slot": ""
+    },
+    {
+      "key": "triggers",
+      "question": "Does anything bring {topic} on or make it worse?",
+      "reason": "What brings it on helps separate possible causes.",
+      "choices": [],
+      "detail": "triggers",
+      "slot": ""
+    }
+  ],
+  "details": [
+    {
+      "id": "associated",
+      "label": "anything else noticed at the same time",
+      "askedWith": "associated"
+    },
+    {
+      "id": "character",
+      "label": "what it feels like",
+      "askedWith": "character"
+    },
+    {
+      "id": "course",
+      "label": "how it has changed since it started",
+      "askedWith": "course"
+    },
+    {
+      "id": "duration",
+      "label": "how long each episode lasts",
+      "askedWith": "duration"
+    },
+    {
+      "id": "frequency",
+      "label": "how often it happens",
+      "askedWith": "frequency"
+    },
+    {
+      "id": "intensity",
+      "label": "how bad it is on a 0 to 10 scale",
+      "askedWith": "intensity"
+    },
+    {
+      "id": "location",
+      "label": "where exactly it is",
+      "askedWith": "location"
+    },
+    {
+      "id": "medicines",
+      "label": "any recent medicine change",
+      "askedWith": "medicine_change"
+    },
+    {
+      "id": "onset",
+      "label": "when it started",
+      "askedWith": "onset"
+    },
+    {
+      "id": "prior",
+      "label": "whether it has happened before",
+      "askedWith": "prior"
+    },
+    {
+      "id": "radiation",
+      "label": "whether it spreads anywhere",
+      "askedWith": "radiation"
+    },
+    {
+      "id": "severity",
+      "label": "how much it affects daily life",
+      "askedWith": "severity"
+    },
+    {
+      "id": "triggers",
+      "label": "what brings it on or makes it worse",
+      "askedWith": "triggers"
+    }
+  ]
+}

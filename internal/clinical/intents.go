@@ -30,27 +30,7 @@ type questionIntent struct {
 
 var yesNoUnsure = []string{"Yes", "No", "Not sure"}
 
-var intentCatalog = map[string]questionIntent{
-	"onset":           {"When did {topic} start?", "When it began helps tell apart possible causes.", []string{"Today", "Yesterday", "2 to 7 days ago", "More than a week ago"}, "onset", ""},
-	"course":          {"How has {topic} changed since it started?", "Whether it is getting better or worse can change what to do next.", []string{"Getting better", "About the same", "Getting worse", "It comes and goes"}, "course", ""},
-	"severity":        {"How much is {topic} affecting what you can usually do?", "The effect on daily life helps describe how much it matters.", []string{"I can do my usual activities", "Some activities are harder", "I have stopped my usual activities"}, "severity", ""},
-	"intensity":       {"On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is {topic} at its worst?", "A number makes it easier to compare over time and between visits.", []string{"0 to 3 (mild)", "4 to 6 (moderate)", "7 to 10 (severe)"}, "intensity", ""},
-	"radiation":       {"Does {topic} spread or move anywhere else?", "Where it spreads can point toward different causes.", []string{"No, it stays in one place", "Yes, it spreads", "Not sure"}, "radiation", ""},
-	"duration":        {"When {topic} comes on, how long does it last?", "How long each episode lasts helps tell apart possible causes.", []string{"Seconds", "Minutes", "Hours", "It is there all the time"}, "duration", ""},
-	"frequency":       {"How often does {topic} happen?", "How often it happens shows the pattern over time.", []string{"It is constant", "Several times a day", "About once a day", "A few times a week", "Less often"}, "frequency", ""},
-	"location":        {"Where exactly do you notice {topic}?", "The exact place can point toward different causes.", nil, "location", ""},
-	"character":       {"How would you describe {topic} in your own words?", "Your own description often matters more than a label.", nil, "character", ""},
-	"triggers":        {"Does anything bring {topic} on or make it worse?", "What brings it on helps separate possible causes.", nil, "triggers", ""},
-	"relief":          {"Does anything make {topic} better?", "What helps can point toward a cause.", nil, "triggers", ""},
-	"associated":      {"Have you noticed anything else along with {topic}?", "Other changes at the same time can change the picture.", nil, "associated", ""},
-	"also_have":       {"Have you also noticed {symptom}?", "Whether this is also present can change what might explain your symptoms.", yesNoUnsure, "associated", "symptom"},
-	"prior":           {"Have you had {topic} before?", "A first episode and a repeat episode are looked at differently.", []string{"No, this is new", "Yes, it's similar", "Yes, but this is different"}, "prior", ""},
-	"tried":           {"What have you tried for {topic} so far?", "What you have tried, and whether it helped, is useful for your clinician.", nil, "tried", ""},
-	"medicine_change": {"Have you started, stopped or changed any medicine recently?", "A recent medicine change can explain new symptoms.", yesNoUnsure, "medicines", ""},
-	"exposure":        {"Have you been around anyone with similar symptoms, or travelled recently?", "Contacts and travel can change the likely causes.", yesNoUnsure, "exposure", ""},
-	"concern":         {"What worries you most about {topic}?", "Your main worry helps your clinician focus the visit.", nil, "concern", ""},
-	"red_flag":        {"", "The app asks this safety question for this kind of concern because a yes can need urgent care.", yesNoUnsure, "red_flags", "pathway"},
-}
+// The catalog lives in content/questions.json; see content.go.
 
 // IntentKeys lists the catalog in a stable order for the prompt.
 func IntentKeys() []string {
@@ -238,19 +218,6 @@ var coveredByWords = map[string]*regexp.Regexp{
 	"duration":  regexp.MustCompile(`(?i)\b(lasts?|lasted|lasting) (for |about |around )?(a |an |a few |several |\d+ )?(seconds?|minutes?|hours?|days?)\b|\b(all the time|constant(ly)?)\b`),
 	"frequency": regexp.MustCompile(`(?i)\b(every (day|night|morning|evening|few|other)|times? (a|per) (day|week|month)|once a (day|week|month)|daily|all the time|constant(ly)?)\b`),
 	"medicines": regexp.MustCompile(`(?i)\b(medicines?|medications?|tablets?|pills?|supplements?|inhaler|prescri(bed|ption))\b`),
-}
-
-var elementIntent = map[string]string{
-	"onset": "onset", "course": "course", "severity": "severity", "location": "location", "character": "character",
-	"triggers": "triggers", "associated": "associated", "prior": "prior", "medicines": "medicine_change",
-	"radiation": "radiation", "intensity": "intensity", "duration": "duration", "frequency": "frequency",
-}
-
-var elementLabel = map[string]string{
-	"onset": "when it started", "course": "how it has changed since it started", "severity": "how much it affects daily life",
-	"location": "where exactly it is", "character": "what it feels like", "associated": "anything else noticed at the same time",
-	"prior": "whether it has happened before", "triggers": "what brings it on or makes it worse", "medicines": "any recent medicine change",
-	"radiation": "whether it spreads anywhere", "intensity": "how bad it is on a 0 to 10 scale", "duration": "how long each episode lasts", "frequency": "how often it happens",
 }
 
 // Gap is something the app expects for an active pathway that no question has covered.

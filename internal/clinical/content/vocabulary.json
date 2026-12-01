@@ -1,0 +1,464 @@
+{
+  "version": "development-2",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "terms": [
+    {
+      "term": "Cough",
+      "code": "R05",
+      "synonyms": [
+        "coughing"
+      ]
+    },
+    {
+      "term": "Fever",
+      "code": "R50.9",
+      "synonyms": [
+        "high temperature",
+        "a temperature",
+        "feverish",
+        "pyrexia"
+      ]
+    },
+    {
+      "term": "Shortness of breath",
+      "code": "R06.0",
+      "synonyms": [
+        "breathlessness",
+        "breathless",
+        "short of breath",
+        "difficulty breathing",
+        "trouble breathing",
+        "breathing difficulty",
+        "dyspnea",
+        "dyspnoea"
+      ]
+    },
+    {
+      "term": "Wheezing",
+      "code": "R06.2",
+      "synonyms": [
+        "wheeze",
+        "wheezy"
+      ]
+    },
+    {
+      "term": "Sneezing",
+      "code": "R06.7",
+      "synonyms": [
+        "sneeze",
+        "sneezes"
+      ]
+    },
+    {
+      "term": "Chest pain",
+      "code": "R07.4",
+      "synonyms": [
+        "chest tightness",
+        "chest pressure",
+        "pain in my chest"
+      ]
+    },
+    {
+      "term": "Sore throat",
+      "code": "R07.0",
+      "synonyms": [
+        "throat pain",
+        "painful throat",
+        "throat feels sore"
+      ]
+    },
+    {
+      "term": "Runny nose",
+      "code": "",
+      "synonyms": [
+        "nose is runny",
+        "rhinorrhea",
+        "rhinorrhoea"
+      ]
+    },
+    {
+      "term": "Nasal congestion",
+      "code": "R09.81",
+      "synonyms": [
+        "blocked nose",
+        "stuffy nose",
+        "congested nose"
+      ]
+    },
+    {
+      "term": "Headache",
+      "code": "R51",
+      "synonyms": [
+        "head pain",
+        "headaches"
+      ]
+    },
+    {
+      "term": "Dizziness",
+      "code": "R42",
+      "synonyms": [
+        "dizzy",
+        "lightheaded",
+        "light-headed",
+        "lightheadedness",
+        "vertigo"
+      ]
+    },
+    {
+      "term": "Fainting",
+      "code": "R55",
+      "synonyms": [
+        "fainted",
+        "faint",
+        "passed out",
+        "syncope",
+        "blacked out"
+      ]
+    },
+    {
+      "term": "Nausea",
+      "code": "R11.0",
+      "synonyms": [
+        "nauseous",
+        "queasy",
+        "feel sick"
+      ]
+    },
+    {
+      "term": "Vomiting",
+      "code": "R11.10",
+      "synonyms": [
+        "vomited",
+        "throwing up",
+        "threw up",
+        "being sick"
+      ]
+    },
+    {
+      "term": "Diarrhea",
+      "code": "R19.7",
+      "synonyms": [
+        "diarrhoea",
+        "loose stools",
+        "loose stool",
+        "watery stools"
+      ]
+    },
+    {
+      "term": "Constipation",
+      "code": "K59.00",
+      "synonyms": [
+        "constipated"
+      ]
+    },
+    {
+      "term": "Change in bowel habit",
+      "code": "R19.4",
+      "synonyms": [
+        "bowel change",
+        "change in bowel movements"
+      ]
+    },
+    {
+      "term": "Abdominal pain",
+      "code": "R10.9",
+      "synonyms": [
+        "stomach pain",
+        "belly pain",
+        "tummy pain",
+        "stomach ache",
+        "stomachache",
+        "pain in my abdomen",
+        "abdominal cramps"
+      ]
+    },
+    {
+      "term": "Blood in stool",
+      "code": "K92.1",
+      "synonyms": [
+        "black stools",
+        "tarry stools",
+        "black or tarry stools",
+        "melena",
+        "melaena",
+        "rectal bleeding"
+      ]
+    },
+    {
+      "term": "Vomiting blood",
+      "code": "K92.0",
+      "synonyms": [
+        "vomited blood",
+        "hematemesis",
+        "haematemesis"
+      ]
+    },
+    {
+      "term": "Coughing up blood",
+      "code": "R04.2",
+      "synonyms": [
+        "coughed up blood",
+        "hemoptysis",
+        "haemoptysis"
+      ]
+    },
+    {
+      "term": "Blood in urine",
+      "code": "R31.9",
+      "synonyms": [
+        "hematuria",
+        "haematuria"
+      ]
+    },
+    {
+      "term": "Painful urination",
+      "code": "R30.0",
+      "synonyms": [
+        "pain when peeing",
+        "burning when peeing",
+        "dysuria",
+        "stings when I pee"
+      ]
+    },
+    {
+      "term": "Frequent urination",
+      "code": "R35.0",
+      "synonyms": [
+        "peeing more often",
+        "urinating more often"
+      ]
+    },
+    {
+      "term": "Fatigue",
+      "code": "R53.83",
+      "synonyms": [
+        "tiredness",
+        "tired",
+        "exhausted",
+        "exhaustion",
+        "worn out"
+      ]
+    },
+    {
+      "term": "Weakness",
+      "code": "R53.1",
+      "synonyms": [
+        "feel weak",
+        "feeling weak"
+      ]
+    },
+    {
+      "term": "Rash",
+      "code": "R21",
+      "synonyms": [
+        "skin rash",
+        "spots on my skin"
+      ]
+    },
+    {
+      "term": "Itching",
+      "code": "L29.9",
+      "synonyms": [
+        "itchy",
+        "itch"
+      ]
+    },
+    {
+      "term": "Swelling",
+      "code": "R60.0",
+      "synonyms": [
+        "swollen",
+        "puffy"
+      ]
+    },
+    {
+      "term": "Palpitations",
+      "code": "R00.2",
+      "synonyms": [
+        "heart racing",
+        "racing heart",
+        "pounding heart",
+        "fluttering heart"
+      ]
+    },
+    {
+      "term": "Numbness",
+      "code": "R20.0",
+      "synonyms": [
+        "numb"
+      ]
+    },
+    {
+      "term": "Tingling",
+      "code": "R20.2",
+      "synonyms": [
+        "pins and needles",
+        "tingly"
+      ]
+    },
+    {
+      "term": "Confusion",
+      "code": "R41.0",
+      "synonyms": [
+        "confused",
+        "disoriented"
+      ]
+    },
+    {
+      "term": "Seizure",
+      "code": "R56.9",
+      "synonyms": [
+        "seizures",
+        "convulsion",
+        "convulsions"
+      ]
+    },
+    {
+      "term": "Slurred speech",
+      "code": "R47.81",
+      "synonyms": [
+        "slurring my words",
+        "speech is slurred",
+        "speech was slurred",
+        "speech slurred",
+        "slurred my words",
+        "slurring words",
+        "words were slurred",
+        "words slurred"
+      ]
+    },
+    {
+      "term": "Facial droop",
+      "code": "R29.810",
+      "synonyms": [
+        "face drooped",
+        "face drooping",
+        "face droopy",
+        "drooping face",
+        "droopy face",
+        "facial drooping",
+        "mouth drooped",
+        "mouth drooping",
+        "drooping mouth",
+        "smile drooped"
+      ]
+    },
+    {
+      "term": "Vision change",
+      "code": "H53.9",
+      "synonyms": [
+        "blurred vision",
+        "blurry vision",
+        "double vision",
+        "loss of vision"
+      ]
+    },
+    {
+      "term": "Tremor",
+      "code": "R25.1",
+      "synonyms": [
+        "shaking hands",
+        "shaky hands"
+      ]
+    },
+    {
+      "term": "Joint pain",
+      "code": "M25.50",
+      "synonyms": [
+        "sore joints",
+        "painful joints"
+      ]
+    },
+    {
+      "term": "Difficulty swallowing",
+      "code": "R13.10",
+      "synonyms": [
+        "trouble swallowing",
+        "hard to swallow",
+        "dysphagia"
+      ]
+    },
+    {
+      "term": "Loss of smell",
+      "code": "R43.0",
+      "synonyms": [
+        "can't smell",
+        "cannot smell",
+        "anosmia"
+      ]
+    },
+    {
+      "term": "Weight loss",
+      "code": "R63.4",
+      "synonyms": [
+        "losing weight",
+        "lost weight"
+      ]
+    },
+    {
+      "term": "Loss of appetite",
+      "code": "R63.0",
+      "synonyms": [
+        "not hungry",
+        "no appetite",
+        "off my food"
+      ]
+    },
+    {
+      "term": "Night sweats",
+      "code": "R61",
+      "synonyms": [
+        "sweating at night"
+      ]
+    },
+    {
+      "term": "Chills",
+      "code": "R68.83",
+      "synonyms": [
+        "shivering",
+        "shivers"
+      ]
+    },
+    {
+      "term": "Yellow skin or eyes",
+      "code": "R17",
+      "synonyms": [
+        "jaundice",
+        "yellow eyes",
+        "yellow skin",
+        "eye whites look yellow"
+      ]
+    },
+    {
+      "term": "Insomnia",
+      "code": "G47.00",
+      "synonyms": [
+        "can't sleep",
+        "cannot sleep",
+        "trouble sleeping"
+      ]
+    },
+    {
+      "term": "Lump",
+      "code": "R22.9",
+      "synonyms": [
+        "a lump",
+        "a swelling"
+      ]
+    },
+    {
+      "term": "Suicidal thoughts",
+      "code": "R45.851",
+      "synonyms": [
+        "want to die",
+        "kill myself",
+        "end my life",
+        "thoughts of suicide"
+      ]
+    }
+  ]
+}

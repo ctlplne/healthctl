@@ -73,3 +73,7 @@ For every history the app counts what its own lists expect against what it has: 
 
 The count is shown to the user at review and in the report, and to the clinician in the brief and the FHIR export, always with the statement that it counts questions against lists that have not been clinically reviewed and does not measure how good the history is. A concern that matches no checklist says so, because nothing about the concern itself can be counted. The count never changes a warning, a question or what the user may do.
 
+## All clinical content is in content files
+
+Since December 2026 the question wordings (`questions.json`), the condition list (`conditions.json`), the symptom vocabulary (`vocabulary.json`) and the urgent signs (`urgent-signs.json`) are content files beside the checklists and the background questions. The move changed no content: the loaded tables were compared before and after and were identical, and the versions `development-5`, `development-1` (conditions) and `development-2` (vocabulary) still apply. Each file carries a review status, is checked when the program starts, and appears on [the review sheet](../../docs/clinical-content.md). Every file is marked `development`.
+

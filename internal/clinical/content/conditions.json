@@ -1,0 +1,332 @@
+{
+  "version": "development-1",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "conditions": [
+    {
+      "name": "Common cold",
+      "term": "Viral upper respiratory infection",
+      "synonyms": [
+        "cold",
+        "upper respiratory infection",
+        "viral uri",
+        "urti",
+        "viral infection"
+      ],
+      "description": "A common viral infection of the nose and throat."
+    },
+    {
+      "name": "Nasal allergies",
+      "term": "Allergic rhinitis",
+      "synonyms": [
+        "hay fever",
+        "seasonal allergies"
+      ],
+      "description": "Sneezing, a runny or blocked nose and itchy eyes caused by an allergy."
+    },
+    {
+      "name": "Influenza",
+      "term": "Influenza",
+      "synonyms": [
+        "flu"
+      ],
+      "description": "A viral infection that often comes on quickly with fever, aches and tiredness."
+    },
+    {
+      "name": "COVID-19",
+      "term": "COVID-19",
+      "synonyms": [
+        "covid",
+        "coronavirus infection",
+        "sars-cov-2 infection"
+      ],
+      "description": "A viral infection that can affect the nose, throat and lungs."
+    },
+    {
+      "name": "Acute bronchitis",
+      "term": "Acute bronchitis",
+      "synonyms": [
+        "chest cold"
+      ],
+      "description": "Inflammation of the airways, usually after a cold, with a cough that can last weeks."
+    },
+    {
+      "name": "Pneumonia",
+      "term": "Pneumonia",
+      "synonyms": [
+        "chest infection",
+        "lung infection"
+      ],
+      "description": "An infection of the lungs that can cause cough, fever and breathlessness."
+    },
+    {
+      "name": "Asthma",
+      "term": "Asthma",
+      "synonyms": [
+        "asthma flare",
+        "asthma attack"
+      ],
+      "description": "A long-term condition in which the airways narrow, causing wheeze, cough or breathlessness."
+    },
+    {
+      "name": "Sinusitis",
+      "term": "Sinusitis",
+      "synonyms": [
+        "sinus infection"
+      ],
+      "description": "Inflammation of the sinuses that can cause facial pressure and a blocked nose."
+    },
+    {
+      "name": "Sore throat from a virus",
+      "term": "Viral pharyngitis",
+      "synonyms": [
+        "pharyngitis",
+        "viral sore throat"
+      ],
+      "description": "A sore throat caused by a viral infection."
+    },
+    {
+      "name": "Strep throat",
+      "term": "Streptococcal pharyngitis",
+      "synonyms": [
+        "streptococcal throat infection"
+      ],
+      "description": "A bacterial throat infection."
+    },
+    {
+      "name": "Tension-type headache",
+      "term": "Tension-type headache",
+      "synonyms": [
+        "tension headache"
+      ],
+      "description": "A common headache often felt as pressure or tightness around the head."
+    },
+    {
+      "name": "Migraine",
+      "term": "Migraine",
+      "synonyms": [
+        "migraine headache"
+      ],
+      "description": "Recurring headaches that can come with nausea or sensitivity to light."
+    },
+    {
+      "name": "Medication-overuse headache",
+      "term": "Medication-overuse headache",
+      "synonyms": [
+        "rebound headache"
+      ],
+      "description": "Headaches that come back because pain relief is taken very often."
+    },
+    {
+      "name": "Subarachnoid hemorrhage",
+      "term": "Subarachnoid hemorrhage",
+      "synonyms": [
+        "brain bleed",
+        "subarachnoid haemorrhage"
+      ],
+      "description": "Bleeding around the brain, which needs emergency care."
+    },
+    {
+      "name": "Meningitis",
+      "term": "Meningitis",
+      "synonyms": [
+        "meningitis infection"
+      ],
+      "description": "An infection of the lining around the brain, which needs emergency care."
+    },
+    {
+      "name": "Stroke",
+      "term": "Stroke",
+      "synonyms": [
+        "transient ischemic attack",
+        "tia",
+        "mini-stroke"
+      ],
+      "description": "Interrupted blood supply to part of the brain, which needs emergency care."
+    },
+    {
+      "name": "Inner ear problem",
+      "term": "Vestibular disorder",
+      "synonyms": [
+        "benign paroxysmal positional vertigo",
+        "bppv",
+        "labyrinthitis",
+        "vestibular neuritis"
+      ],
+      "description": "A problem with the balance organ in the inner ear that can cause spinning dizziness."
+    },
+    {
+      "name": "Low blood pressure on standing",
+      "term": "Orthostatic hypotension",
+      "synonyms": [
+        "postural hypotension"
+      ],
+      "description": "A drop in blood pressure when standing up that can cause lightheadedness."
+    },
+    {
+      "name": "Dehydration",
+      "term": "Dehydration",
+      "synonyms": [
+        "fluid loss"
+      ],
+      "description": "Not having enough fluid in the body."
+    },
+    {
+      "name": "Stomach bug",
+      "term": "Viral gastroenteritis",
+      "synonyms": [
+        "gastroenteritis",
+        "stomach flu",
+        "gastro"
+      ],
+      "description": "An infection of the gut that causes diarrhea, vomiting or both."
+    },
+    {
+      "name": "Food poisoning",
+      "term": "Foodborne illness",
+      "synonyms": [
+        "food-borne illness"
+      ],
+      "description": "Illness from contaminated food or drink."
+    },
+    {
+      "name": "Irritable bowel syndrome",
+      "term": "Irritable bowel syndrome",
+      "synonyms": [
+        "ibs"
+      ],
+      "description": "A long-term condition that causes stomach pain and changes in bowel habits."
+    },
+    {
+      "name": "Acid reflux",
+      "term": "Gastroesophageal reflux disease",
+      "synonyms": [
+        "gerd",
+        "reflux",
+        "heartburn"
+      ],
+      "description": "Stomach acid coming back up into the food pipe."
+    },
+    {
+      "name": "Appendicitis",
+      "term": "Appendicitis",
+      "synonyms": [
+        "inflamed appendix"
+      ],
+      "description": "Inflammation of the appendix, which may need urgent surgery."
+    },
+    {
+      "name": "Gallstones",
+      "term": "Cholelithiasis",
+      "synonyms": [
+        "gallbladder attack",
+        "biliary colic",
+        "cholecystitis"
+      ],
+      "description": "Stones in the gallbladder that can cause pain in the upper right abdomen."
+    },
+    {
+      "name": "Bowel obstruction",
+      "term": "Intestinal obstruction",
+      "synonyms": [
+        "blocked bowel"
+      ],
+      "description": "A blockage of the bowel, which needs urgent care."
+    },
+    {
+      "name": "Bleeding in the digestive tract",
+      "term": "Gastrointestinal bleeding",
+      "synonyms": [
+        "gi bleed",
+        "gastrointestinal hemorrhage"
+      ],
+      "description": "Bleeding anywhere in the gut, which needs urgent assessment."
+    },
+    {
+      "name": "Bladder infection",
+      "term": "Cystitis",
+      "synonyms": [
+        "urinary tract infection",
+        "uti"
+      ],
+      "description": "An infection of the bladder that can cause burning and frequent urination."
+    },
+    {
+      "name": "Urinary irritation",
+      "term": "",
+      "synonyms": [
+        "bladder irritation"
+      ],
+      "description": "Irritation of the bladder or urethra without a confirmed infection."
+    },
+    {
+      "name": "Kidney infection",
+      "term": "Pyelonephritis",
+      "synonyms": [
+        "kidney infection"
+      ],
+      "description": "An infection of the kidney, which needs prompt treatment."
+    },
+    {
+      "name": "Liver or bile duct problem",
+      "term": "Hepatobiliary disease",
+      "synonyms": [
+        "hepatitis",
+        "liver disease",
+        "bile duct blockage",
+        "jaundice"
+      ],
+      "description": "A problem with the liver or bile ducts that can cause yellow skin or eyes."
+    },
+    {
+      "name": "Iron deficiency",
+      "term": "Iron deficiency anemia",
+      "synonyms": [
+        "iron deficiency anaemia",
+        "anemia",
+        "anaemia"
+      ],
+      "description": "Too little iron in the body, which can cause tiredness and nail changes."
+    },
+    {
+      "name": "Nail injury",
+      "term": "Nail trauma",
+      "synonyms": [
+        "trauma to the nail",
+        "injured nail"
+      ],
+      "description": "A change in a nail after an injury."
+    },
+    {
+      "name": "Fungal nail infection",
+      "term": "Onychomycosis",
+      "synonyms": [
+        "nail fungus"
+      ],
+      "description": "A fungal infection that can thicken or discolor nails."
+    },
+    {
+      "name": "Blood clot in the lung",
+      "term": "Pulmonary embolism",
+      "synonyms": [
+        "pe",
+        "pulmonary embolus"
+      ],
+      "description": "A blood clot in the lungs, which needs emergency care."
+    },
+    {
+      "name": "Heart problem",
+      "term": "Cardiac cause",
+      "synonyms": [
+        "heart attack",
+        "angina",
+        "acute coronary syndrome",
+        "arrhythmia"
+      ],
+      "description": "A problem with the heart, which can need emergency care."
+    }
+  ]
+}

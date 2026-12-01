@@ -18,44 +18,7 @@ type condition struct {
 	Description string
 }
 
-var conditionList = []condition{
-	{"Common cold", "Viral upper respiratory infection", []string{"cold", "upper respiratory infection", "viral uri", "urti", "viral infection"}, "A common viral infection of the nose and throat."},
-	{"Nasal allergies", "Allergic rhinitis", []string{"hay fever", "seasonal allergies"}, "Sneezing, a runny or blocked nose and itchy eyes caused by an allergy."},
-	{"Influenza", "Influenza", []string{"flu"}, "A viral infection that often comes on quickly with fever, aches and tiredness."},
-	{"COVID-19", "COVID-19", []string{"covid", "coronavirus infection", "sars-cov-2 infection"}, "A viral infection that can affect the nose, throat and lungs."},
-	{"Acute bronchitis", "Acute bronchitis", []string{"chest cold"}, "Inflammation of the airways, usually after a cold, with a cough that can last weeks."},
-	{"Pneumonia", "Pneumonia", []string{"chest infection", "lung infection"}, "An infection of the lungs that can cause cough, fever and breathlessness."},
-	{"Asthma", "Asthma", []string{"asthma flare", "asthma attack"}, "A long-term condition in which the airways narrow, causing wheeze, cough or breathlessness."},
-	{"Sinusitis", "Sinusitis", []string{"sinus infection"}, "Inflammation of the sinuses that can cause facial pressure and a blocked nose."},
-	{"Sore throat from a virus", "Viral pharyngitis", []string{"pharyngitis", "viral sore throat"}, "A sore throat caused by a viral infection."},
-	{"Strep throat", "Streptococcal pharyngitis", []string{"streptococcal throat infection"}, "A bacterial throat infection."},
-	{"Tension-type headache", "Tension-type headache", []string{"tension headache"}, "A common headache often felt as pressure or tightness around the head."},
-	{"Migraine", "Migraine", []string{"migraine headache"}, "Recurring headaches that can come with nausea or sensitivity to light."},
-	{"Medication-overuse headache", "Medication-overuse headache", []string{"rebound headache"}, "Headaches that come back because pain relief is taken very often."},
-	{"Subarachnoid hemorrhage", "Subarachnoid hemorrhage", []string{"brain bleed", "subarachnoid haemorrhage"}, "Bleeding around the brain, which needs emergency care."},
-	{"Meningitis", "Meningitis", []string{"meningitis infection"}, "An infection of the lining around the brain, which needs emergency care."},
-	{"Stroke", "Stroke", []string{"transient ischemic attack", "tia", "mini-stroke"}, "Interrupted blood supply to part of the brain, which needs emergency care."},
-	{"Inner ear problem", "Vestibular disorder", []string{"benign paroxysmal positional vertigo", "bppv", "labyrinthitis", "vestibular neuritis"}, "A problem with the balance organ in the inner ear that can cause spinning dizziness."},
-	{"Low blood pressure on standing", "Orthostatic hypotension", []string{"postural hypotension"}, "A drop in blood pressure when standing up that can cause lightheadedness."},
-	{"Dehydration", "Dehydration", []string{"fluid loss"}, "Not having enough fluid in the body."},
-	{"Stomach bug", "Viral gastroenteritis", []string{"gastroenteritis", "stomach flu", "gastro"}, "An infection of the gut that causes diarrhea, vomiting or both."},
-	{"Food poisoning", "Foodborne illness", []string{"food-borne illness"}, "Illness from contaminated food or drink."},
-	{"Irritable bowel syndrome", "Irritable bowel syndrome", []string{"ibs"}, "A long-term condition that causes stomach pain and changes in bowel habits."},
-	{"Acid reflux", "Gastroesophageal reflux disease", []string{"gerd", "reflux", "heartburn"}, "Stomach acid coming back up into the food pipe."},
-	{"Appendicitis", "Appendicitis", []string{"inflamed appendix"}, "Inflammation of the appendix, which may need urgent surgery."},
-	{"Gallstones", "Cholelithiasis", []string{"gallbladder attack", "biliary colic", "cholecystitis"}, "Stones in the gallbladder that can cause pain in the upper right abdomen."},
-	{"Bowel obstruction", "Intestinal obstruction", []string{"blocked bowel"}, "A blockage of the bowel, which needs urgent care."},
-	{"Bleeding in the digestive tract", "Gastrointestinal bleeding", []string{"gi bleed", "gastrointestinal hemorrhage"}, "Bleeding anywhere in the gut, which needs urgent assessment."},
-	{"Bladder infection", "Cystitis", []string{"urinary tract infection", "uti"}, "An infection of the bladder that can cause burning and frequent urination."},
-	{"Urinary irritation", "", []string{"bladder irritation"}, "Irritation of the bladder or urethra without a confirmed infection."},
-	{"Kidney infection", "Pyelonephritis", []string{"kidney infection"}, "An infection of the kidney, which needs prompt treatment."},
-	{"Liver or bile duct problem", "Hepatobiliary disease", []string{"hepatitis", "liver disease", "bile duct blockage", "jaundice"}, "A problem with the liver or bile ducts that can cause yellow skin or eyes."},
-	{"Iron deficiency", "Iron deficiency anemia", []string{"iron deficiency anaemia", "anemia", "anaemia"}, "Too little iron in the body, which can cause tiredness and nail changes."},
-	{"Nail injury", "Nail trauma", []string{"trauma to the nail", "injured nail"}, "A change in a nail after an injury."},
-	{"Fungal nail infection", "Onychomycosis", []string{"nail fungus"}, "A fungal infection that can thicken or discolor nails."},
-	{"Blood clot in the lung", "Pulmonary embolism", []string{"pe", "pulmonary embolus"}, "A blood clot in the lungs, which needs emergency care."},
-	{"Heart problem", "Cardiac cause", []string{"heart attack", "angina", "acute coronary syndrome", "arrhythmia"}, "A problem with the heart, which can need emergency care."},
-}
+// The list lives in content/conditions.json; see content.go.
 
 func normalName(s string) string {
 	return strings.Join(strings.Fields(strings.ToLower(strings.Trim(s, " .,"))), " ")
