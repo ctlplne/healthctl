@@ -30,6 +30,8 @@ const { readFileSync } = require('node:fs');
         await page.getByRole('button', { name: 'Clinician brief', exact: true }).click();
       }
       await page.emulateMedia({ media: 'print' });
+      // The brief loads after the click; print only once it has replaced the report.
+      if (input.candidate) await page.locator('.print-only .brief-grid').waitFor({ state: 'visible' });
       await page.locator('.print-only').getByText(input.concern, { exact: false }).first().waitFor({ state: 'visible' });
       await page.evaluate(() => document.fonts.ready);
       process.stdout.write(await page.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true }));

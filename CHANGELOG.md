@@ -13,6 +13,10 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Interview and release checks
+- The app's own yes/no safety and related-symptom questions show their Yes, No and Not sure answers at once, including when "your own words first" is on.
+- The release drill's session check works from a baseline that already has the session policy (beta 6): it confirms a recent session downloads, then that an older one is asked for the password. The study handout is printed only after the clinician brief has loaded.
+
 ### Clinic mode (off by default)
 - `CLINICAL_CLINIC_MODE=on` adds front desk and clinician accounts, patient records, visit links and a day list. With it off the app is unchanged. See [decision record 0007](docs/decisions/0007-clinic-mode.md) and the operator guide.
 - Front desk staff register patients and start visits; they cannot open a history. Clinicians read histories and cannot change them. A patient opens a visit link, which reaches only that visit's history and expires after 12 hours.

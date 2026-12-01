@@ -12,6 +12,7 @@ import (
 // handles is in the table, actions outside their allowed states are refused,
 // every observed change matches the table, and the generated diagram is current.
 func TestTransitionTable(t *testing.T) {
+	t.Parallel()
 	for action := range commandFields {
 		if action == "reuse_fact" {
 			continue // the server reconciles facts across encounters

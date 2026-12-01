@@ -156,8 +156,11 @@ export function EncounterPage({
   const background = (e.questionSource?.key === 'background' || multiple) && !!e.question
   const [revealedQuestion, setRevealedQuestion] = useState('')
   const questionKey = e.historyRevision + '|' + e.question
+  // The app's own yes/no safety and related-symptom questions show their
+  // answers at once: there is nothing to tell in the user's own words first.
+  const yesNo = !!e.question && /^(red_flag|related):/.test(e.questionSource?.key || '')
   const storyFirst =
-    e.narrativeFirst && !background && revealedQuestion !== questionKey
+    e.narrativeFirst && !background && !yesNo && revealedQuestion !== questionKey
   const ownWords = answerMode === 'text'
   const fields = (e.question && e.questionSource?.fields) || []
   const byFields = answerMode === 'fields' && fields.length > 0

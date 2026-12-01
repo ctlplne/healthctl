@@ -7,7 +7,7 @@ import { completenessLine, HistoryCompleteness } from './redflags'
 import { ReportBody } from './report'
 import { Brand, Callout, Notice } from './shared'
 import type { Completeness } from './records'
-import type { Encounter, Fields, Provider, Report, Session } from './types'
+import { date, type Encounter, type Fields, type Provider, type Report, type Session } from './types'
 
 // Clinic mode screens. The server decides what each sign-in may do; these
 // screens only show what that sign-in is allowed to reach.
@@ -133,7 +133,7 @@ function LinkPanel({ link, name }: { link: Link; name: string }) {
     <Callout title={'Visit link for ' + name}>
       <p>
         Give this link to the patient, or open it on a clinic device. It works until{' '}
-        {new Date(link.expiresAt).toLocaleString()} and for this visit only. It is shown once: issue a new link if it is
+        {date(link.expiresAt, true)} and for this visit only. It is shown once: issue a new link if it is
         lost.
       </p>
       <p>
@@ -504,7 +504,7 @@ function AccessLog() {
           <tbody>
             {events.map((ev, i) => (
               <tr key={i}>
-                <td>{new Date(ev.at).toLocaleString()}</td>
+                <td>{date(ev.at, true)}</td>
                 <td>{ev.actor}</td>
                 <td>
                   {ev.event}
@@ -702,7 +702,7 @@ function VisitIntake({ info, session, busy, onStart, onProblem }: { info: VisitI
       </p>
       <label>
         What is the main reason for today’s visit?
-        <textarea required maxLength={4000} rows={3} value={concern} onChange={(e) => setConcern(e.target.value)} placeholder="Describe it in your own words, in English." />
+        <textarea autoComplete="off" required maxLength={4000} rows={3} value={concern} onChange={(e) => setConcern(e.target.value)} placeholder="Describe it in your own words, in English." />
       </label>
       <label>
         Patient’s age in years

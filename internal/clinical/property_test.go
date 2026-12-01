@@ -16,6 +16,8 @@ import (
 //   - every export carries the notice, review status and every active warning;
 //   - a yes to one of the app's red-flag questions always leaves a warning.
 func TestRandomActionInvariants(t *testing.T) {
+	// The two slowest tests share no state, so they run side by side.
+	t.Parallel()
 	texts := []string{"Yesterday", "No", "not sure", "skip", "I have chest pain and no fever", "It started 3 days ago after a run", "My mother has asthma", "None", "Getting worse", "I'd rather not answer", "doesn't apply to me", "I take ibuprofen 400 mg", DemoConcern, "I feel suicidal", "I'm fine", "She was struggling to breathe.", "I have a cough.", "I have a headache.", "Yes"}
 	actions := []string{"answer", "answer", "answer", "correct_answer", "correct_fact", "review", "confirm", "assess", "retry", "continue", "focus_interview", "report_emergency", "correct_intake", "visual_observation", "set_episode", "red_flag", "red_flag", "safety_check"}
 	const sequences, steps = 1500, 25

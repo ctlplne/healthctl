@@ -303,7 +303,19 @@ def main():
                     "--exclude-table-data=public.sessions",
                     stdout=out,
                 )
+            def db(query):
+                return compose(source, "exec", "-T", "db", "psql", "-U", "clinicalhistory", "-d", "clinicalhistory",
+                               "-Atc", query, stdout=subprocess.PIPE).stdout.strip()
+            # A baseline from before the session policy has no record of when a
+            # password was entered; a later one, such as beta 6, already does.
+            had_session_policy = db("SELECT count(*) FROM schema_migrations WHERE name LIKE '%012_session_policy.sql'") == b"1"
             compose(source, "up", "-d", "--build", "--wait", "app", "fixture")
+            if had_session_policy:
+                # The session proved its password minutes ago under the same
+                # policy, so it still downloads. Once that is no longer recent,
+                # it is asked again.
+                c.call(vpath + "/export", reauth=False)
+                db("UPDATE sessions SET authenticated_at=now()-interval '1 hour'")
             # The session from before the upgrade still works, but a download
             # needs the password again (migration 012).
             try:
