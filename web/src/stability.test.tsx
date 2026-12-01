@@ -13,14 +13,14 @@ describe('StabilityNote', () => {
     expect(screen.getByRole('note').textContent).toMatch(/second run for the stability check failed/)
   })
 
-  it('says when every possibility appeared in both runs', () => {
+  it('says when every topic appeared in both runs', () => {
     render(<StabilityNote a={{ items: items([false, false]), stabilityChecked: true }} />)
-    expect(screen.getByRole('note').textContent).toMatch(/every possibility appeared in both runs/)
+    expect(screen.getByRole('note').textContent).toMatch(/every topic appeared in both runs/)
   })
 
-  it('counts the possibilities that changed', () => {
+  it('counts the topics that changed', () => {
     render(<StabilityNote a={{ items: items([true, false, true]), stabilityChecked: true }} />)
-    expect(screen.getByRole('note').textContent).toMatch(/2 possibilities changed between the runs and are marked uncertain/)
+    expect(screen.getByRole('note').textContent).toMatch(/2 topics changed between the runs and are marked uncertain/)
   })
 
   it('shows nothing when no stability check was requested', () => {

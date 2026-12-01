@@ -290,14 +290,15 @@ export function BriefBody({
           <CompactList values={notYetAsked(e)} />
         </>
       )}
-      <h3>Provisional AI hypotheses</h3>
+      <h3>Topics the patient may raise</h3>
+      <p className="status">Software-generated from patient-reported history. Not verified. Not a diagnosis.</p>
       {b.assessment?.items?.length ? (
         <p>
-          {b.assessment.items.map((i, n) => n + 1 + '. ' + i.name).join(' · ')}{' '}
-          <small>Assessment {b.assessmentVersion}.</small>
+          {b.assessment.items.map((i) => i.name).sort((x, y) => x.localeCompare(y)).join(' · ')}{' '}
+          <small>Listed alphabetically. Topics version {b.assessmentVersion}.</small>
         </p>
       ) : (
-        <p>No current ranked estimate is available.</p>
+        <p>No current topics are available.</p>
       )}
       {!!b.outcomes?.length && (
         <>
@@ -336,7 +337,7 @@ export function Revisions({ e }: { e: Encounter }) {
   }
   return (
     <details className="archive">
-      <summary>Compare assessment revisions</summary>
+      <summary>Compare topic versions</summary>
       <div className="paired">
         {[
           ['Earlier version', left, setLeft],
@@ -352,7 +353,7 @@ export function Revisions({ e }: { e: Encounter }) {
             >
               {versions.map((a) => (
                 <option value={a.version} key={a.version}>
-                  Assessment {a.version} · History {a.historyRevision}
+                  Topics version {a.version} · History {a.historyRevision}
                 </option>
               ))}
             </select>
@@ -363,34 +364,14 @@ export function Revisions({ e }: { e: Encounter }) {
         <p>Select an earlier and a later version.</p>
       ) : (
         <>
-          <h4>Added possibilities</h4>
+          <h4>Added topics</h4>
           <CompactList values={changes(before, after)} />
-          <h4>Removed possibilities</h4>
+          <h4>Removed topics</h4>
           <CompactList values={changes(after, before)} />
-          <h4>Rank changes</h4>
-          <CompactList
-            values={after
-              .filter(
-                (n) =>
-                  before.includes(n) && before.indexOf(n) !== after.indexOf(n),
-              )
-              .map(
-                (n) =>
-                  n +
-                  ' · rank ' +
-                  (before.indexOf(n) + 1) +
-                  ' to ' +
-                  (after.indexOf(n) + 1),
-              )}
-          />
           <h4>Added or corrected facts</h4>
           <CompactList values={changes(oldFacts, newFacts).map(factText)} />
           <h4>Superseded or removed facts</h4>
           <CompactList values={changes(newFacts, oldFacts).map(factText)} />
-          <small>
-            Changes are shown side by side. The model’s reason for a change in
-            rank can be uncertain.
-          </small>
         </>
       )}
     </details>
@@ -414,7 +395,7 @@ export function AfterVisit({
       <h2>After the visit</h2>
       <p>
         Add a dated outcome or symptom change to this encounter. It stays
-        separate from the earlier provisional estimate.
+        separate from the earlier topics.
       </p>
       <form
         onSubmit={(ev) => {
@@ -502,8 +483,8 @@ export function AfterVisit({
                   o.documentId) +
                 ' · '}
             {o.assessmentVersion
-              ? 'Linked assessment ' + o.assessmentVersion
-              : 'No assessment at the time'}
+              ? 'Linked to topics version ' + o.assessmentVersion
+              : 'No topics at the time'}
           </small>
         </article>
       ))}
@@ -779,10 +760,10 @@ export function Appendix({ e, name }: { e: Encounter; name: string }) {
           </section>
         )
       })}
-      <h2>Assessment sources and revisions</h2>
+      <h2>Topic sources and versions</h2>
       {e.assessments.map((a) => (
         <section key={a.version}>
-          <h3>Assessment {a.version}</h3>
+          <h3>Topics version {a.version}</h3>
           <p>
             History {a.historyRevision} · {a.provider.provider} ·{' '}
             {a.provider.returnedModel || a.provider.requestedModel} ·{' '}

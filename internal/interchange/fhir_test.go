@@ -39,3 +39,29 @@ func TestHandoffKeepsWarningButProtectsUnreviewedRowAndRelatedSubjects(t *testin
 		}
 	}
 }
+
+// Topics are possibilities to discuss, not a ranked differential: the export
+// labels them as unverified software output and lists them alphabetically.
+func TestExportedTopicsAreLabelledAndUnranked(t *testing.T) {
+	e := &clinical.Encounter{
+		EncounterIdentity: clinical.EncounterIdentity{ID: "synthetic-topics", ReviewStatus: clinical.ReviewStatus},
+		HistoryRecord:     clinical.HistoryRecord{ConfirmedRevision: 1, HistoryRevision: 1},
+	}
+	e.Assessments = []clinical.Assessment{{Version: 1, HistoryRevision: 1, Items: []clinical.Item{
+		{Name: "Pneumonia", Explanation: "This condition can cause a cough."},
+		{Name: "Asthma", Explanation: "This condition can cause wheezing."},
+	}}}
+	raw, _ := json.Marshal(FHIR(FromEncounter(e)))
+	text := string(raw)
+	for _, want := range []string{"Topics the patient may raise (software-generated, not verified)", "Not a diagnosis", "Listed alphabetically, not by likelihood"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("export is missing %q", want)
+		}
+	}
+	if a, p := strings.Index(text, "Asthma"), strings.Index(text, "Pneumonia"); a < 0 || p < 0 || a > p {
+		t.Fatal("topics must be listed alphabetically, not in the model's order")
+	}
+	if strings.Contains(text, "differential") {
+		t.Fatal("export still calls the topics a differential")
+	}
+}

@@ -223,7 +223,7 @@ export function AssessmentRequest({ notice, retry, busy, onAction, onOpenReport 
   const [stability, setStability] = useState(false)
   return (
     <div className="assessment-request">
-      <h2>Before you request an AI assessment</h2>
+      <h2>Before you request topics to raise at your visit</h2>
       <p>{notice.risks}</p>
       <p>{notice.liability}{' '}
         <a href="/use-notice.html" target="_blank" rel="noreferrer">Read the beta use notice (opens in a new tab)</a>.
@@ -237,7 +237,7 @@ export function AssessmentRequest({ notice, retry, busy, onAction, onOpenReport 
         <label className="check">
           <input type="checkbox" checked={stability} disabled={busy}
             onChange={(ev) => setStability(ev.target.checked)} />
-          Run the assessment twice and mark possibilities that change between runs (uses two model calls)
+          Run this twice and mark topics that change between runs (uses two model calls)
         </label>
       )}
       <div className="actions">
@@ -247,7 +247,7 @@ export function AssessmentRequest({ notice, retry, busy, onAction, onOpenReport 
           assessmentAcknowledged: acknowledged,
           assessmentNoticeVersion: notice.version,
         })}>
-          {retry ? 'Retry assessment' : 'Generate provisional estimate'}
+          {retry ? 'Request topics again' : 'Suggest topics'}
         </button>
         <button className="secondary" disabled={busy} onClick={onOpenReport}>Open my report instead</button>
       </div>

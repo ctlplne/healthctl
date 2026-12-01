@@ -1280,39 +1280,24 @@ summary {
   font-size: 0.82rem;
   color: var(--quiet);
 }
-.diagnoses {
+.topics {
   list-style: none;
-  counter-reset: rank;
   padding: 0;
   margin: 1rem 0;
 }
-.diagnoses > li {
-  counter-increment: rank;
+.topics > li {
   display: flex;
   gap: 0.7rem;
   border-top: 1px solid var(--line);
   padding: 1.05rem 0;
 }
-.diagnoses > li::before {
-  content: counter(rank);
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: var(--pale);
-  font-weight: 600;
-  color: var(--pine);
-  font-size: 0.85rem;
-}
-.diagnoses h4 {
+.topics h4 {
   margin: 0.8rem 0 0.15rem;
 }
-.diagnoses h3 {
+.topics h3 {
   font-size: 1.06rem;
 }
-.diagnoses p {
+.topics p {
   margin: 0.25rem 0;
 }
 .evidence,
@@ -1858,18 +1843,14 @@ summary {
   .report-document small {
     font-size: 8.5pt;
   }
-  .diagnoses > li {
+  .topics > li {
     display: block;
     break-inside: avoid;
   }
-  .diagnoses > li::before {
-    display: inline;
-    content: counter(rank) '. ';
-  }
-  .diagnoses > li > div {
+  .topics > li > div {
     display: inline;
   }
-  .diagnoses h3 {
+  .topics h3 {
     display: inline;
   }
 }
@@ -2305,4 +2286,10 @@ pre {
 .reported-wording {
   margin: 0.2rem 0 0;
   padding-left: 1.1rem;
+}
+
+.topics-notice {
+  border-left: 3px solid var(--pine);
+  background: var(--pale);
+  padding: 0.6rem 0.8rem;
 }

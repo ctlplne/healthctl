@@ -183,7 +183,7 @@ async function reviewAndAssess(page: Page) {
 }
 async function acknowledgeAndAssess(page: Page) {
   const choice = page.getByRole('checkbox', { name: /I understand these limits/ })
-  const submit = page.getByRole('button', { name: 'Generate provisional estimate' })
+  const submit = page.getByRole('button', { name: 'Suggest topics' })
   await expect(choice).not.toBeChecked()
   await expect(submit).toBeDisabled()
   await choice.check()
@@ -291,7 +291,7 @@ test('Owner setup and synthetic encounter through correction, print, export, res
   await page.getByLabel('Corrected wording').fill(correctedWording)
   await page.getByRole('button', { name: 'Save correction' }).click()
   await expect(page.locator('.screen-encounter')).toContainText(
-    'The earlier estimate is outdated',
+    'The earlier topics are outdated',
   )
   await expect(
     page
@@ -304,12 +304,12 @@ test('Owner setup and synthetic encounter through correction, print, export, res
   await reviewAndAssess(page)
   await expect(
     page.getByRole('heading', {
-      name: 'More information is needed for a useful estimate',
+      name: 'More information is needed before topics can be suggested',
     }),
   ).toBeVisible()
-  await page.getByText('Compare assessment revisions', { exact: true }).click()
+  await page.getByText('Compare topic versions', { exact: true }).click()
   const differences = page.locator('details').filter({
-    has: page.getByText('Compare assessment revisions', { exact: true }),
+    has: page.getByText('Compare topic versions', { exact: true }),
   })
   await expect(differences).toContainText('Nasal allergies')
   await expect(differences).toContainText(correctedWording)
@@ -392,7 +392,7 @@ test('A failed assessment needs a fresh acknowledgment to retry', async ({ page 
   const id = await start(page, { concern: 'Synthetic assessment retry ' + randomUUID(), age: 35, urgent: true })
   await page.getByRole('button', { name: 'Review my history' }).click()
   await reviewAndAssess(page)
-  const retry = page.getByRole('button', { name: 'Retry assessment' })
+  const retry = page.getByRole('button', { name: 'Request topics again' })
   const choice = page.getByRole('checkbox', { name: /I understand these limits/ })
   await expect(retry).toBeVisible()
   await expect(retry).toBeDisabled()
@@ -408,7 +408,7 @@ test('A failed assessment needs a fresh acknowledgment to retry', async ({ page 
   expect((await (await page.request.get(path)).json()).revision).toBe(failed.revision)
   await choice.check()
   await retry.click()
-  await expect(page.getByRole('heading', { name: 'More information is needed for a useful estimate' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'More information is needed before topics can be suggested' })).toBeVisible()
   const report = await grabReport(page)
   expect(report.assessmentAcknowledgments).toHaveLength(2)
   expect(report.assessments).toHaveLength(1)
@@ -656,7 +656,7 @@ test('Report-first visit keeps an inspected source through questions, handoff, s
   await openSection(page, 'Source reports')
   await row.getByRole('button', { name: 'Withdraw entry' }).click()
   await expect(page.locator('.screen-encounter')).toContainText(
-    'The earlier estimate is outdated',
+    'The earlier topics are outdated',
   )
   await page.getByRole('button', { name: 'Add report', exact: true }).click()
   await pasteReport(
@@ -1250,7 +1250,7 @@ test('A slow model leaves intake immediately and completes the same saved encoun
   await confirmHistory(page)
   await page.route('**/api/encounters/' + id, route => route.abort('failed'), { times: 1 })
   await acknowledgeAndAssess(page)
-  await expect(page.getByRole('status').filter({ hasText: 'Preparing your provisional estimate' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Preparing topics to raise at your visit' })).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: 'Reconnecting to your installation' })).toBeVisible()
   await expect(timer).toHaveCount(0)
   await expect(timer).toBeVisible({ timeout: 8000 })

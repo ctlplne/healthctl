@@ -269,7 +269,7 @@ export function EncounterPage({
       onOpenReport={openReport}
     />
   ) : (
-    <Callout title="Assessment notice unavailable">
+    <Callout title="Notice unavailable">
       Your history is saved. Reload to get the current notice, or open your report.
     </Callout>
   )
@@ -334,7 +334,7 @@ export function EncounterPage({
             {e.pending ? (
               <>
                 <strong>{pollError ? 'Reconnecting to your installation' :
-                  e.pending === 'assessment' ? 'Preparing your provisional estimate' :
+                  e.pending === 'assessment' ? 'Preparing topics to raise at your visit' :
                   e.state === 'history_review' ? 'Preparing your history for review' :
                   'Preparing your next interview question'}</strong>
                 <p>{pollError
@@ -348,7 +348,7 @@ export function EncounterPage({
                 {readyMessage}{' '}
                 {ready.goTo && (
                   <button type="button" className="text-button" onClick={() => setTab(ready.goTo!)}>
-                    {ready.goTo === 'interview' ? 'Go to the question' : ready.goTo === 'history' ? 'Review my history' : 'Open the estimate'}
+                    {ready.goTo === 'interview' ? 'Go to the question' : ready.goTo === 'history' ? 'Review my history' : 'Open the topics'}
                   </button>
                 )}
               </p>
@@ -364,7 +364,7 @@ export function EncounterPage({
               )}
             <p>
               {e.failure ||
-                'Your input is saved and the assessment is incomplete.'}
+                'Your input is saved and the topics are incomplete.'}
             </p>
             {e.failedTask !== 'assessment' && (
               <button
@@ -384,9 +384,9 @@ export function EncounterPage({
           <Callout title="History-only encounter">{e.scopeReason}</Callout>
         )}
         {stale && (
-          <Callout title="The earlier estimate is outdated">
-            You changed the history after assessment {latest.version}. Review
-            the current revision to generate a new estimate.
+          <Callout title="The earlier topics are outdated">
+            You changed the history after topics version {latest.version}. Review
+            the current revision to request new ones.
           </Callout>
         )}
         <nav className="tabs" aria-label="Encounter sections">
@@ -412,7 +412,7 @@ export function EncounterPage({
               },
               {
                 key: 'estimate',
-                name: 'Estimate',
+                name: 'Topics',
                 icon: BookOpenCheck,
                 open: () => setTab('estimate'),
               },
@@ -534,7 +534,7 @@ export function EncounterPage({
                     <h2>Routine questions are paused</h2>
                     <p>
                       You can review your answers, correct a statement, or open
-                      your report now. You can choose to request an estimate
+                      your report now. You can choose to request topics to raise at your visit
                       after confirming the history.
                     </p>
                     <button
@@ -823,9 +823,9 @@ export function EncounterPage({
             {tab === 'estimate' && (
               <section className="panel">
                 <div className="topic-mark">
-                  <BookOpenCheck size={19} /> Possible explanations
+                  <BookOpenCheck size={19} /> For your visit
                 </div>
-                <h2>Provisional explanations</h2>
+                <h2>Topics to raise at your visit</h2>
                 <Notice text={e.notice} />
                 <UrgencyReminder warnings={e.warnings} />
                 {e.pending === 'assessment' ? null : current ? (
@@ -854,10 +854,10 @@ export function EncounterPage({
                   <>
                     <p>
                       {stale
-                        ? 'No estimate is available for the current history revision.'
+                        ? 'No topics are available for the current history revision.'
                         : e.scopeReason
-                          ? 'This encounter is outside the scope for an estimate.'
-                          : 'Review and confirm your history before generating an estimate.'}
+                          ? 'This encounter is outside the scope for suggested topics.'
+                          : 'Review and confirm your history before requesting topics.'}
                     </p>
                     <button
                       className="secondary"
@@ -882,7 +882,7 @@ export function EncounterPage({
                 </details>
                 {e.assessments.length > 0 && (
                   <details>
-                    <summary>Assessment versions</summary>
+                    <summary>Earlier versions</summary>
                     {e.assessments
                       .slice()
                       .reverse()

@@ -17,7 +17,7 @@ export function readyNotice(e: Pick<Encounter, 'state' | 'question'>, tab: Tab):
     e.state === 'interviewing' && e.question ? 'Your next question is ready.' :
     e.state === 'history_review' ? 'Your history is ready to review.' :
     e.state === 'needs_clarification' ? 'The model needs more information.' :
-    e.state === 'assessment_ready' ? 'Your estimate is ready to review.' : ''
+    e.state === 'assessment_ready' ? 'Your topics are ready to review.' : ''
   const target = defaultTab(e)
   return message && target !== tab ? { message, goTo: target } : { message }
 }

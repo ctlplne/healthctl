@@ -240,7 +240,7 @@ const states: Record<string, string> = {
   interviewing: 'Interview in progress',
   history_review: 'History review',
   assessing: 'Generating assessment',
-  assessment_ready: 'Assessment ready',
+  assessment_ready: 'Topics ready',
   needs_clarification: 'More information needed',
   interrupted_for_safety: 'Urgent warning',
   failed_recoverably: 'Provider unavailable',

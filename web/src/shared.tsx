@@ -54,7 +54,7 @@ export function Notice({ text }: { text: string }) {
     <aside className="notice">
       <Info size={19} />
       <div>
-        <strong>Experimental AI assessment</strong>
+        <strong>Experimental · Not a diagnosis</strong>
         <p>
           {text
             .replace(/^Experimental AI assessment\s*[—–-]\s*/i, '')

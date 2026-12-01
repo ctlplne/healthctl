@@ -16,7 +16,7 @@ A fictional user describes an echo in their left ear at choir practice. The user
 
 **[Watch the first-run walkthrough (1 min 55 sec, narrated MP4 with captions)](docs/media/healthctl-walkthrough.mp4?raw=true)** · [English captions (WebVTT)](docs/media/healthctl-walkthrough.en.vtt) · [Try the demo](#try-the-demo)
 
-Follow a fictional user from creating the local owner account to reopening a saved visit. See how one approved lab result shapes the interview, what happens to an estimate when the user corrects their history, and what goes into the exported brief.
+Follow a fictional user from creating the local owner account to reopening a saved visit. See how one approved lab result shapes the interview, what happens to suggested topics when the user corrects their history, and what goes into the exported brief.
 
 **[Watch how to connect your ChatGPT plan (1 min 6 sec)](https://healthctl.com/#chatgpt-setup)** · [MP4 in this repository](docs/media/chatgpt-setup.mp4?raw=true) · [English captions](docs/media/chatgpt-setup.en.vtt)
 
@@ -93,7 +93,7 @@ After setup on any of the three installation paths, the built-in demo runs local
 2. **Start the encounter (0:19).** Choose **Start with a report**. For this scripted example, enter “It burns when I urinate.” Set the age to 34, answer **No** to both screening questions, and acknowledge the notice.
 3. **Review the lab result (0:35).** Upload the [fictional lab PDF used in the video](docs/media/fictional-urinalysis.pdf). Select **Mine** and **Read report locally**. Review the leukocyte esterase entry, confirm the printed value **Trace** and collection date **2026-11-18**, then preview and approve the selected extract.
 4. **Answer the interview (0:52).** Choose **Before the sample**. The video also shows how to record no medicines, uncertainty about allergies, a condition question that doesn’t apply, and a skipped surgery question. [See the report-linked question](docs/media/interview-question.png)
-5. **Review and correct the history (1:06).** Confirm the history, acknowledge the assessment notice, and request the optional provisional estimate. In **History review**, edit the onset finding to “The burning started the evening before I gave the sample.” Save, confirm again, and request a fresh estimate. In this scripted case, the revised assessment asks for more information. [See the corrected timing](docs/media/correct-a-finding.png)
+5. **Review and correct the history (1:06).** Confirm the history, acknowledge the notice, and request the optional topics to raise at your visit. In **History review**, edit the onset finding to “The burning started the evening before I gave the sample.” Save, confirm again, and request topics again. In this scripted case, the app then asks for more information. [See the corrected timing](docs/media/correct-a-finding.png)
 6. **Export and reopen (1:32).** Under **Report**, select **Clinician brief** to print or save a PDF. **Download JSON** saves the encounter data. Return to the journal and reopen the visit to find the correction again. [See the fictional clinician brief](docs/media/clinician-brief.png)
 
 </details>
@@ -103,7 +103,7 @@ For a shorter symptom-only example, try the prefilled runny-nose case.
 1. In **Model settings**, select **Synthetic demo** and **Save provider**.
 2. Choose **New encounter** and use the prefilled runny-nose example. Answer the intake questions for the fictional adult, then choose **Yesterday** and **After being outdoors** when asked. For follow-ups, you can use your own words, say you’re unsure, or skip.
 3. In **History review**, choose the pencil beside **Runny nose**. Add when it stopped in **Corrected wording**, save the correction, then choose **Confirm my history**.
-4. Open **Report** and choose **Clinician brief**. Look under **Reported positives** for the wording you just saved. You can print the brief or save it as a PDF. The report also offers a JSON download. For an optional experimental estimate, confirm your history, read the limits, check the acknowledgment box, and choose **Generate provisional estimate**. You can export your history and see any active urgent warnings without checking the box.
+4. Open **Report** and choose **Clinician brief**. Look under **Reported positives** for the wording you just saved. You can print the brief or save it as a PDF. The report also offers a JSON download. For optional experimental topics to raise at your visit, confirm your history, read the limits, check the acknowledgment box, and choose **Suggest topics**. You can export your history and see any active urgent warnings without checking the box.
 
 When a connected model takes time to respond, the journal shows the task, model and elapsed wait. You can return to the journal and reopen the same encounter while it runs. If the connection drops, healthctl checks again automatically.
 

@@ -6,7 +6,7 @@ import "strings"
 // supplies observations. The practice exercise does no clinical extraction.
 func PracticeHistory(in Input) Proposal {
 	if in.Task != "interview" || in.Age < 18 || len(in.ActiveWarnings) > 0 {
-		return Proposal{Action: "insufficient", Outstanding: []string{"Offline history practice records your words and does not generate an estimate."}}
+		return Proposal{Action: "insufficient", Outstanding: []string{"Offline history practice records your words and does not suggest topics to raise at a visit."}}
 	}
 	review := Proposal{Action: "review"}
 	if in.ReviewOnly {

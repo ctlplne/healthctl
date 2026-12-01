@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"html"
+	"sort"
 	"strings"
 	"time"
 )
@@ -168,12 +169,15 @@ func FHIR(b Brief) resource {
 		sections = append(sections, section("Open questions", lines))
 	}
 	if b.Assessment != nil {
-		lines = []string{fmt.Sprintf("Experimental. Assessment version %d. Model %s / %s. %s", b.AssessmentVersion, b.Assessment.Provider.Provider, b.Assessment.Provider.RequestedModel, b.Assessment.Outcome)}
+		lines = []string{fmt.Sprintf("Software-generated from patient-reported history. Not verified. Not a diagnosis. Listed alphabetically, not by likelihood. Topics version %d. Model %s / %s. %s", b.AssessmentVersion, b.Assessment.Provider.Provider, b.Assessment.Provider.RequestedModel, b.Assessment.Outcome)}
+		topics := []string{}
 		for _, item := range b.Assessment.Items {
-			lines = append(lines, item.Name+" — "+item.Explanation)
+			topics = append(topics, item.Name+" — "+item.Explanation)
 		}
+		sort.Strings(topics)
+		lines = append(lines, topics...)
 		lines = append(lines, b.Assessment.Outstanding...)
-		sections = append(sections, section("AI-generated provisional differential", lines))
+		sections = append(sections, section("Topics the patient may raise (software-generated, not verified)", lines))
 	}
 	lines = nil
 	for _, o := range b.Outcomes {

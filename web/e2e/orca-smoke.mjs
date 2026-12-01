@@ -142,7 +142,7 @@ try {
     [page.getByRole('button', { name: 'Confirm my history', exact: true }), 'Confirm my history'],
     [page.getByRole('checkbox', { name: /I understand these limits/ }), 'Assessment acknowledgment', 'Space'],
     ...[
-      'Generate provisional estimate',
+      'Suggest topics',
       'Open visit report',
       'Clinician brief',
     ].map((name) => [page.getByRole('button', { name, exact: true }), name]),
@@ -176,7 +176,7 @@ try {
     'nothing new or worse',
     'Confirm my history',
     'I understand these limits',
-    'Generate provisional estimate',
+    'Suggest topics',
     'Open visit report',
     'Clinician brief',
     'Download JSON',

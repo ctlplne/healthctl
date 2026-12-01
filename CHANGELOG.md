@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased: topics to raise at your visit
+
+The optional "assessment" is now presented as **Topics to raise at your visit**. Wording only: the history, safety screen and stored data are unchanged. The legal and regulatory position of this feature has not been reviewed.
+- A fixed notice sits beside the list: it is not a diagnosis, the topics are software-generated from what the user reported, and only a healthcare professional who examines them can diagnose or rule out a condition.
+- Topics are listed alphabetically with no numbers. The rank comparison between versions is gone. There were never percentages or scores. The model is still asked for a plausible order, which the app no longer shows.
+- The clinician brief and the FHIR export label the section "Software-generated from patient-reported history. Not verified. Not a diagnosis."
+- The acknowledgment notice has new wording (`assessment-2026-12-01-v2`), so users acknowledge it again on their next request.
+
 ## Unreleased: hardening
 
 Safety and correctness, then reliability, then polish. [HARDENING.md](HARDENING.md) lists every item with its proof; the [decision records](docs/decisions/README.md) explain the main choices.

@@ -138,7 +138,7 @@ func (s *Server) action(w http.ResponseWriter, r *http.Request, owner int) error
 	e, fresh, err := s.Store.ApplyRelated(r.Context(), owner, r.PathValue("id"), related, in.Revision, in.RequestID, digest, func(e, prior *clinical.Encounter) error {
 		requestsAssessment := in.Action == "assess" || (in.Action == "retry" && e.FailedTask == "assessment")
 		if requestsAssessment && (!in.AssessmentAcknowledged || in.AssessmentNoticeVersion != clinical.AssessmentNotice.Version) {
-			return bad("Read and acknowledge the current beta assessment notice before requesting an estimate. Reload if your notice is out of date.")
+			return bad("Read and acknowledge the current notice before requesting topics to raise at your visit. Reload if your notice is out of date.")
 		}
 		if err := clinical.CheckCommand(in.Command); err != nil {
 			return bad(err.Error())

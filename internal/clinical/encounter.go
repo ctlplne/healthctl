@@ -352,7 +352,7 @@ func (e *Encounter) Apply(c Command, emergency string) error {
 		e.ConfirmedRevision = e.HistoryRevision
 	case "assess":
 		if e.ConfirmedRevision != e.HistoryRevision || e.ScopeReason != "" || e.State != "history_review" && e.State != "needs_clarification" && e.State != "assessment_ready" {
-			return errors.New("Review and confirm this history before requesting an estimate")
+			return errors.New("Review and confirm this history before requesting topics to raise at your visit")
 		}
 		e.State = "assessing"
 		e.Pending = "assessment"
