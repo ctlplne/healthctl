@@ -33,6 +33,7 @@ type Brief struct {
 	Outcomes          []clinical.VisitOutcome      `json:"outcomes"`
 	Priorities        []string                     `json:"priorities"`
 	ScopeReason       string                       `json:"scopeReason"`
+	Completeness      *clinical.Completeness       `json:"completeness,omitempty"`
 }
 
 func FromEncounter(source *clinical.Encounter) Brief {
@@ -42,7 +43,7 @@ func FromEncounter(source *clinical.Encounter) Brief {
 		Confirmed: e.ConfirmedRevision == e.HistoryRevision, Concern: e.Concern, Age: e.Age, UpdatedAt: e.UpdatedAt,
 		Notice: e.Notice, PreviewNotice: clinical.PreviewNotice(), ModelGuidance: clinical.ModelGuidance(), ReviewStatus: e.ReviewStatus, Demo: e.Demo, Warnings: e.HandoffWarnings(),
 		Facts: []clinical.Fact{}, ReportFindings: []clinical.ReportExtract{},
-		Outstanding: e.Outstanding, Contradictions: e.Contradictions, ScopeReason: e.ScopeReason,
+		Outstanding: e.Outstanding, Contradictions: e.Contradictions, ScopeReason: e.ScopeReason, Completeness: e.Completeness,
 		Outcomes: append([]clinical.VisitOutcome{}, e.Outcomes...), Priorities: []string{},
 	}
 	for _, a := range e.Answers {

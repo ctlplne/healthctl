@@ -505,6 +505,11 @@ export function EncounterPage({
                       ? 'Interview question'
                       : 'Interview'}
                 </div>
+                {!!e.completeness?.expected && e.state === 'interviewing' && (
+                  <p className="metadata interview-progress">
+                    Covered so far: {e.completeness.answered} of {e.completeness.expected} items the app expects
+                  </p>
+                )}
                 {e.pending ? (
                   <div className="actions">
                     <button

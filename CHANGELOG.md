@@ -13,6 +13,10 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Completeness count (`completeness-1`)
+- Each history shows how many of the items the app expects were covered, how many were asked and not answered, and how many were never asked, by section. The interview shows a running count.
+- The count is in the review, the report, the clinician brief, the JSON and the FHIR export. It always says it is a count against the app's unreviewed lists and not a measure of quality, and it says when a concern has no checklist.
+
 ### Background sections and review of systems (`background-development-v1`, development content)
 - A full interview asks six more background topics: hospital stays, traditional and home remedies, family conditions, tobacco, alcohol and work. Medicine and allergy prompts ask for more detail. Each topic can be answered "none" or skipped, and the interview shows the section and progress.
 - Answers to the family question are read as about relatives, so a relative's condition can't become the user's finding or warning.

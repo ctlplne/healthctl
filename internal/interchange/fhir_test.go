@@ -65,3 +65,20 @@ func TestExportedTopicsAreLabelledAndUnranked(t *testing.T) {
 		t.Fatal("export still calls the topics a differential")
 	}
 }
+
+func TestExportCarriesTheCompletenessCount(t *testing.T) {
+	e := &clinical.Encounter{
+		EncounterIdentity: clinical.EncounterIdentity{ID: "synthetic-count", ReviewStatus: clinical.ReviewStatus},
+		HistoryRecord:     clinical.HistoryRecord{ConfirmedRevision: 1, HistoryRevision: 1},
+	}
+	b := FromEncounter(e)
+	if b.Completeness == nil || b.Completeness.Expected == 0 {
+		t.Fatalf("the brief must carry a count: %+v", b.Completeness)
+	}
+	raw, _ := json.Marshal(FHIR(b))
+	for _, want := range []string{"History completeness (counted by the app, not a quality measure)", "does not measure how good the history is"} {
+		if !strings.Contains(string(raw), want) {
+			t.Fatalf("export is missing %q", want)
+		}
+	}
+}

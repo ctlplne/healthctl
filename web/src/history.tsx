@@ -1,7 +1,7 @@
 import { detailLine } from './visitPrep'
 import { appSignFacts } from './warnings'
 import { SafetyNet, safetyCheckDue } from './safetynet'
-import { Gaps, RedFlags } from './redflags'
+import { Gaps, RedFlags, HistoryCompleteness } from './redflags'
 import { useState, useEffect } from 'react'
 import { Check, Pencil, Quote } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -466,6 +466,7 @@ export function History({
           onAnswer={(key, answer) => void onAction({ action: 'red_flag', category: key, status: answer })}
         />
       )}
+      {!e.scopeReason && <HistoryCompleteness c={e.completeness} />}
       {!e.scopeReason && <Gaps gaps={e.gaps || []} />}
       {!e.scopeReason && (
         <section className="panel confirm-panel">

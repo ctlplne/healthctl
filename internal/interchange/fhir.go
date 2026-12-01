@@ -7,6 +7,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/ctlplne/healthctl/internal/clinical"
 )
 
 type resource = map[string]any
@@ -168,6 +170,9 @@ func FHIR(b Brief) resource {
 	if len(lines) > 0 {
 		sections = append(sections, section("Open questions", lines))
 	}
+	if c := b.Completeness; c != nil && c.Expected > 0 {
+		sections = append(sections, section("History completeness (counted by the app, not a quality measure)", append([]string{c.Summary}, openItems(c)...)))
+	}
 	if b.Assessment != nil {
 		lines = []string{fmt.Sprintf("Software-generated from patient-reported history. Not verified. Not a diagnosis. Listed alphabetically, not by likelihood. Topics version %d. Model %s / %s. %s", b.AssessmentVersion, b.Assessment.Provider.Provider, b.Assessment.Provider.RequestedModel, b.Assessment.Outcome)}
 		topics := []string{}
@@ -228,4 +233,12 @@ func FHIR(b Brief) resource {
 		"identifier": resource{"system": "urn:ietf:rfc:3986", "value": "urn:uuid:" + docID},
 		"type":       "document", "timestamp": when, "entry": entries,
 	}
+}
+
+func openItems(c *clinical.Completeness) []string {
+	var out []string
+	for _, s := range c.Sections {
+		out = append(out, s.Open...)
+	}
+	return out
 }

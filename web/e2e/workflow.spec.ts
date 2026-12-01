@@ -1204,6 +1204,97 @@ test('A user adds medicine in their own words, resumes at allergies and flags an
   await remove(page)
 })
 
+test('A full interview asks the wider background, reads family answers as relatives and records ticked symptoms', async ({
+  page,
+}, info) => {
+  const concern = 'Synthetic interview about a change ' + info.project.name + ' ' + randomUUID()
+  const family = 'My mother has diabetes and had a stroke.'
+  await enter(page)
+  await configure(page, 'compatible', 'fixture-ok')
+  await start(page, { concern, age: 42 })
+  await page.getByRole('button', { name: 'Show answer choices' }).click()
+  await page.getByRole('button', { name: 'Yesterday', exact: true }).click()
+  await page.getByRole('button', { name: 'Save answer' }).click()
+  await finishBackground(page)
+  const section = page.locator('.section-label')
+  const pick = async (question: string, answer: string) => {
+    await expect(page.getByRole('heading', { name: question, exact: true })).toBeVisible()
+    await page.getByRole('button', { name: answer, exact: true }).click()
+    await page.getByRole('button', { name: 'Save answer' }).click()
+  }
+  // The six topics a full interview adds, each with its section and position.
+  await expect(section).toHaveText('Background · Past health (5 of 10)')
+  await pick('Have you ever stayed in hospital overnight, and what for?', 'I have never stayed in hospital overnight.')
+  await pick('What traditional, herbal or home remedies do you use?', 'Skip this question')
+  await expect(page.getByRole('heading', { name: 'What health conditions run in your close family?', exact: true })).toBeVisible()
+  await expect(section).toHaveText('Background · Family (7 of 10)')
+  await page.getByRole('button', { name: 'Add a family condition' }).click()
+  await page.getByRole('textbox', { name: 'Your answer', exact: true }).fill(family)
+  await page.getByRole('button', { name: 'Save answer' }).click()
+  await pick('Do you smoke or chew tobacco, or did you in the past?', 'I have never used tobacco.')
+  await pick('How much alcohol do you drink in a typical week?', 'Not sure')
+  await pick('What work do you do, or what did you do most recently?', 'Skip this question')
+  // The review of systems: tick boxes, one body system at a time.
+  const systems = page.getByRole('heading', { name: 'In the past month, have you had any of these? Tick all that apply.', exact: true })
+  const tick = (name: string) => page.getByRole('button', { name, exact: true })
+  const save = async (label: string) => {
+    await expect(section).toHaveText(label)
+    await page.getByRole('button', { name: 'Save answer' }).click()
+  }
+  await expect(systems).toBeVisible()
+  await expect(section).toHaveText('Other symptoms · General (1 of 8)')
+  await expect(page.getByLabel('Your answer', { exact: true })).toHaveCount(0)
+  await tick('Night sweats').click()
+  await tick('Fever').click()
+  await expect(tick('Fever')).toHaveAttribute('aria-pressed', 'true')
+  await expect(tick('Night sweats')).toHaveAttribute('aria-pressed', 'true')
+  await save('Other symptoms · General (1 of 8)')
+  await expect(section).toHaveText('Other symptoms · Head, eyes, ears, nose and throat (2 of 8)')
+  await tick('None of these').click()
+  await save('Other symptoms · Head, eyes, ears, nose and throat (2 of 8)')
+  // "None of these" clears other ticks, and a new tick clears it.
+  await expect(section).toHaveText('Other symptoms · Chest and heart (3 of 8)')
+  await tick('Cough').click()
+  await tick('None of these').click()
+  await expect(tick('Cough')).toHaveAttribute('aria-pressed', 'false')
+  await tick('Palpitations').click()
+  await expect(tick('None of these')).toHaveAttribute('aria-pressed', 'false')
+  await save('Other symptoms · Chest and heart (3 of 8)')
+  for (const label of [
+    'Other symptoms · Stomach and bowels (4 of 8)',
+    'Other symptoms · Urinary (5 of 8)',
+    'Other symptoms · Muscles, joints and skin (6 of 8)',
+    'Other symptoms · Nerves (7 of 8)',
+    'Other symptoms · Mood and sleep (8 of 8)',
+  ]) {
+    await expect(section).toHaveText(label)
+    await tick('None of these').click()
+    await save(label)
+  }
+  await page.getByRole('button', { name: 'Review my history' }).click()
+  await expect(page.getByRole('heading', { name: 'A quick safety check' })).toBeVisible()
+  // The review shows the app's count: every background topic and body system
+  // was asked, and this concern has no checklist of its own.
+  const count = page.getByRole('region', { name: 'How complete this history is' })
+  await expect(count).toContainText('The app has no checklist for this kind of concern')
+  await expect(count.getByRole('row', { name: /Other symptoms 8 of 8 0 0/ })).toBeVisible()
+  await expect(count.getByRole('row', { name: /Background 5 of 10 5 0/ })).toBeVisible()
+  await layoutFits(page)
+  const exported = await grabReport(page)
+  expect(exported.completeness).toMatchObject({ expected: 18, answered: 13, declined: 5, notAsked: 0, noChecklist: true, full: true })
+  type F = { concept: string; status: string; subject: string; active: boolean; quote: string }
+  const facts = (exported.facts as F[]).filter((f) => f.active)
+  for (const concept of ['Fever', 'Night sweats', 'Palpitations'])
+    expect(facts).toContainEqual(expect.objectContaining({ concept, status: 'reported_present', subject: 'self', quote: concept }))
+  expect(facts.some((f) => f.concept === 'Cough')).toBe(false)
+  expect(facts).toContainEqual(expect.objectContaining({ status: 'explicitly_denied', concept: 'Urinary: none of pain when passing urine, passing urine more often, blood in the urine, trouble starting or stopping the flow' }))
+  expect(facts).toContainEqual(expect.objectContaining({ concept: 'Past hospital stays', status: 'explicitly_denied', subject: 'self' }))
+  // The relative's stroke is kept as the user wrote it and warns about nobody.
+  expect(exported.answers).toContainEqual(expect.objectContaining({ text: family, disposition: 'provided', active: true }))
+  expect(exported.warnings.some((w: { active: boolean }) => w.active)).toBe(false)
+  expect(facts.some((f) => f.subject === 'self' && /stroke|diabetes/i.test(f.concept + f.quote))).toBe(false)
+  await remove(page)
+})
 test('A slow model leaves intake immediately and completes the same saved encounter after reopening', async ({
   page,
 }, info) => {

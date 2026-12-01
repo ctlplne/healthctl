@@ -2300,3 +2300,18 @@ pre {
   font-weight: 600;
   color: var(--pine);
 }
+
+.completeness {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.completeness th,
+.completeness td {
+  text-align: left;
+  padding: 0.3rem 0.9rem 0.3rem 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.completeness thead th {
+  font-weight: 600;
+}

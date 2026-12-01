@@ -391,6 +391,9 @@ type SafetyRecord struct {
 	SafetyChecks []SafetyCheck     `json:"safetyChecks,omitempty"`
 	RedFlagsDue  []RedFlagQuestion `json:"redFlagsDue,omitempty"`
 	Gaps         []Gap             `json:"gaps,omitempty"`
+	// Completeness counts what the app expects against what it has. It is
+	// worked out again whenever the encounter changes.
+	Completeness *Completeness `json:"completeness,omitempty"`
 }
 
 // SourceRecords holds documents, photos and visit entries from outside the interview.

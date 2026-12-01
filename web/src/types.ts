@@ -157,6 +157,7 @@ export type Encounter = EncounterRow & {
   safetyChecks?: SafetyCheck[]
   redFlagsDue?: import('./records').RedFlagQuestion[]
   gaps?: import('./records').Gap[]
+  completeness?: import('./records').Completeness
   returnSource?: string
   agenda?: string
   narrativeFirst?: boolean

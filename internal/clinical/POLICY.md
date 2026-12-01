@@ -67,3 +67,9 @@ All of this is development content in `content/background.json`. It has not been
 - **Family answers are about relatives.** A symptom or condition written in answer to the family question is read as someone else's: it raises no warning about the user, opens no checklist, and a finding from it must have the subject `family`. A clause that says "I" or "my" (other than "my mother" and the like) is still read as the user's own and is screened as usual. This is a deliberate exception to "a bare urgent phrase is the user's own": in that box a bare "stroke" is far more likely a relative's.
 - **Review of systems.** At the end of a full interview the app asks about eight body systems, one at a time, as tick boxes ending in "None of these". Each ticked symptom is recorded by the app as the user's own report for the past month, and the answer goes through the urgent screen exactly as the same words typed would. "None of these" is recorded as one denial that names the listed symptoms. The model may not add findings to a ticked answer. A ticked symptom does not start that symptom's checklist; whether it should is an open clinical question.
 
+## Completeness count (completeness-1)
+
+For every history the app counts what its own lists expect against what it has: the required details and safety questions of each matched checklist, the background topics, and in a full interview the body systems. Each item is answered (including "none" and "does not apply"), asked and not answered ("not sure" or a skip), or not asked.
+
+The count is shown to the user at review and in the report, and to the clinician in the brief and the FHIR export, always with the statement that it counts questions against lists that have not been clinically reviewed and does not measure how good the history is. A concern that matches no checklist says so, because nothing about the concern itself can be counted. The count never changes a warning, a question or what the user may do.
+

@@ -306,6 +306,12 @@ export function ReportBody({
         ) : (
           <p>No outstanding questions were recorded.</p>
         )}
+        {!!e.completeness?.expected && (
+          <>
+            <h3>History completeness</h3>
+            <p>{e.completeness.summary}</p>
+          </>
+        )}
         {!!e.contradictions?.length && (
           <>
             <h3>Conflicting reports</h3>

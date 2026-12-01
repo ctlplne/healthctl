@@ -5,6 +5,7 @@ import { ClipboardList, Download, KeyRound } from 'lucide-react'
 import { api, download } from './api'
 import { Callout } from './shared'
 import type { Assessment, Encounter, Fact, Fields } from './types'
+import { completenessLine } from './redflags'
 import { date, human } from './types'
 import { factSource } from './records'
 import { factDetail } from './report'
@@ -289,6 +290,11 @@ export function BriefBody({
           <h4>Not yet asked · listed by the app</h4>
           <CompactList values={notYetAsked(e)} />
         </>
+      )}
+      {!!e.completeness?.expected && (
+        <p className="status">
+          History completeness, counted by the app (not a quality measure): {completenessLine(e.completeness)}.
+        </p>
       )}
       <h3>Topics the patient may raise</h3>
       <p className="status">Software-generated from patient-reported history. Not verified. Not a diagnosis.</p>

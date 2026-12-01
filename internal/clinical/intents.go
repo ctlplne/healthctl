@@ -305,6 +305,7 @@ type coverage struct {
 type coveredAnswer struct {
 	owners   []string
 	elements []string // details an asked question covers, whatever the reply
+	declined bool     // the reply was "not sure" or a skip
 	words    string   // the user's own words, when they count as evidence
 }
 
@@ -334,6 +335,7 @@ func (e *Encounter) coverage() coverage {
 		if a.Kind != "safety_net" && (a.Kind != "reply" || evidenceDisposition(a) == "provided") {
 			ca.words = a.Text
 		}
+		ca.declined = a.Kind == "reply" && answerState(a) == itemDeclined
 		c.answers = append(c.answers, ca)
 	}
 	return c
@@ -518,6 +520,7 @@ func (e *Encounter) answerRedFlag(c Command, emergency string) error {
 func (e *Encounter) refreshCompleteness() {
 	e.RedFlagsDue = nil
 	e.Gaps = nil
+	e.Completeness = e.completeness()
 	if e.ScopeReason != "" {
 		return
 	}

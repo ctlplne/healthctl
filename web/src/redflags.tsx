@@ -1,4 +1,4 @@
-import type { Gap, RedFlagQuestion } from './records'
+import type { Completeness, Gap, RedFlagQuestion } from './records'
 
 // RedFlags shows the application's own safety questions for the active
 // symptom areas that still need an answer. The wording belongs to the app; a
@@ -50,6 +50,63 @@ export function Gaps({ gaps }: { gaps: Gap[] }) {
           <li key={g.pathway + g.element + g.note}>{g.note}</li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+// completenessLine is the one-line count used where space is short.
+export function completenessLine(c: Completeness) {
+  return [
+    `${c.answered} of ${c.expected} expected items covered`,
+    c.declined ? `${c.declined} asked, not answered` : '',
+    c.notAsked ? `${c.notAsked} not asked` : '',
+    c.noChecklist ? 'no checklist for this concern' : '',
+    c.full ? '' : 'not a full interview',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+// HistoryCompleteness shows the app's count of what it expected against what
+// it has, section by section. The wording comes from the app.
+export function HistoryCompleteness({ c }: { c?: Completeness }) {
+  if (!c || !c.expected) return null
+  return (
+    <section className="panel" aria-labelledby="completeness-heading">
+      <h2 id="completeness-heading">How complete this history is</h2>
+      <p>{c.summary}</p>
+      <table className="completeness">
+        <thead>
+          <tr>
+            <th scope="col">Section</th>
+            <th scope="col">Covered</th>
+            <th scope="col">Asked, not answered</th>
+            <th scope="col">Not asked</th>
+          </tr>
+        </thead>
+        <tbody>
+          {c.sections
+            .filter((s) => s.expected > 0)
+            .map((s) => (
+              <tr key={s.name}>
+                <th scope="row">{s.name}</th>
+                <td>
+                  {s.answered} of {s.expected}
+                </td>
+                <td>{s.declined}</td>
+                <td>{s.notAsked}</td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      {c.sections.some((s) => s.open.length > 0) && (
+        <details>
+          <summary>What is still open</summary>
+          <ul>
+            {c.sections.flatMap((s) => s.open.map((o) => <li key={s.name + o}>{o}</li>))}
+          </ul>
+        </details>
+      )}
     </section>
   )
 }

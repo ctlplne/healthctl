@@ -93,4 +93,10 @@ func migrateWording(e *Encounter) {
 
 // ForDisplay returns the encounter as stored. Display never rewrites text:
 // older wording is migrated once by DecodeEncounter.
-func (e Encounter) ForDisplay() Encounter { return e }
+func (e Encounter) ForDisplay() Encounter {
+	// A count is derived, so an encounter stored before counts existed gets one.
+	if e.Completeness == nil {
+		e.Completeness = e.completeness()
+	}
+	return e
+}

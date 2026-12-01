@@ -66,6 +66,20 @@ export type QuestionsSource = {
   modelNote?: string
 }
 export type Gap = { pathway: string; element: string; note: string }
+// A count of what the app expects for a history against what it has. It is
+// not a measure of clinical quality.
+export type CompletenessSection = { name: string; expected: number; answered: number; declined: number; notAsked: number; open: string[] }
+export type Completeness = {
+  version: string
+  expected: number
+  answered: number
+  declined: number
+  notAsked: number
+  sections: CompletenessSection[]
+  noChecklist: boolean
+  full: boolean
+  summary: string
+}
 export type RedFlagQuestion = { key: string; pathway: string; question: string }
 export type Region = {
   locale: string
