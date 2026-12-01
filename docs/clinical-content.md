@@ -4,11 +4,13 @@ Generated from `internal/clinical/content/pathways/`. Do not edit this page: cha
 
 Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. To record a review, set `review.status` to `reviewed` and fill in `reviewer` and `reviewedOn` in the file.
 
-Pathway version: `adult-development-v4`.
+Pathway version: `adult-development-v5`.
 
 ## Nail changes
 
 File: `nail_change.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “the change in your nails”, for example “When did the change in your nails start?”
 
 **Details the app requires before review**
 
@@ -35,6 +37,8 @@ File: `nail_change.json`. Review: **development, not clinically reviewed**.
 
 File: `eye_appearance.json`. Review: **development, not clinically reviewed**.
 
+When a user has more than one concern, the app names this one as “the change in your eyes”, for example “When did the change in your eyes start?”
+
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
@@ -60,11 +64,14 @@ File: `eye_appearance.json`. Review: **development, not clinically reviewed**.
 
 File: `bowel_change.json`. Review: **development, not clinically reviewed**.
 
+When a user has more than one concern, the app names this one as “the change in your bowel movements”, for example “When did the change in your bowel movements start?”
+
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
 - How it has changed since it started. Asked as: “How has this changed since it started?”
 - How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- How often it happens. Asked as: “How often does this happen?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
@@ -85,6 +92,8 @@ File: `bowel_change.json`. Review: **development, not clinically reviewed**.
 ## Breathing and cough
 
 File: `respiratory.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your cough, throat, nose or breathing symptoms”, for example “When did your cough, throat, nose or breathing symptoms start?”
 
 **Details the app requires before review**
 
@@ -115,12 +124,16 @@ File: `respiratory.json`. Review: **development, not clinically reviewed**.
 
 File: `headache.json`. Review: **development, not clinically reviewed**.
 
+When a user has more than one concern, the app names this one as “your headache”, for example “When did your headache start?”
+
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
 - How it has changed since it started. Asked as: “How has this changed since it started?”
 - What it feels like. Asked as: “How would you describe this in your own words?”
 - Whether it has happened before. Asked as: “Have you had this before?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How bad it is on a 0 to 10 scale. Asked as: “On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is this at its worst?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
@@ -145,12 +158,16 @@ File: `headache.json`. Review: **development, not clinically reviewed**.
 
 File: `abdominal.json`. Review: **development, not clinically reviewed**.
 
+When a user has more than one concern, the app names this one as “your belly or abdominal symptoms”, for example “When did your belly or abdominal symptoms start?”
+
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
 - Where exactly it is. Asked as: “Where exactly do you notice this?”
 - How it has changed since it started. Asked as: “How has this changed since it started?”
 - How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- Whether it spreads anywhere. Asked as: “Does this spread or move anywhere else?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
@@ -175,12 +192,15 @@ File: `abdominal.json`. Review: **development, not clinically reviewed**.
 
 File: `dizziness.json`. Review: **development, not clinically reviewed**.
 
+When a user has more than one concern, the app names this one as “your dizziness”, for example “When did your dizziness start?”
+
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
 - What it feels like. Asked as: “How would you describe this in your own words?”
 - What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
 - Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+- How long each episode lasts. Asked as: “When this comes on, how long does it last?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 

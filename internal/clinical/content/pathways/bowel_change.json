@@ -2,6 +2,7 @@
   "id": "bowel_change",
   "label": "Bowel changes",
   "order": 3,
+  "askAs": "the change in your bowel movements",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -14,7 +15,8 @@
   "requiredDetails": [
     "onset",
     "course",
-    "severity"
+    "severity",
+    "frequency"
   ],
   "safetyQuestions": [
     {

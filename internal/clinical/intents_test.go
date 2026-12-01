@@ -119,7 +119,7 @@ func TestCompletenessGate(t *testing.T) {
 		t.Fatalf("the interview ended before the app's own questions: %s %+v %+v", e.State, e.MissingElements(), e.RedFlagsDue)
 	}
 	for _, el := range completeness["headache"] {
-		if !e.covered(el) {
+		if !e.covered("headache", el) {
 			t.Fatalf("%s not covered", el)
 		}
 	}

@@ -38,6 +38,7 @@ type contentPathway struct {
 	ID                string        `json:"id"`
 	Label             string        `json:"label"`
 	Order             int           `json:"order"`
+	AskAs             string        `json:"askAs"`
 	Review            contentReview `json:"review"`
 	RecognizedBy      string        `json:"recognizedBy"`
 	InterviewGuidance []string      `json:"interviewGuidance"`
@@ -72,6 +73,9 @@ func (p contentPathway) check(name string) error {
 	}
 	if strings.TrimSpace(p.Label) == "" || p.Order < 1 {
 		return bad("label and a positive order are required")
+	}
+	if p.AskAs != strings.TrimSpace(p.AskAs) || !strings.HasPrefix(p.AskAs, "your ") && !strings.HasPrefix(p.AskAs, "the ") {
+		return bad("askAs must name the concern as it reads inside a question, starting with \"your\" or \"the\"")
 	}
 	switch p.Review.Status {
 	case contentDevelopment:
@@ -160,7 +164,7 @@ func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, 
 	var defs []pathwayDefinition
 	details, flags, causes := map[string][]string{}, map[string][]redFlag{}, map[string][]dangerousCause{}
 	for _, p := range all {
-		defs = append(defs, pathwayDefinition{id: p.ID, concern: regexp.MustCompile(p.RecognizedBy), context: p.InterviewGuidance, review: p.Review.Status})
+		defs = append(defs, pathwayDefinition{id: p.ID, concern: regexp.MustCompile(p.RecognizedBy), context: p.InterviewGuidance, review: p.Review.Status, askAs: p.AskAs})
 		details[p.ID] = p.RequiredDetails
 		for _, q := range p.SafetyQuestions {
 			flags[p.ID] = append(flags[p.ID], redFlag{q.Key, q.Question})
@@ -170,6 +174,24 @@ func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, 
 		}
 	}
 	return all, defs, details, flags, causes
+}
+
+func pathwayByID(id string) *pathwayDefinition {
+	for i := range pathways {
+		if pathways[i].id == id {
+			return &pathways[i]
+		}
+	}
+	return nil
+}
+
+// concernName is how the app names a concern inside its own questions when
+// the user has more than one.
+func concernName(id string) string {
+	if d := pathwayByID(id); d != nil {
+		return d.askAs
+	}
+	return "this"
 }
 
 // pathwayReviewStatus is the status stored with an encounter's pathway.
@@ -195,6 +217,7 @@ func ReviewSheet() string {
 		} else {
 			b.WriteString("Review: **development, not clinically reviewed**.\n")
 		}
+		fmt.Fprintf(&b, "\nWhen a user has more than one concern, the app names this one as “%s”, for example “%s”\n", p.AskAs, strings.ReplaceAll(intentCatalog["onset"].question, "{topic}", p.AskAs))
 		b.WriteString("\n**Details the app requires before review**\n\n")
 		for _, d := range p.RequiredDetails {
 			it := intentCatalog[elementIntent[d]]

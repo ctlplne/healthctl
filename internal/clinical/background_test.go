@@ -81,8 +81,9 @@ func TestGuidedHistoryFromSparseConcernToCorrectedExport(t *testing.T) {
 	firstBackground := slices.IndexFunc(e.Answers, func(a Answer) bool { return a.ID == medication.ID })
 	turn(t, e, Proposal{Action: "review"})
 	// Before review the app asks its own red-flag question for dizziness and the
-	// completeness question the history still lacks (what it feels like).
-	for _, reply := range []string{"No", "Not sure"} {
+	// completeness questions the history still lacks (what it feels like, and
+	// how long each episode lasts, required since adult-development-v5).
+	for _, reply := range []string{"No", "Not sure", "Not sure"} {
 		if e.State != "interviewing" || !appQuestion(e.QuestionSource) || e.Pending != "" {
 			t.Fatalf("expected the app's own question before review, got %q (%s)", e.Question, e.State)
 		}

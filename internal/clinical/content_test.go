@@ -27,22 +27,23 @@ func TestContentFilesLoadInOrder(t *testing.T) {
 // A content file is checked when the program starts. Each of these mistakes
 // must stop it instead of silently weakening the interview.
 func TestContentFileChecks(t *testing.T) {
-	good := `{"id":"x","label":"X","order":1,"review":{"status":"development","reviewer":"","reviewedOn":""},"recognizedBy":"(?i)\\bx\\b","interviewGuidance":[],"requiredDetails":["onset"],"safetyQuestions":[{"key":"a","question":"Is it severe?"}],"dangerousCauses":[{"condition":"Pneumonia","line":"Ask your clinician."}]}`
+	good := `{"id":"x","label":"X","order":1,"askAs":"your x","review":{"status":"development","reviewer":"","reviewedOn":""},"recognizedBy":"(?i)\\bx\\b","interviewGuidance":[],"requiredDetails":["onset"],"safetyQuestions":[{"key":"a","question":"Is it severe?"}],"dangerousCauses":[{"condition":"Pneumonia","line":"Ask your clinician."}]}`
 	if _, err := parsePathway("x.json", []byte(good)); err != nil {
 		t.Fatalf("valid file rejected: %v", err)
 	}
 	cases := map[string][2]string{
-		"unknown field":               {`"label":"X"`, `"label":"X","extra":1`},
-		"id differs from file name":   {`"id":"x"`, `"id":"y"`},
-		"unknown status":              {`"status":"development"`, `"status":"approved"`},
-		"reviewed without reviewer":   {`"status":"development"`, `"status":"reviewed"`},
-		"development with reviewer":   {`"reviewer":""`, `"reviewer":"Dr Example"`},
-		"bad pattern":                 {`(?i)\\bx\\b`, `(`},
-		"unknown required detail":     {`["onset"]`, `["shoe size"]`},
-		"safety question not asked":   {`Is it severe?`, `It is severe.`},
-		"two questions in one":        {`Is it severe?`, `Is it severe? Is it new?`},
-		"cause not on condition list": {`"condition":"Pneumonia"`, `"condition":"Made-up illness"`},
-		"cause without a line":        {`"line":"Ask your clinician."`, `"line":" "`},
+		"unknown field":                         {`"label":"X"`, `"label":"X","extra":1`},
+		"id differs from file name":             {`"id":"x"`, `"id":"y"`},
+		"concern name not usable in a question": {`"askAs":"your x"`, `"askAs":"x"`},
+		"unknown status":                        {`"status":"development"`, `"status":"approved"`},
+		"reviewed without reviewer":             {`"status":"development"`, `"status":"reviewed"`},
+		"development with reviewer":             {`"reviewer":""`, `"reviewer":"Dr Example"`},
+		"bad pattern":                           {`(?i)\\bx\\b`, `(`},
+		"unknown required detail":               {`["onset"]`, `["shoe size"]`},
+		"safety question not asked":             {`Is it severe?`, `It is severe.`},
+		"two questions in one":                  {`Is it severe?`, `Is it severe? Is it new?`},
+		"cause not on condition list":           {`"condition":"Pneumonia"`, `"condition":"Made-up illness"`},
+		"cause without a line":                  {`"line":"Ask your clinician."`, `"line":" "`},
 	}
 	for name, c := range cases {
 		if !strings.Contains(good, c[0]) {
@@ -82,5 +83,82 @@ func TestReviewSheet(t *testing.T) {
 	}
 	if !strings.Contains(want, "development, not clinically reviewed") {
 		t.Fatal("review sheet must show the development label")
+	}
+}
+
+// With two concerns, each one gets its own required details, and the app
+// names the concern in its question instead of saying "this".
+func TestEachConcernGetsItsOwnDetails(t *testing.T) {
+	e := guided(t, "I have a cough and a headache.")
+	if len(e.Pathways) != 2 {
+		t.Fatalf("want two concerns, got %+v", e.Pathways)
+	}
+	count := func(el string) (n int) {
+		for _, g := range e.MissingElements() {
+			if g.Element == el {
+				n++
+			}
+		}
+		return
+	}
+	if count("onset") != 2 || count("course") != 2 {
+		t.Fatalf("onset and course must be expected once per concern: %+v", e.MissingElements())
+	}
+	for _, g := range e.MissingElements() {
+		if !strings.Contains(g.Note, concernName(g.Pathway)) {
+			t.Fatalf("a gap must name its concern: %q", g.Note)
+		}
+	}
+	// An answer about one concern covers that concern only.
+	e.Answers = append(e.Answers, Answer{ID: "t1", Kind: "reply", Active: true, Question: "When did your headache start?", Text: "Two days ago"})
+	if !e.covered("headache", "onset") || e.covered("respiratory", "onset") {
+		t.Fatal("the headache's onset must not count as the cough's onset")
+	}
+	// The app's own question names the concern it is about.
+	if !e.askNextGap() {
+		t.Fatal("a gap question is due")
+	}
+	q := e.QuestionSource
+	if q == nil || q.Pathway == "" || !strings.Contains(e.Question, concernName(q.Pathway)) || strings.Contains(e.Question, " this ") {
+		t.Fatalf("with two concerns the question must name one: %q %+v", e.Question, q)
+	}
+}
+
+// With one concern nothing changes: every answer counts and "this" is used.
+func TestOneConcernKeepsPlainWording(t *testing.T) {
+	e := guided(t, "I have a headache.")
+	for _, g := range e.MissingElements() {
+		if strings.Contains(g.Note, "about") {
+			t.Fatalf("a single concern needs no name: %q", g.Note)
+		}
+	}
+	e.Answers = append(e.Answers, Answer{ID: "t1", Kind: "reply", Active: true, Question: "Tell me more.", Text: "It began yesterday and it is 7/10."})
+	if !e.covered("headache", "onset") || !e.covered("headache", "intensity") {
+		t.Fatal("the user's own words must cover onset and the 0 to 10 rating")
+	}
+}
+
+func TestNewQuestionTypes(t *testing.T) {
+	for key, el := range map[string]string{"radiation": "radiation", "intensity": "intensity", "duration": "duration", "frequency": "frequency"} {
+		it, ok := intentCatalog[key]
+		if !ok || it.element != el || elementIntent[el] != key || elementLabel[el] == "" {
+			t.Fatalf("%s is not wired as a question type", key)
+		}
+		if got := questionElement(strings.ReplaceAll(it.question, "{topic}", "this")); got != el {
+			t.Fatalf("the app's own %s question is classified as %q", key, got)
+		}
+	}
+	for text, el := range map[string]string{
+		"It spreads to my back.": "radiation", "About 6 out of 10.": "intensity",
+		"Each one lasts about 20 minutes.": "duration", "It happens three times a week.": "frequency",
+	} {
+		if !coveredByWords[el].MatchString(text) {
+			t.Errorf("%q should cover %s", text, el)
+		}
+	}
+	for text, el := range map[string]string{"I have a headache.": "radiation", "My stomach hurts.": "intensity", "I feel dizzy.": "duration", "I have a cough.": "frequency"} {
+		if coveredByWords[el].MatchString(text) {
+			t.Errorf("%q must not cover %s", text, el)
+		}
 	}
 }

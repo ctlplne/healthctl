@@ -34,6 +34,10 @@ var intentCatalog = map[string]questionIntent{
 	"onset":           {"When did {topic} start?", "When it began helps tell apart possible causes.", []string{"Today", "Yesterday", "2 to 7 days ago", "More than a week ago"}, "onset", ""},
 	"course":          {"How has {topic} changed since it started?", "Whether it is getting better or worse can change what to do next.", []string{"Getting better", "About the same", "Getting worse", "It comes and goes"}, "course", ""},
 	"severity":        {"How much is {topic} affecting what you can usually do?", "The effect on daily life helps describe how much it matters.", []string{"I can do my usual activities", "Some activities are harder", "I have stopped my usual activities"}, "severity", ""},
+	"intensity":       {"On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is {topic} at its worst?", "A number makes it easier to compare over time and between visits.", []string{"0 to 3 (mild)", "4 to 6 (moderate)", "7 to 10 (severe)"}, "intensity", ""},
+	"radiation":       {"Does {topic} spread or move anywhere else?", "Where it spreads can point toward different causes.", []string{"No, it stays in one place", "Yes, it spreads", "Not sure"}, "radiation", ""},
+	"duration":        {"When {topic} comes on, how long does it last?", "How long each episode lasts helps tell apart possible causes.", []string{"Seconds", "Minutes", "Hours", "It is there all the time"}, "duration", ""},
+	"frequency":       {"How often does {topic} happen?", "How often it happens shows the pattern over time.", []string{"It is constant", "Several times a day", "About once a day", "A few times a week", "Less often"}, "frequency", ""},
 	"location":        {"Where exactly do you notice {topic}?", "The exact place can point toward different causes.", nil, "location", ""},
 	"character":       {"How would you describe {topic} in your own words?", "Your own description often matters more than a label.", nil, "character", ""},
 	"triggers":        {"Does anything bring {topic} on or make it worse?", "What brings it on helps separate possible causes.", nil, "triggers", ""},
@@ -192,7 +196,12 @@ var questionElements = []struct {
 }{
 	{"onset", regexp.MustCompile(`(?i)^(when did|when was|when were|how long (have|has|ago)|since when)|first notice`)},
 	{"course", regexp.MustCompile(`(?i)\b(changed since|how has (it|this|the \w+) changed|getting (better|worse)|better or worse)\b`)},
+	// A 0 to 10 rating is checked before the wider "how bad" wording below.
+	{"intensity", regexp.MustCompile(`(?i)\b(scale (from|of)|out of (10|ten)|0 to 10)\b`)},
 	{"severity", regexp.MustCompile(`(?i)\b(affecting what you can usually do|usual activities|how (bad|severe)|how much (does|is) (it|this))\b`)},
+	{"radiation", regexp.MustCompile(`(?i)\b(spread|radiat\w*|move anywhere|travel (to|down|up))\b`)},
+	{"duration", regexp.MustCompile(`(?i)\bhow long does (it|this|each|an?) .*last\b|\bhow long (do|does) (the )?(episodes?|attacks?)\b`)},
+	{"frequency", regexp.MustCompile(`(?i)\bhow often\b|\bhow many times\b`)},
 	{"location", regexp.MustCompile(`(?i)^where\b|\bwhich (side|part|nails?)\b`)},
 	{"character", regexp.MustCompile(`(?i)\b(describe|feel like|what (kind|type) of|looks? different)\b`)},
 	{"triggers", regexp.MustCompile(`(?i)\b(bring (it|this) on|make (it|this) (better|worse)|makes? (it|this|your \w+) (better|worse)|trigger|when you notice it|what are you doing when)\b`)},
@@ -224,18 +233,24 @@ var coveredByWords = map[string]*regexp.Regexp{
 	"character": regexp.MustCompile(`(?i)\b(sharp|dull|throbbing|burning|stabbing|aching|cramp(?:ing|y)?|pressure|tight|spinning|lightheaded|light-headed|woozy|pounding|squeezing|dry|wet|productive|watery|loose)\b`),
 	"triggers":  regexp.MustCompile(`(?i)\b(when I|after (eating|exercise|standing|walking|meals?|being)|worse (with|when|after|at)|better (with|when|after)|brings? it on|stand(ing)? up|lying down)\b`),
 	"prior":     regexp.MustCompile(`(?i)\b(before|again|first time|never had|used to|previous(ly)?)\b`),
+	"radiation": regexp.MustCompile(`(?i)\b(spreads?|spreading|radiat\w+|moves? (to|down|up|into)|goes (to|down|up|into|through)|shoots? (to|down|up|into)|stays in one place)\b`),
+	"intensity": regexp.MustCompile(`(?i)\b(\d{1,2} ?/ ?10|\d{1,2} out of (10|ten))\b`),
+	"duration":  regexp.MustCompile(`(?i)\b(lasts?|lasted|lasting) (for |about |around )?(a |an |a few |several |\d+ )?(seconds?|minutes?|hours?|days?)\b|\b(all the time|constant(ly)?)\b`),
+	"frequency": regexp.MustCompile(`(?i)\b(every (day|night|morning|evening|few|other)|times? (a|per) (day|week|month)|once a (day|week|month)|daily|all the time|constant(ly)?)\b`),
 	"medicines": regexp.MustCompile(`(?i)\b(medicines?|medications?|tablets?|pills?|supplements?|inhaler|prescri(bed|ption))\b`),
 }
 
 var elementIntent = map[string]string{
 	"onset": "onset", "course": "course", "severity": "severity", "location": "location", "character": "character",
 	"triggers": "triggers", "associated": "associated", "prior": "prior", "medicines": "medicine_change",
+	"radiation": "radiation", "intensity": "intensity", "duration": "duration", "frequency": "frequency",
 }
 
 var elementLabel = map[string]string{
 	"onset": "when it started", "course": "how it has changed since it started", "severity": "how much it affects daily life",
 	"location": "where exactly it is", "character": "what it feels like", "associated": "anything else noticed at the same time",
 	"prior": "whether it has happened before", "triggers": "what brings it on or makes it worse", "medicines": "any recent medicine change",
+	"radiation": "whether it spreads anywhere", "intensity": "how bad it is on a 0 to 10 scale", "duration": "how long each episode lasts", "frequency": "how often it happens",
 }
 
 // Gap is something the app expects for an active pathway that no question has covered.
@@ -245,41 +260,130 @@ type Gap struct {
 	Note    string `json:"note"`
 }
 
-func (e *Encounter) covered(element string) bool {
-	var words strings.Builder
+// owners says which active concerns an answer is about, when the user has
+// more than one. An app question carries its concern. Otherwise the question
+// and then the answer are matched against each concern's own words; an answer
+// that names none belongs to the first concern.
+func (e *Encounter) owners(a Answer) []string {
+	if q := a.QuestionSource; q != nil && q.Pathway != "" {
+		return []string{q.Pathway}
+	}
+	match := func(text string) []string {
+		var ids []string
+		for _, p := range e.Pathways {
+			if d := pathwayByID(p.ID); d != nil && d.concern.MatchString(text) {
+				ids = append(ids, p.ID)
+			}
+		}
+		return ids
+	}
+	asked := a.Question
+	if a.QuestionSource != nil {
+		asked += " " + a.QuestionSource.Topic
+	}
+	if a.Kind == "reply" {
+		if ids := match(asked); len(ids) > 0 {
+			return ids
+		}
+	}
+	if ids := match(a.Text); len(ids) > 0 {
+		return ids
+	}
+	if len(e.Pathways) > 0 {
+		return []string{e.Pathways[0].ID}
+	}
+	return nil
+}
+
+// coverage is what the answers so far establish, worked out once per check
+// so that each concern and detail is then a cheap lookup.
+type coverage struct {
+	several bool
+	answers []coveredAnswer
+}
+
+type coveredAnswer struct {
+	owners   []string
+	elements []string // details an asked question covers, whatever the reply
+	words    string   // the user's own words, when they count as evidence
+}
+
+func (e *Encounter) coverage() coverage {
+	c := coverage{several: len(e.Pathways) > 1}
 	for _, a := range e.Answers {
 		if !a.Active || a.SourceOutdated || a.Kind == "screen" {
 			continue
 		}
-		if a.QuestionSource != nil && strings.HasPrefix(a.QuestionSource.Key, "intent:") && intentCatalog[strings.TrimPrefix(a.QuestionSource.Key, "intent:")].element == element {
-			return true
+		var ca coveredAnswer
+		if c.several {
+			ca.owners = e.owners(a)
 		}
-		if a.Kind == "reply" && questionElement(a.Question) == element {
-			return true
+		if a.QuestionSource != nil && strings.HasPrefix(a.QuestionSource.Key, "intent:") {
+			if el := intentCatalog[strings.TrimPrefix(a.QuestionSource.Key, "intent:")].element; el != "" {
+				ca.elements = append(ca.elements, el)
+			}
 		}
-		if element == "medicines" && a.Kind == "reply" && backgroundTopics[0].matches(a.Question) {
-			return true
+		if a.Kind == "reply" {
+			if el := questionElement(a.Question); el != "" {
+				ca.elements = append(ca.elements, el)
+			}
+			if backgroundTopics[0].matches(a.Question) {
+				ca.elements = append(ca.elements, "medicines")
+			}
 		}
 		if a.Kind != "safety_net" && (a.Kind != "reply" || evidenceDisposition(a) == "provided") {
-			words.WriteString(a.Text)
-			words.WriteString("\n")
+			ca.words = a.Text
 		}
+		c.answers = append(c.answers, ca)
 	}
-	re := coveredByWords[element]
-	return re != nil && re.MatchString(words.String())
+	return c
 }
 
-// MissingElements lists what the app still expects for the active pathways.
+// has reports whether a required detail is known for one concern. With a
+// single concern every answer counts. With several, only the answers about
+// that concern do, so each concern gets its own onset, course and so on.
+// Medicine changes are asked once for the whole history.
+func (c coverage) has(pathway, element string) bool {
+	perConcern := c.several && element != "medicines"
+	re := coveredByWords[element]
+	for _, a := range c.answers {
+		if perConcern && !slices.Contains(a.owners, pathway) {
+			continue
+		}
+		if slices.Contains(a.elements, element) {
+			return true
+		}
+		if re != nil && a.words != "" && re.MatchString(a.words) {
+			return true
+		}
+	}
+	return false
+}
+
+func (e *Encounter) covered(pathway, element string) bool {
+	return e.coverage().has(pathway, element)
+}
+
+// MissingElements lists what the app still expects, concern by concern.
 func (e *Encounter) MissingElements() []Gap {
 	var out []Gap
-	seen := map[string]bool{}
+	if len(e.Pathways) == 0 {
+		return out
+	}
+	c := e.coverage()
+	medicinesListed := false
 	for _, p := range e.Pathways {
 		for _, el := range completeness[p.ID] {
-			if seen[el] || e.covered(el) {
+			if el == "medicines" && medicinesListed || c.has(p.ID, el) {
 				continue
 			}
-			seen[el] = true
-			out = append(out, Gap{Pathway: p.ID, Element: el, Note: "Not yet asked: " + elementLabel[el] + "."})
+			note := "Not yet asked: " + elementLabel[el] + "."
+			if el == "medicines" {
+				medicinesListed = true
+			} else if c.several {
+				note = "Not yet asked about " + concernName(p.ID) + ": " + elementLabel[el] + "."
+			}
+			out = append(out, Gap{Pathway: p.ID, Element: el, Note: note})
 		}
 	}
 	return out
@@ -305,7 +409,12 @@ func (e *Encounter) askNextGap() bool {
 	key := elementIntent[g.Element]
 	it := intentCatalog[key]
 	e.State, e.Pending = "interviewing", ""
-	e.Question = strings.ReplaceAll(it.question, "{topic}", "this")
+	// With one concern "this" is unambiguous. With several, name the concern.
+	topic := "this"
+	if len(e.Pathways) > 1 && g.Element != "medicines" {
+		topic = concernName(g.Pathway)
+	}
+	e.Question = strings.ReplaceAll(it.question, "{topic}", topic)
 	e.Choices = append([]string{}, it.choices...)
 	e.QuestionSource = &QuestionSource{Key: "intent:" + key, Pathway: g.Pathway, Reason: it.reason + " The app asks this for every " + pathwayLabel(g.Pathway) + " concern."}
 	e.QuestionReviewIDs = nil

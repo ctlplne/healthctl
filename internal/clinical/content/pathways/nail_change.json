@@ -2,6 +2,7 @@
   "id": "nail_change",
   "label": "Nail changes",
   "order": 1,
+  "askAs": "the change in your nails",
   "review": {
     "status": "development",
     "reviewer": "",

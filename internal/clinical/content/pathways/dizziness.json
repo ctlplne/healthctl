@@ -2,6 +2,7 @@
   "id": "dizziness",
   "label": "Dizziness",
   "order": 7,
+  "askAs": "your dizziness",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -16,7 +17,8 @@
     "onset",
     "character",
     "triggers",
-    "medicines"
+    "medicines",
+    "duration"
   ],
   "safetyQuestions": [
     {

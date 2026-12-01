@@ -2,6 +2,7 @@
   "id": "respiratory",
   "label": "Breathing and cough",
   "order": 4,
+  "askAs": "your cough, throat, nose or breathing symptoms",
   "review": {
     "status": "development",
     "reviewer": "",

@@ -51,3 +51,11 @@ Since December 2026 each pathway's checklist is one file under `content/pathways
 
 Every file is marked `development`. A file may be marked `reviewed` only with a named reviewer and a date, and the app refuses to start if a file is malformed, names an unknown detail or condition, or claims a review without both. No file has been clinically reviewed.
 
+## Pathway version adult-development-v5: per-concern details and four more question types
+
+All of this is development content. It has not been clinically reviewed.
+
+- **Each concern gets its own details.** When a user reports more than one kind of concern, the app expects every required detail once per concern and names the concern in its question ("When did your headache start?"), using the `askAs` wording in that concern's content file. An answer counts toward the concern its question or its own words name; an answer that names none counts toward the first concern. With a single concern nothing changes. A recent medicine change is still asked once for the whole history.
+- **Four more question types.** Whether it spreads (radiation), a 0 to 10 rating at its worst (intensity), how long each episode lasts (duration) and how often it happens (frequency). The model can choose them, and the app can require them.
+- **Longer checklists.** Headache now also requires location and intensity; abdominal concerns character and radiation; dizziness duration; bowel changes frequency. Histories recorded under `adult-development-v4` keep that version.
+

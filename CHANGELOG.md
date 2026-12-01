@@ -8,6 +8,11 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - The clinician brief and the FHIR export label the section "Software-generated from patient-reported history. Not verified. Not a diagnosis."
 - The acknowledgment notice has new wording (`assessment-2026-12-01-v2`), so users acknowledge it again on their next request.
 
+### More thorough histories (pathway `adult-development-v5`, development content)
+- With more than one concern, the app asks each required detail once per concern and names the concern in the question. One concern behaves as before.
+- New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
+- Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
+
 ### Clinical content files
 - Each kind of concern's checklist (required details, safety questions, dangerous causes, model guidance) moved from Go code to one file under `internal/clinical/content/pathways/`. The content itself is unchanged, and the same checks run.
 - [docs/clinical-content.md](docs/clinical-content.md) is a generated review sheet for clinicians; a test fails if it differs from the files.

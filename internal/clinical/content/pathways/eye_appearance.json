@@ -2,6 +2,7 @@
   "id": "eye_appearance",
   "label": "Eye appearance",
   "order": 2,
+  "askAs": "the change in your eyes",
   "review": {
     "status": "development",
     "reviewer": "",

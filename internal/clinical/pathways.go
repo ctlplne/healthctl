@@ -7,13 +7,14 @@ import (
 	"strings"
 )
 
-const PathwayVersion = "adult-development-v4"
+const PathwayVersion = "adult-development-v5"
 
 type pathwayDefinition struct {
 	id      string
 	concern *regexp.Regexp
 	context []string
 	review  string
+	askAs   string
 }
 
 func (e *Encounter) activePathways() []Pathway {

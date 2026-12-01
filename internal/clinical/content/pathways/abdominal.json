@@ -2,6 +2,7 @@
   "id": "abdominal",
   "label": "Abdominal pain",
   "order": 6,
+  "askAs": "your belly or abdominal symptoms",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -16,7 +17,9 @@
     "onset",
     "location",
     "course",
-    "severity"
+    "severity",
+    "character",
+    "radiation"
   ],
   "safetyQuestions": [
     {

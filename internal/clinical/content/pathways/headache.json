@@ -2,6 +2,7 @@
   "id": "headache",
   "label": "Headache",
   "order": 5,
+  "askAs": "your headache",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -16,7 +17,9 @@
     "onset",
     "course",
     "character",
-    "prior"
+    "prior",
+    "location",
+    "intensity"
   ],
   "safetyQuestions": [
     {
