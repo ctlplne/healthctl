@@ -1,0 +1,74 @@
+{
+  "id": "blood_pressure_followup",
+  "label": "High blood pressure follow-up",
+  "order": 16,
+  "askAs": "your blood pressure",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(high blood pressure|hypertension|blood pressure|bp)\\b",
+  "interviewGuidance": [
+    "This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken and any home readings the user reports. Record reported readings exactly as given.",
+    "Do not advise changing a dose. A severe headache, chest pain, breathlessness, confusion or a change in vision may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "course",
+    "medicines",
+    "associated",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "crisis",
+      "question": "Do you have a severe headache, chest pain, breathlessness, confusion or a change in vision right now?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "missed",
+      "question": "Have you missed any doses of your blood pressure medicine in the past two weeks?",
+      "finding": "Missed doses of blood pressure medicine"
+    },
+    {
+      "key": "home",
+      "question": "Have you measured your blood pressure at home since your last visit?",
+      "finding": "Home blood pressure readings"
+    },
+    {
+      "key": "headache",
+      "question": "Have you been getting headaches?",
+      "finding": "Headaches"
+    },
+    {
+      "key": "standing",
+      "question": "Do you feel dizzy or lightheaded when you stand up?",
+      "finding": "Dizziness on standing"
+    },
+    {
+      "key": "ankles",
+      "question": "Are your ankles swollen?",
+      "finding": "Swollen ankles"
+    },
+    {
+      "key": "exertion",
+      "question": "Do you get chest pain or breathlessness when you walk or climb stairs?",
+      "finding": "Chest pain or breathlessness on exertion"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Dangerously high blood pressure",
+      "line": "Very high blood pressure with a severe headache, chest pain or a change in vision needs emergency care. Ask your clinician about it."
+    },
+    {
+      "condition": "Stroke",
+      "line": "Sudden weakness, a drooping face or slurred speech can be a stroke. Seek emergency care if it happens."
+    },
+    {
+      "condition": "Heart problem",
+      "line": "Ask your clinician whether your heart needs to be checked, especially with chest pain or breathlessness."
+    }
+  ]
+}

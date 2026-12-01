@@ -121,6 +121,7 @@ func (e *Encounter) completeness() *Completeness {
 
 	details := CompletenessSection{Name: "Details of the concern", Open: []string{}}
 	safety := CompletenessSection{Name: "Safety questions", Open: []string{}}
+	relatedSection := CompletenessSection{Name: "Related symptoms", Open: []string{}}
 	cov := e.coverage()
 	medicines := false
 	for _, p := range e.Pathways {
@@ -145,6 +146,14 @@ func (e *Encounter) completeness() *Completeness {
 			}
 			safety.add(state, rf.question)
 		}
+		for _, q := range related[p.ID] {
+			key := negativePrefix + p.ID + ":" + q.key
+			state := itemNotAsked
+			if a, ok := latest(func(a Answer) bool { return a.QuestionSource != nil && a.QuestionSource.Key == key }); ok {
+				state = answerState(a)
+			}
+			relatedSection.add(state, q.question)
+		}
 	}
 
 	background := CompletenessSection{Name: "Background", Open: []string{}}
@@ -162,7 +171,7 @@ func (e *Encounter) completeness() *Completeness {
 		background.add(state, t.question)
 	}
 
-	c.Sections = []CompletenessSection{details, safety, background}
+	c.Sections = []CompletenessSection{details, safety, relatedSection, background}
 	if c.Full {
 		systems := CompletenessSection{Name: "Other symptoms", Open: []string{}}
 		for _, sys := range bodySystems {

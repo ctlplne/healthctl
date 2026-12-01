@@ -480,8 +480,19 @@ func TestPatientSpecificRationaleIsComposedFromCitedFacts(t *testing.T) {
 	if !strings.Contains(item.Explanation, "Runny nose") || !strings.Contains(item.Explanation, "can cause nasal discomfort") {
 		t.Fatal("lost reviewed rationale or condition-level education")
 	}
-	exported, _ := json.Marshal(e.Report())
+	// The app's own list of questions it has not asked yet names fever (a
+	// related-symptom question for this concern), so the count is set aside:
+	// nothing else in the export may mention the fever the user never reported.
+	report := e.Report()
+	report.Completeness = nil
+	exported, _ := json.Marshal(report)
 	if strings.Contains(string(exported), "fever") {
 		t.Fatal("raw unsupported personalized prose in export")
+	}
+	whole, _ := json.Marshal(e.Report())
+	for _, prose := range []string{"supports this diagnosis", "because you have fever", "makes this diagnosis plausible"} {
+		if strings.Contains(string(whole), prose) {
+			t.Fatalf("unsupported personalized prose %q in export", prose)
+		}
 	}
 }

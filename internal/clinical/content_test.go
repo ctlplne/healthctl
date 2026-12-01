@@ -7,7 +7,8 @@ import (
 )
 
 func TestContentFilesLoadInOrder(t *testing.T) {
-	want := []string{"nail_change", "eye_appearance", "bowel_change", "respiratory", "headache", "abdominal", "dizziness"}
+	want := []string{"nail_change", "eye_appearance", "bowel_change", "respiratory", "headache", "abdominal", "dizziness",
+		"fever", "chest_pain", "joint_pain", "back_pain", "urinary", "skin_rash", "fatigue", "diabetes_followup", "blood_pressure_followup"}
 	if len(pathways) != len(want) {
 		t.Fatalf("loaded %d pathways, want %d", len(pathways), len(want))
 	}
@@ -21,6 +22,16 @@ func TestContentFilesLoadInOrder(t *testing.T) {
 	}
 	if len(redFlags["respiratory"]) != 2 || len(dontMiss["headache"]) != 2 {
 		t.Fatal("safety questions or dangerous causes were not loaded")
+	}
+	// Every checklist has safety questions, related-symptom questions and
+	// dangerous causes, except nail changes, which have no urgent cause.
+	for _, p := range pathways {
+		if len(related[p.id]) == 0 {
+			t.Errorf("%s has no related-symptom questions", p.id)
+		}
+		if p.id != "nail_change" && (len(redFlags[p.id]) == 0 || len(dontMiss[p.id]) == 0) {
+			t.Errorf("%s has no safety questions or dangerous causes", p.id)
+		}
 	}
 }
 

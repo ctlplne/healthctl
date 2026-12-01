@@ -1,0 +1,79 @@
+{
+  "id": "diabetes_followup",
+  "label": "Diabetes follow-up",
+  "order": 15,
+  "askAs": "your diabetes",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(diabet\\w*|blood sugar|sugar (?:levels?|control|check)|high sugar|low sugar)\\b",
+  "interviewGuidance": [
+    "This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken, home readings the user reports and any symptoms of high or low sugar. Record reported readings exactly as given.",
+    "Do not advise changing a dose. Vomiting with drowsiness or fast breathing, or a severe low-sugar episode, may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "course",
+    "medicines",
+    "associated",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "high",
+      "question": "Are you very thirsty and passing a lot of urine, with vomiting, drowsiness or fast breathing?"
+    },
+    {
+      "key": "low",
+      "question": "Have you had a low-sugar episode where you passed out or needed someone's help?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "missed",
+      "question": "Have you missed any doses of your diabetes medicine in the past two weeks?",
+      "finding": "Missed doses of diabetes medicine"
+    },
+    {
+      "key": "home",
+      "question": "Have you checked your blood sugar at home since your last visit?",
+      "finding": "Home blood sugar checks"
+    },
+    {
+      "key": "hypo",
+      "question": "Have you had shaking, sweating or confusion that got better after eating?",
+      "finding": "Episodes suggesting low blood sugar"
+    },
+    {
+      "key": "thirst",
+      "question": "Are you more thirsty than usual, or passing urine more often?",
+      "finding": "Increased thirst or urination"
+    },
+    {
+      "key": "feet",
+      "question": "Do you have numbness, tingling or any sores on your feet?",
+      "finding": "Numbness, tingling or sores on the feet"
+    },
+    {
+      "key": "vision",
+      "question": "Has your vision changed?",
+      "finding": "Vision change"
+    },
+    {
+      "key": "weight",
+      "question": "Has your weight changed without trying?",
+      "finding": "Unintended weight change"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Very high blood sugar emergency",
+      "line": "Great thirst with vomiting, drowsiness or fast breathing can be a blood sugar emergency. Seek emergency care if it happens."
+    },
+    {
+      "condition": "Low blood sugar",
+      "line": "Ask your clinician about low blood sugar if you have had shaking, sweating or confusion that improves with food."
+    }
+  ]
+}

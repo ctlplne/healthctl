@@ -3,6 +3,7 @@ package clinical
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -89,11 +90,24 @@ func TestGuidedHistoryFromSparseConcernToCorrectedExport(t *testing.T) {
 	// Before review the app asks its own red-flag question for dizziness and the
 	// completeness questions the history still lacks (what it feels like, and
 	// how long each episode lasts, required since adult-development-v5).
-	for _, reply := range []string{"No", "Not sure", "Not sure"} {
-		if e.State != "interviewing" || !appQuestion(e.QuestionSource) || e.Pending != "" {
+	asked := map[string]int{}
+	for guard := 0; systemSource(e.QuestionSource) == "" && guard < 40; guard++ {
+		if e.State != "interviewing" || !(appQuestion(e.QuestionSource) || relatedSource(e.QuestionSource)) || e.Pending != "" {
 			t.Fatalf("expected the app's own question before review, got %q (%s)", e.Question, e.State)
 		}
+		reply := "Not sure"
+		switch {
+		case strings.HasPrefix(e.QuestionSource.Key, "red_flag:"):
+			reply, asked["safety"] = "No", asked["safety"]+1
+		case relatedSource(e.QuestionSource):
+			asked["related"]++
+		default:
+			asked["detail"]++
+		}
 		apply(t, e, Command{Action: "answer", Text: reply})
+	}
+	if asked["safety"] != len(redFlags["dizziness"]) || asked["related"] != len(related["dizziness"]) || asked["detail"] == 0 {
+		t.Fatalf("the app must ask every safety and related question and the missing details: %+v", asked)
 	}
 	// Then the review of systems, one body system at a time.
 	for _, sys := range bodySystems {

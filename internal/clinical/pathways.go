@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-const PathwayVersion = "adult-development-v5"
+const PathwayVersion = "adult-development-v6"
 
 type pathwayDefinition struct {
 	id      string

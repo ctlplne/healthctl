@@ -82,7 +82,7 @@ func TestCompletenessSeparatesDeclinedFromAnswered(t *testing.T) {
 }
 
 func TestCompletenessSaysWhenThereIsNoChecklistOrAShortVisit(t *testing.T) {
-	e := guided(t, "My elbow clicks when I bend it.")
+	e := guided(t, "I keep getting hiccups.")
 	c := e.Completeness
 	if c == nil || !c.NoChecklist || section(t, c, "Details of the concern").Expected != 0 || !strings.Contains(c.Summary, "no checklist for this kind of concern") {
 		t.Fatalf("a concern without a checklist must say so: %+v", c)
@@ -90,7 +90,7 @@ func TestCompletenessSaysWhenThereIsNoChecklistOrAShortVisit(t *testing.T) {
 	short := guided(t, "I have a headache.")
 	short.Focused = true
 	sc := short.completeness()
-	if sc.Full || len(sc.Sections) != 3 || !strings.Contains(sc.Summary, "not a full interview") {
+	if sc.Full || len(sc.Sections) != 4 || !strings.Contains(sc.Summary, "not a full interview") {
 		t.Fatalf("a short visit must leave out the wider sections and say so: %+v", sc)
 	}
 	for _, s := range sc.Sections {

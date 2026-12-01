@@ -15,11 +15,16 @@
   ],
   "requiredDetails": [
     "onset",
-    "course",
-    "character",
-    "prior",
     "location",
-    "intensity"
+    "duration",
+    "character",
+    "triggers",
+    "frequency",
+    "intensity",
+    "associated",
+    "course",
+    "prior",
+    "tried"
   ],
   "safetyQuestions": [
     {
@@ -29,6 +34,33 @@
     {
       "key": "neck",
       "question": "Do you have a fever with a stiff neck, or any new weakness, numbness or confusion?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "nausea",
+      "question": "Do you feel sick or vomit with the headache?",
+      "finding": "Nausea or vomiting with headache"
+    },
+    {
+      "key": "light",
+      "question": "Does light or noise bother you more than usual during the headache?",
+      "finding": "Sensitivity to light or noise"
+    },
+    {
+      "key": "vision",
+      "question": "Have you had any change in your vision with the headache?",
+      "finding": "Vision change with headache"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "injury",
+      "question": "Have you hit or injured your head recently?",
+      "finding": "Recent head injury"
     }
   ],
   "dangerousCauses": [

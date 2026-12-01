@@ -90,7 +90,7 @@ func (e *Encounter) systemAsked(id string) bool {
 
 // askNextSystem asks the next body system that has no answer yet.
 func (e *Encounter) askNextSystem() bool {
-	if !e.appInterview() || len(e.Answers) >= 64 {
+	if !e.appInterview() || len(e.Answers) >= answerLimit {
 		return false
 	}
 	for i, sys := range bodySystems {

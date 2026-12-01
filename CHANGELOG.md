@@ -13,6 +13,12 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Sixteen checklists and related-symptom questions (pathway `adult-development-v6`, development content)
+- Nine new checklists: fever, chest pain, joint pain, back pain, urinary symptoms, skin rash, weakness or fatigue, and follow-ups for diabetes and high blood pressure. The condition list (`development-2`) gains the conditions they name.
+- Every checklist requires a fuller symptom history and asks yes/no questions about related symptoms. A yes is recorded as reported and a no as denied, by the app.
+- An interview may hold 160 answers, up from 64, and says why if it ever stops at the limit.
+- Full interviews are noticeably longer. Short, return, report-first and demonstration visits ask none of the new questions and list them as not asked.
+
 ### All clinical content in content files
 - Question wordings, the condition list, the symptom vocabulary and the urgent signs moved to `internal/clinical/content/`, with the same review status, startup checks and review sheet as the checklists. No content changed.
 

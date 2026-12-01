@@ -16,10 +16,16 @@
   "requiredDetails": [
     "onset",
     "location",
-    "course",
-    "severity",
+    "duration",
     "character",
-    "radiation"
+    "triggers",
+    "radiation",
+    "frequency",
+    "severity",
+    "associated",
+    "course",
+    "prior",
+    "tried"
   ],
   "safetyQuestions": [
     {
@@ -29,6 +35,33 @@
     {
       "key": "blood",
       "question": "Have you vomited blood, or passed black or tarry stools?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "vomiting",
+      "question": "Have you felt sick or vomited?",
+      "finding": "Nausea or vomiting"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "bowels",
+      "question": "Have your bowel movements changed, such as diarrhea or constipation?",
+      "finding": "Change in bowel habit"
+    },
+    {
+      "key": "urine",
+      "question": "Does it hurt or burn when you pass urine?",
+      "finding": "Painful urination"
+    },
+    {
+      "key": "appetite",
+      "question": "Have you lost your appetite or lost weight without trying?",
+      "finding": "Loss of appetite or weight"
     }
   ],
   "dangerousCauses": [

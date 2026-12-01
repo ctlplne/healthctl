@@ -106,7 +106,7 @@ func TestCompletenessGate(t *testing.T) {
 			turn(t, e, Proposal{Action: "review"})
 			continue
 		}
-		if !appQuestion(e.QuestionSource) && e.QuestionSource.Key != "background" && e.QuestionSource.Key != "symptom_story" && systemSource(e.QuestionSource) == "" {
+		if !appQuestion(e.QuestionSource) && e.QuestionSource.Key != "background" && e.QuestionSource.Key != "symptom_story" && systemSource(e.QuestionSource) == "" && !relatedSource(e.QuestionSource) {
 			t.Fatalf("unexpected question source %+v", e.QuestionSource)
 		}
 		reply := "Not sure"
@@ -143,6 +143,9 @@ func TestRedFlagCoverage(t *testing.T) {
 	concerns := map[string]string{
 		"respiratory": "I have a cough.", "headache": "I have a headache.", "abdominal": "My stomach hurts.",
 		"dizziness": "I feel dizzy.", "bowel_change": "I have loose stools.", "eye_appearance": "My eye whites look yellow.",
+		"fever": "I have had a fever.", "chest_pain": "I had chest pain last month.", "joint_pain": "My knee is sore.",
+		"back_pain": "My back hurts.", "urinary": "It burns when I pee.", "skin_rash": "I have a rash on my arm.",
+		"fatigue": "I feel tired all the time.", "diabetes_followup": "I am here about my diabetes.", "blood_pressure_followup": "I am here about my high blood pressure.",
 	}
 	for pathway, flags := range redFlags {
 		concern, ok := concerns[pathway]

@@ -276,6 +276,16 @@
       "id": "triggers",
       "label": "what brings it on or makes it worse",
       "askedWith": "triggers"
+    },
+    {
+      "id": "exposure",
+      "label": "contact with illness or recent travel",
+      "askedWith": "exposure"
+    },
+    {
+      "id": "tried",
+      "label": "what has been tried so far",
+      "askedWith": "tried"
     }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "id": "chest_pain",
+  "label": "Chest pain",
+  "order": 9,
+  "askAs": "your chest pain",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(chest (?:pains?|tightness|pressure|discomfort|heaviness)|(?:pain|tightness|pressure|discomfort) in (?:my|the) chest)\\b",
+  "interviewGuidance": [
+    "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+    "Never suggest that chest pain is harmless or can wait."
+  ],
+  "requiredDetails": [
+    "onset",
+    "location",
+    "duration",
+    "character",
+    "triggers",
+    "radiation",
+    "frequency",
+    "intensity",
+    "associated",
+    "course",
+    "prior",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "now",
+      "question": "Is the pain there right now and crushing or tight, or spreading to your arm, jaw or back?"
+    },
+    {
+      "key": "with",
+      "question": "Are you short of breath, sweaty or faint with the pain?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "breath",
+      "question": "Do you get short of breath with it?",
+      "finding": "Shortness of breath with chest pain"
+    },
+    {
+      "key": "exertion",
+      "question": "Does it come on when you walk or climb stairs, and ease when you rest?",
+      "finding": "Chest pain on exertion relieved by rest"
+    },
+    {
+      "key": "palpitations",
+      "question": "Have you felt your heart racing or fluttering?",
+      "finding": "Palpitations"
+    },
+    {
+      "key": "cough",
+      "question": "Do you have a cough or a fever?",
+      "finding": "Cough or fever"
+    },
+    {
+      "key": "calf",
+      "question": "Have you had a swollen or painful calf, or a long journey or time in bed recently?",
+      "finding": "Calf swelling or recent immobility"
+    },
+    {
+      "key": "reflux",
+      "question": "Is it worse after meals or when you lie down?",
+      "finding": "Chest pain after meals or lying down"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Heart problem",
+      "line": "Chest pain can come from the heart. Ask your clinician about it, and seek emergency care if the pain is there now, tight or spreading."
+    },
+    {
+      "condition": "Blood clot in the lung",
+      "line": "Ask your clinician about a blood clot in the lung if you have sudden breathlessness or chest pain."
+    },
+    {
+      "condition": "Tear in the main artery",
+      "line": "Sudden, tearing chest or back pain can be a tear in the main artery. Seek emergency care if it happens."
+    },
+    {
+      "condition": "Collapsed lung",
+      "line": "Ask your clinician about a collapsed lung if the pain came on suddenly with breathlessness."
+    }
+  ]
+}

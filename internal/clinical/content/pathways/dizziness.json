@@ -17,13 +17,44 @@
     "onset",
     "character",
     "triggers",
+    "duration",
+    "frequency",
     "medicines",
-    "duration"
+    "associated",
+    "course",
+    "prior"
   ],
   "safetyQuestions": [
     {
       "key": "neuro",
       "question": "Have you fainted, or had new weakness on one side, slurred speech or double vision?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "hearing",
+      "question": "Have you noticed hearing loss or ringing in your ears?",
+      "finding": "Hearing loss or ringing in the ears"
+    },
+    {
+      "key": "nausea",
+      "question": "Do you feel sick or vomit when you are dizzy?",
+      "finding": "Nausea or vomiting with dizziness"
+    },
+    {
+      "key": "palpitations",
+      "question": "Have you felt your heart racing or fluttering?",
+      "finding": "Palpitations"
+    },
+    {
+      "key": "headache",
+      "question": "Do you get a headache with the dizziness?",
+      "finding": "Headache with dizziness"
+    },
+    {
+      "key": "injury",
+      "question": "Have you hit or injured your head recently?",
+      "finding": "Recent head injury"
     }
   ],
   "dangerousCauses": [

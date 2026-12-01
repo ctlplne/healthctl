@@ -16,7 +16,14 @@
   "requiredDetails": [
     "onset",
     "course",
-    "severity"
+    "character",
+    "triggers",
+    "frequency",
+    "severity",
+    "associated",
+    "prior",
+    "exposure",
+    "tried"
   ],
   "safetyQuestions": [
     {
@@ -26,6 +33,38 @@
     {
       "key": "blood",
       "question": "Have you coughed up any blood?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "phlegm",
+      "question": "Are you bringing up phlegm when you cough?",
+      "finding": "Cough with phlegm"
+    },
+    {
+      "key": "pleuritic",
+      "question": "Does it hurt in your chest when you take a deep breath?",
+      "finding": "Pain on deep breathing"
+    },
+    {
+      "key": "wheeze",
+      "question": "Have you noticed wheezing or a whistling sound when you breathe?",
+      "finding": "Wheezing"
+    },
+    {
+      "key": "weight",
+      "question": "Have you lost weight without trying, or had drenching night sweats?",
+      "finding": "Weight loss or night sweats"
+    },
+    {
+      "key": "tb_contact",
+      "question": "Have you been in close contact with anyone who has tuberculosis?",
+      "finding": "Close contact with tuberculosis"
     }
   ],
   "dangerousCauses": [

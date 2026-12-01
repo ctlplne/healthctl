@@ -1,0 +1,84 @@
+{
+  "id": "skin_rash",
+  "label": "Skin rash",
+  "order": 13,
+  "askAs": "your rash",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(rash|rashes|hives|itchy skin|skin (?:is |feels )?itch\\w*|spots on my skin|eczema|blisters?)\\b",
+  "interviewGuidance": [
+    "Invite the user's description first: where it is, what it looks like to them, whether it itches or hurts, and how it has spread. Ask about new medicines, foods, soaps and others affected.",
+    "This model receives text only. Swelling of the lips, tongue or face, trouble breathing, or blistering and peeling skin may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "location",
+    "character",
+    "course",
+    "triggers",
+    "associated",
+    "prior",
+    "tried",
+    "medicines",
+    "exposure"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "allergy",
+      "question": "Do you have swelling of your lips, tongue or face, or trouble breathing?"
+    },
+    {
+      "key": "severe",
+      "question": "Is the rash purple or dark and stays when you press on it, or is your skin blistering or peeling?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "itch",
+      "question": "Does the rash itch?",
+      "finding": "Itching"
+    },
+    {
+      "key": "pain",
+      "question": "Is the rash painful?",
+      "finding": "Painful rash"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "new",
+      "question": "Did you start a new medicine, food, soap or cream before it appeared?",
+      "finding": "New medicine, food or product before the rash"
+    },
+    {
+      "key": "others",
+      "question": "Does anyone you live with have a similar rash?",
+      "finding": "Household contact with a similar rash"
+    },
+    {
+      "key": "mouth",
+      "question": "Do you have sores in your mouth or on your eyes?",
+      "finding": "Sores in the mouth or eyes"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Severe allergic reaction",
+      "line": "A rash with swelling of the lips, tongue or face, or trouble breathing, needs emergency care. Ask your clinician about it."
+    },
+    {
+      "condition": "Serious reaction to a medicine",
+      "line": "A rash that blisters or peels after a new medicine needs urgent care. Ask your clinician about it."
+    },
+    {
+      "condition": "Meningitis",
+      "line": "Ask your clinician about meningitis if a rash that does not fade when pressed comes with fever."
+    }
+  ]
+}

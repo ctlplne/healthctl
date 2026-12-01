@@ -1,0 +1,84 @@
+{
+  "id": "fatigue",
+  "label": "Weakness or fatigue",
+  "order": 14,
+  "askAs": "your tiredness or weakness",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(tired|tiredness|fatigue|fatigued|exhausted|exhaustion|weak|weakness|no energy|low energy|worn out)\\b",
+  "interviewGuidance": [
+    "Clarify what the user means: sleepiness, lack of energy, or loss of strength in a part of the body. Establish how long, how it limits daily life and what else has changed.",
+    "Sudden weakness, or weakness on one side, may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "character",
+    "severity",
+    "triggers",
+    "associated",
+    "prior",
+    "medicines",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "heart",
+      "question": "Do you have chest pain, breathlessness at rest, or have you fainted?"
+    },
+    {
+      "key": "stroke",
+      "question": "Did the weakness start suddenly, or is it on one side of your body?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "weight",
+      "question": "Has your weight changed without trying?",
+      "finding": "Unintended weight change"
+    },
+    {
+      "key": "mood",
+      "question": "Have you felt low, or lost interest in things you usually enjoy?",
+      "finding": "Low mood or loss of interest"
+    },
+    {
+      "key": "sleep",
+      "question": "Do you sleep poorly, or wake unrefreshed?",
+      "finding": "Poor or unrefreshing sleep"
+    },
+    {
+      "key": "exertion",
+      "question": "Do you get short of breath when you walk or climb stairs?",
+      "finding": "Breathlessness on exertion"
+    },
+    {
+      "key": "bleeding",
+      "question": "Have you had heavy periods, or any other blood loss?",
+      "finding": "Heavy periods or other blood loss"
+    },
+    {
+      "key": "thirst",
+      "question": "Are you more thirsty than usual, or passing urine more often?",
+      "finding": "Increased thirst or urination"
+    },
+    {
+      "key": "cold",
+      "question": "Do you feel the cold more than other people?",
+      "finding": "Feeling cold more than others"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Heart problem",
+      "line": "Ask your clinician whether a heart problem could cause the tiredness, especially with chest pain or breathlessness."
+    },
+    {
+      "condition": "Stroke",
+      "line": "Sudden weakness, or weakness on one side, can be a stroke. Seek emergency care if it happens."
+    }
+  ]
+}

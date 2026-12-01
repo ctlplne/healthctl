@@ -77,3 +77,13 @@ The count is shown to the user at review and in the report, and to the clinician
 
 Since December 2026 the question wordings (`questions.json`), the condition list (`conditions.json`), the symptom vocabulary (`vocabulary.json`) and the urgent signs (`urgent-signs.json`) are content files beside the checklists and the background questions. The move changed no content: the loaded tables were compared before and after and were identical, and the versions `development-5`, `development-1` (conditions) and `development-2` (vocabulary) still apply. Each file carries a review status, is checked when the program starts, and appears on [the review sheet](../../docs/clinical-content.md). Every file is marked `development`.
 
+## Pathway version adult-development-v6: sixteen checklists, fuller details and related-symptom questions
+
+All of this is development content. It has not been clinically reviewed. The choice of complaints is a guess at a general outpatient clinic in India and should be replaced by the pilot hospital's own list.
+
+- **Nine more checklists:** fever, chest pain, joint pain, back pain, urinary symptoms, skin rash, weakness or fatigue, and follow-up visits for diabetes and for high blood pressure. Each has required details, safety questions, related-symptom questions and dangerous causes. Condition list `development-2` adds the conditions they name.
+- **Fuller required details.** Every checklist now requires each part of a symptom history that applies to it: onset, location, duration, character, what makes it worse or better, radiation, frequency, severity or a 0 to 10 rating, associated symptoms, course, earlier episodes, and where relevant exposures, what has been tried and medicine changes.
+- **Related-symptom questions.** Each checklist lists yes/no questions about related symptoms, such as "Have you had a fever with this?". The app asks them after the safety questions and required details. A yes is recorded as the user's own reported finding and a no as an explicit denial; "not sure" records nothing. A yes raises no warning by itself: questions whose yes needs urgent care are safety questions instead. The model may not add findings to these answers.
+- **Chest pain.** Chest pain that is present now still raises the emergency warning and interrupts the interview, so its checklist mostly applies to pain that has passed. What was not asked is listed for the clinician.
+- **Answer limit.** An interview may hold 160 answers, up from 64, so that a full interview with two concerns can finish. The model's own question limit and the size limit on what the model reads are unchanged. If the limit is reached the app says so.
+

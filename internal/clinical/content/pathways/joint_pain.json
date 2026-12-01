@@ -1,0 +1,82 @@
+{
+  "id": "joint_pain",
+  "label": "Joint pain",
+  "order": 10,
+  "askAs": "your joint pain",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(joint|joints|knee|knees|hip|hips|shoulder|shoulders|elbow|elbows|wrist|wrists|ankle|ankles|arthritis)\\b",
+  "interviewGuidance": [
+    "Establish which joints, whether it is one or several, and whether it began with an injury. Ask about swelling, stiffness in the morning and how it limits movement.",
+    "One hot, swollen joint with fever may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "location",
+    "duration",
+    "character",
+    "triggers",
+    "frequency",
+    "intensity",
+    "severity",
+    "associated",
+    "course",
+    "prior",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "hot",
+      "question": "Is one joint hot, red and very painful, with a fever?"
+    },
+    {
+      "key": "injury",
+      "question": "After an injury, are you unable to put any weight on it or move the joint at all?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "swelling",
+      "question": "Is the joint swollen?",
+      "finding": "Joint swelling"
+    },
+    {
+      "key": "stiffness",
+      "question": "Are your joints stiff for more than half an hour after you wake up?",
+      "finding": "Morning stiffness over 30 minutes"
+    },
+    {
+      "key": "warmth",
+      "question": "Is the joint red or warm to touch?",
+      "finding": "Joint redness or warmth"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "injury",
+      "question": "Did it start after an injury or a fall?",
+      "finding": "Injury before joint pain"
+    },
+    {
+      "key": "rash",
+      "question": "Have you noticed a rash?",
+      "finding": "Rash"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Joint infection",
+      "line": "A hot, swollen, very painful joint with fever can be an infected joint. Ask your clinician about it urgently."
+    },
+    {
+      "condition": "Broken bone",
+      "line": "Ask your clinician whether a broken bone needs to be checked for if this followed an injury."
+    }
+  ]
+}

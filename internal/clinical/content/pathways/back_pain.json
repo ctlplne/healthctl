@@ -1,0 +1,77 @@
+{
+  "id": "back_pain",
+  "label": "Back pain",
+  "order": 11,
+  "askAs": "your back pain",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(back pain|backache|back ache|lower back|upper back|sciatica|(?:pain|ache|aching) in my back|my back (?:hurts|aches|is sore|is painful))\\b",
+  "interviewGuidance": [
+    "Establish where in the back, whether it started with a movement or injury, and whether it spreads down a leg. Ask how it limits daily activity.",
+    "Loss of bladder or bowel control, numbness between the legs or new leg weakness may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "location",
+    "duration",
+    "character",
+    "triggers",
+    "radiation",
+    "frequency",
+    "intensity",
+    "severity",
+    "course",
+    "prior",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "cauda",
+      "question": "Have you lost control of your bladder or bowels, or gone numb between your legs?"
+    },
+    {
+      "key": "weakness",
+      "question": "Do you have new weakness in a leg or foot?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "leg",
+      "question": "Do you have numbness or tingling down a leg?",
+      "finding": "Numbness or tingling in a leg"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "weight",
+      "question": "Have you lost weight without trying?",
+      "finding": "Weight loss"
+    },
+    {
+      "key": "injury",
+      "question": "Did it start after a fall, an accident or lifting something heavy?",
+      "finding": "Injury or heavy lifting before back pain"
+    },
+    {
+      "key": "night",
+      "question": "Is the pain worse at night or when you rest?",
+      "finding": "Back pain worse at night or at rest"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Pressure on the nerves at the base of the spine",
+      "line": "Back pain with loss of bladder or bowel control, or numbness between the legs, needs emergency care. Ask your clinician about it."
+    },
+    {
+      "condition": "Broken bone",
+      "line": "Ask your clinician whether a broken bone in the spine needs to be checked for after a fall or with weak bones."
+    }
+  ]
+}

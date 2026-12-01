@@ -1,0 +1,83 @@
+{
+  "id": "urinary",
+  "label": "Urinary symptoms",
+  "order": 12,
+  "askAs": "your urinary symptoms",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(urinat\\w*|urine|pee|peeing|peed|bladder|dysuria)\\b",
+  "interviewGuidance": [
+    "Establish what has changed: pain or burning, how often, urgency, the flow, and the colour of the urine. Ask about fever and pain in the back or side.",
+    "Do not guess pregnancy status. Being unable to pass urine at all may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "character",
+    "frequency",
+    "severity",
+    "associated",
+    "prior",
+    "tried",
+    "medicines"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "kidney",
+      "question": "Do you have a fever with pain in your back or side, or shaking chills?"
+    },
+    {
+      "key": "retention",
+      "question": "Are you unable to pass urine at all?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "burning",
+      "question": "Does it hurt or burn when you pass urine?",
+      "finding": "Painful urination"
+    },
+    {
+      "key": "blood",
+      "question": "Have you seen blood in your urine?",
+      "finding": "Blood in urine"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "side",
+      "question": "Do you have pain in your back or side?",
+      "finding": "Back or side pain"
+    },
+    {
+      "key": "flow",
+      "question": "Is it hard to start, or is the flow weak or stopping and starting?",
+      "finding": "Weak or interrupted urine flow"
+    },
+    {
+      "key": "discharge",
+      "question": "Have you noticed any unusual discharge?",
+      "finding": "Unusual discharge"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Kidney infection",
+      "line": "Ask your clinician about a kidney infection if you have a fever, chills or pain in your back or side."
+    },
+    {
+      "condition": "Blocked flow of urine",
+      "line": "Being unable to pass urine needs urgent care. Ask your clinician about it."
+    },
+    {
+      "condition": "Kidney stone",
+      "line": "Ask your clinician about a kidney stone if you have severe pain in your side that comes in waves."
+    }
+  ]
+}

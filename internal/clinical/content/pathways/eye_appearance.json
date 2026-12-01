@@ -14,12 +14,42 @@
   ],
   "requiredDetails": [
     "onset",
-    "associated"
+    "location",
+    "course",
+    "associated",
+    "prior"
   ],
   "safetyQuestions": [
     {
       "key": "yellow",
       "question": "Do the whites of your eyes or your skin look newly yellow?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "urine",
+      "question": "Has your urine become dark, or your stools pale?",
+      "finding": "Dark urine or pale stools"
+    },
+    {
+      "key": "itch",
+      "question": "Is your skin itchy?",
+      "finding": "Itching"
+    },
+    {
+      "key": "pain",
+      "question": "Do you have pain in your belly?",
+      "finding": "Abdominal pain"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "eye",
+      "question": "Is the eye painful, or has your vision changed?",
+      "finding": "Eye pain or vision change"
     }
   ],
   "dangerousCauses": [

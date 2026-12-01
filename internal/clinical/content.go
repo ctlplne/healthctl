@@ -48,6 +48,13 @@ type contentPathway struct {
 		Key      string `json:"key"`
 		Question string `json:"question"`
 	} `json:"safetyQuestions"`
+	// RelatedQuestions are yes/no questions about related symptoms. A yes
+	// records the finding as reported and a no as denied.
+	RelatedQuestions []struct {
+		Key      string `json:"key"`
+		Question string `json:"question"`
+		Finding  string `json:"finding"`
+	} `json:"relatedQuestions"`
 	DangerousCauses []struct {
 		Condition string `json:"condition"`
 		Line      string `json:"line"`
@@ -99,6 +106,19 @@ func (p contentPathway) check(name string) error {
 		seen[q.Key] = true
 		if text := strings.TrimSpace(q.Question); !strings.HasSuffix(text, "?") || strings.Count(text, "?") != 1 {
 			return bad("safety question %q must be one question ending with a question mark", q.Key)
+		}
+	}
+	seen = map[string]bool{}
+	for _, q := range p.RelatedQuestions {
+		if !contentKey.MatchString(q.Key) || seen[q.Key] {
+			return bad("related question key %q is invalid or repeated", q.Key)
+		}
+		seen[q.Key] = true
+		if text := strings.TrimSpace(q.Question); !strings.HasSuffix(text, "?") || strings.Count(text, "?") != 1 {
+			return bad("related question %q must be one question ending with a question mark", q.Key)
+		}
+		if strings.TrimSpace(q.Finding) == "" || len(q.Finding) > 120 {
+			return bad("related question %q needs a short finding to record", q.Key)
 		}
 	}
 	for _, c := range p.DangerousCauses {
@@ -279,15 +299,15 @@ type dangerousCause struct{ condition, line string }
 
 // The interview reads these four tables. They are filled from the content
 // files before anything else in the package runs.
-var content, pathways, completeness, redFlags, dontMiss = loadContent()
+var content, pathways, completeness, redFlags, dontMiss, related = loadContent()
 
-func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, map[string][]redFlag, map[string][]dangerousCause) {
+func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, map[string][]redFlag, map[string][]dangerousCause, map[string][]relatedQuestion) {
 	all, err := readContent()
 	if err != nil {
 		panic("clinical content: " + err.Error())
 	}
 	var defs []pathwayDefinition
-	details, flags, causes := map[string][]string{}, map[string][]redFlag{}, map[string][]dangerousCause{}
+	details, flags, causes, rel := map[string][]string{}, map[string][]redFlag{}, map[string][]dangerousCause{}, map[string][]relatedQuestion{}
 	for _, p := range all {
 		defs = append(defs, pathwayDefinition{id: p.ID, concern: regexp.MustCompile(p.RecognizedBy), context: p.InterviewGuidance, review: p.Review.Status, askAs: p.AskAs})
 		details[p.ID] = p.RequiredDetails
@@ -297,8 +317,11 @@ func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, 
 		for _, c := range p.DangerousCauses {
 			causes[p.ID] = append(causes[p.ID], dangerousCause{c.Condition, c.Line})
 		}
+		for _, q := range p.RelatedQuestions {
+			rel[p.ID] = append(rel[p.ID], relatedQuestion{q.Key, q.Question, q.Finding})
+		}
 	}
-	return all, defs, details, flags, causes
+	return all, defs, details, flags, causes, rel
 }
 
 func pathwayByID(id string) *pathwayDefinition {
@@ -354,6 +377,13 @@ func ReviewSheet() string {
 		}
 		for _, q := range p.SafetyQuestions {
 			fmt.Fprintf(&b, "- %s\n", q.Question)
+		}
+		b.WriteString("\n**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)\n\n")
+		if len(p.RelatedQuestions) == 0 {
+			b.WriteString("- None.\n")
+		}
+		for _, q := range p.RelatedQuestions {
+			fmt.Fprintf(&b, "- %s Recorded as: %s.\n", q.Question, q.Finding)
 		}
 		b.WriteString("\n**Dangerous causes the app tells the user to raise**\n\n")
 		if len(p.DangerousCauses) == 0 {

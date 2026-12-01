@@ -1,0 +1,96 @@
+{
+  "id": "fever",
+  "label": "Fever",
+  "order": 8,
+  "askAs": "your fever",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(fever|fevers|feverish|high temperature|a temperature|running a temperature|chills)\\b",
+  "interviewGuidance": [
+    "Establish how long the fever has lasted, its pattern through the day and any measured temperature the user reports. Ask one at a time about symptoms that point to a source, and about travel, mosquito exposure and sick contacts where relevant.",
+    "A fever with confusion, a stiff neck, a non-fading rash, bleeding or breathlessness may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "frequency",
+    "severity",
+    "associated",
+    "prior",
+    "exposure",
+    "tried",
+    "medicines"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "meningism",
+      "question": "Do you have a fever with a stiff neck, a rash that does not fade when pressed, or confusion?"
+    },
+    {
+      "key": "collapse",
+      "question": "Are you too drowsy or weak to stand, or breathing much faster than usual?"
+    },
+    {
+      "key": "bleeding",
+      "question": "Have you had bleeding from your gums or nose, or passed black stools?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "measured",
+      "question": "Have you measured your temperature with a thermometer?",
+      "finding": "Temperature measured at home"
+    },
+    {
+      "key": "cough",
+      "question": "Do you have a cough or breathlessness?",
+      "finding": "Cough or breathlessness"
+    },
+    {
+      "key": "urine",
+      "question": "Does it hurt or burn when you pass urine?",
+      "finding": "Painful urination"
+    },
+    {
+      "key": "gut",
+      "question": "Have you had diarrhea or vomiting?",
+      "finding": "Diarrhea or vomiting"
+    },
+    {
+      "key": "rash",
+      "question": "Have you noticed a rash?",
+      "finding": "Rash"
+    },
+    {
+      "key": "aches",
+      "question": "Do you have severe body, joint or muscle pain, or pain behind the eyes?",
+      "finding": "Severe body, joint or eye pain"
+    },
+    {
+      "key": "mosquito",
+      "question": "Have you been bitten by mosquitoes, or stayed where dengue or malaria is common?",
+      "finding": "Mosquito exposure"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Serious infection in the blood",
+      "line": "A fever with drowsiness, fast breathing or feeling very unwell can be a serious infection in the blood. Ask your clinician about it, and seek emergency care if it happens."
+    },
+    {
+      "condition": "Meningitis",
+      "line": "Ask your clinician about meningitis if the fever comes with a stiff neck, a rash or confusion."
+    },
+    {
+      "condition": "Malaria",
+      "line": "Ask your clinician whether a test for malaria is needed, especially after mosquito bites or travel."
+    },
+    {
+      "condition": "Dengue",
+      "line": "Ask your clinician whether dengue needs to be checked for, especially with body pain, a rash or any bleeding."
+    }
+  ]
+}

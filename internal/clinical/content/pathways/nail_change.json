@@ -14,8 +14,34 @@
   ],
   "requiredDetails": [
     "onset",
-    "location"
+    "location",
+    "course",
+    "triggers",
+    "associated",
+    "prior"
   ],
   "safetyQuestions": [],
+  "relatedQuestions": [
+    {
+      "key": "pain",
+      "question": "Is there pain or swelling around the nail?",
+      "finding": "Pain or swelling around the nail"
+    },
+    {
+      "key": "injury",
+      "question": "Did you injure the nail or finger before it changed?",
+      "finding": "Injury before the nail change"
+    },
+    {
+      "key": "tired",
+      "question": "Have you been unusually tired or short of breath?",
+      "finding": "Tiredness or breathlessness"
+    },
+    {
+      "key": "skin",
+      "question": "Do you have a rash or skin changes anywhere else?",
+      "finding": "Skin changes elsewhere"
+    }
+  ],
   "dangerousCauses": []
 }

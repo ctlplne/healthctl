@@ -112,9 +112,9 @@ func (e *Encounter) routeInterview() {
 		e.State = "unsupported_scope"
 	case e.hasWarning():
 		e.State = "interrupted_for_safety"
-	case len(e.Answers) >= 64:
+	case len(e.Answers) >= answerLimit:
 		e.State = "history_review"
-		e.Outstanding = []string{"The interview reached its context limit. Review the saved history."}
+		e.Outstanding = []string{answerLimitReason}
 	case e.focusedLimitReached():
 		e.State = "history_review"
 		e.Pending = "interview"
@@ -222,7 +222,7 @@ func (e *Encounter) Apply(c Command, emergency string) error {
 			return err
 		}
 	case "visual_observation":
-		if e.Pending != "" || e.ScopeReason != "" || e.hasWarning() || len(e.Answers) >= 64 || !ValidPhotoArea(c.Category) || !validText(c.Text, 2000) {
+		if e.Pending != "" || e.ScopeReason != "" || e.hasWarning() || len(e.Answers) >= answerLimit || !ValidPhotoArea(c.Category) || !validText(c.Text, 2000) {
 			return errors.New("Choose a body area and describe your own observation in an available interview")
 		}
 		e.changed()
@@ -492,6 +492,7 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 		e.recordFinding(FindingProposal{Evidence: Evidence{a.ID, a.Text}, Concept: topic.concept, Status: "explicitly_denied", Subject: topic.subject()}, "patient_answer", "", false)
 	}
 	ticked := kind == "reply" && e.recordSystems(e.Answers[len(e.Answers)-1])
+	answered := kind == "reply" && e.recordRelated(e.Answers[len(e.Answers)-1])
 	switch kind {
 	case "concern":
 		e.Concern = a.Text
@@ -509,7 +510,12 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 	// A plain answer to one of the app's own questions needs no model call
 	// before the app asks its next one.
 	if c.Action == "answer" && appQuestion(source) && a.Disposition != "provided" && e.Pending == "interview" {
-		_ = e.askNextRedFlag() || e.askNextGap() || e.askNextSystem()
+		_ = e.askNextRedFlag() || e.askNextGap() || e.askNextRelated() || e.askNextSystem()
+	}
+	// A plain yes or no to a related-symptom question is recorded by the app,
+	// so its next question follows without a model call.
+	if c.Action == "answer" && relatedSource(source) && (answered || a.Disposition != "provided") && e.Pending == "interview" {
+		_ = e.askNextRedFlag() || e.askNextGap() || e.askNextRelated() || e.askNextSystem()
 	}
 	// The app records a ticked review-of-systems answer itself, so the next
 	// system follows without a model call.

@@ -53,3 +53,14 @@ func fitBudget(in Input) (Input, bool) {
 	}
 	return in, size() <= modelInputBudget
 }
+
+// answerLimit is how many answers one interview may hold before the app stops
+// asking and opens the review. A full interview with two concerns asks about
+// ninety app questions (details, safety and related-symptom questions,
+// background and the review of systems) and the model at most
+// maxModelQuestions, so the limit leaves room for corrections. It is separate
+// from the model input: fitBudget decides what the model reads.
+const answerLimit = 160
+
+// answerLimitReason is shown when the limit ends an interview.
+const answerLimitReason = "The interview reached its limit of 160 answers, so the app stopped asking. Review the saved history; what was not asked is listed under “How complete this history is”."

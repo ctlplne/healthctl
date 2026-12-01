@@ -4,7 +4,7 @@ Generated from `internal/clinical/content/pathways/`. Do not edit this page: cha
 
 Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. To record a review, set `review.status` to `reviewed` and fill in `reviewer` and `reviewedOn` in the file.
 
-Pathway version: `adult-development-v5`.
+Pathway version: `adult-development-v6`.
 
 ## Nail changes
 
@@ -16,10 +16,21 @@ When a user has more than one concern, the app names this one as “the change i
 
 - When it started. Asked as: “When did this start?”
 - Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - None.
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Is there pain or swelling around the nail? Recorded as: Pain or swelling around the nail.
+- Did you injure the nail or finger before it changed? Recorded as: Injury before the nail change.
+- Have you been unusually tired or short of breath? Recorded as: Tiredness or breathlessness.
+- Do you have a rash or skin changes anywhere else? Recorded as: Skin changes elsewhere.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -42,11 +53,22 @@ When a user has more than one concern, the app names this one as “the change i
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
 - Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - Do the whites of your eyes or your skin look newly yellow?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Has your urine become dark, or your stools pale? Recorded as: Dark urine or pale stools.
+- Is your skin itchy? Recorded as: Itching.
+- Do you have pain in your belly? Recorded as: Abdominal pain.
+- Have you had a fever with this? Recorded as: Fever.
+- Is the eye painful, or has your vision changed? Recorded as: Eye pain or vision change.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -70,12 +92,26 @@ When a user has more than one concern, the app names this one as “the change i
 
 - When it started. Asked as: “When did this start?”
 - How it has changed since it started. Asked as: “How has this changed since it started?”
-- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
 - How often it happens. Asked as: “How often does this happen?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - Have you seen blood in your stool, or passed black or tarry stools?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you had a fever with this? Recorded as: Fever.
+- Do you have pain or cramps in your belly? Recorded as: Abdominal pain.
+- Have you vomited? Recorded as: Vomiting.
+- Have you lost weight without trying? Recorded as: Weight loss.
+- Are you able to keep drinking fluids? Recorded as: Able to keep drinking fluids.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -99,12 +135,28 @@ When a user has more than one concern, the app names this one as “your cough, 
 
 - When it started. Asked as: “When did this start?”
 - How it has changed since it started. Asked as: “How has this changed since it started?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- How often it happens. Asked as: “How often does this happen?”
 - How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - Are you short of breath at rest, or too breathless to speak in full sentences?
 - Have you coughed up any blood?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you had a fever with this? Recorded as: Fever.
+- Are you bringing up phlegm when you cough? Recorded as: Cough with phlegm.
+- Does it hurt in your chest when you take a deep breath? Recorded as: Pain on deep breathing.
+- Have you noticed wheezing or a whistling sound when you breathe? Recorded as: Wheezing.
+- Have you lost weight without trying, or had drenching night sweats? Recorded as: Weight loss or night sweats.
+- Have you been in close contact with anyone who has tuberculosis? Recorded as: Close contact with tuberculosis.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -129,16 +181,29 @@ When a user has more than one concern, the app names this one as “your headach
 **Details the app requires before review**
 
 - When it started. Asked as: “When did this start?”
-- How it has changed since it started. Asked as: “How has this changed since it started?”
-- What it feels like. Asked as: “How would you describe this in your own words?”
-- Whether it has happened before. Asked as: “Have you had this before?”
 - Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How long each episode lasts. Asked as: “When this comes on, how long does it last?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- How often it happens. Asked as: “How often does this happen?”
 - How bad it is on a 0 to 10 scale. Asked as: “On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is this at its worst?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - Did this headache come on suddenly and severely, reaching its worst within about a minute?
 - Do you have a fever with a stiff neck, or any new weakness, numbness or confusion?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Do you feel sick or vomit with the headache? Recorded as: Nausea or vomiting with headache.
+- Does light or noise bother you more than usual during the headache? Recorded as: Sensitivity to light or noise.
+- Have you had any change in your vision with the headache? Recorded as: Vision change with headache.
+- Have you had a fever with this? Recorded as: Fever.
+- Have you hit or injured your head recently? Recorded as: Recent head injury.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -164,15 +229,29 @@ When a user has more than one concern, the app names this one as “your belly o
 
 - When it started. Asked as: “When did this start?”
 - Where exactly it is. Asked as: “Where exactly do you notice this?”
-- How it has changed since it started. Asked as: “How has this changed since it started?”
-- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- How long each episode lasts. Asked as: “When this comes on, how long does it last?”
 - What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
 - Whether it spreads anywhere. Asked as: “Does this spread or move anywhere else?”
+- How often it happens. Asked as: “How often does this happen?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - Is the pain in your abdomen severe right now, or getting rapidly worse?
 - Have you vomited blood, or passed black or tarry stools?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you felt sick or vomited? Recorded as: Nausea or vomiting.
+- Have you had a fever with this? Recorded as: Fever.
+- Have your bowel movements changed, such as diarrhea or constipation? Recorded as: Change in bowel habit.
+- Does it hurt or burn when you pass urine? Recorded as: Painful urination.
+- Have you lost your appetite or lost weight without trying? Recorded as: Loss of appetite or weight.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -199,12 +278,24 @@ When a user has more than one concern, the app names this one as “your dizzine
 - When it started. Asked as: “When did this start?”
 - What it feels like. Asked as: “How would you describe this in your own words?”
 - What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
-- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
 - How long each episode lasts. Asked as: “When this comes on, how long does it last?”
+- How often it happens. Asked as: “How often does this happen?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Whether it has happened before. Asked as: “Have you had this before?”
 
 **Safety questions the app asks (a yes raises an urgent warning)**
 
 - Have you fainted, or had new weakness on one side, slurred speech or double vision?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you noticed hearing loss or ringing in your ears? Recorded as: Hearing loss or ringing in the ears.
+- Do you feel sick or vomit when you are dizzy? Recorded as: Nausea or vomiting with dizziness.
+- Have you felt your heart racing or fluttering? Recorded as: Palpitations.
+- Do you get a headache with the dizziness? Recorded as: Headache with dizziness.
+- Have you hit or injured your head recently? Recorded as: Recent head injury.
 
 **Dangerous causes the app tells the user to raise**
 
@@ -219,6 +310,429 @@ When a user has more than one concern, the app names this one as “your dizzine
 **Words that select this checklist** (technical pattern)
 
 `(?i)\b(dizz(?:y|iness)|vertigo|lightheaded(?:ness)?|light-headed|off.balance)\b`
+
+## Fever
+
+File: `fever.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your fever”, for example “When did your fever start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- How often it happens. Asked as: “How often does this happen?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Do you have a fever with a stiff neck, a rash that does not fade when pressed, or confusion?
+- Are you too drowsy or weak to stand, or breathing much faster than usual?
+- Have you had bleeding from your gums or nose, or passed black stools?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you measured your temperature with a thermometer? Recorded as: Temperature measured at home.
+- Do you have a cough or breathlessness? Recorded as: Cough or breathlessness.
+- Does it hurt or burn when you pass urine? Recorded as: Painful urination.
+- Have you had diarrhea or vomiting? Recorded as: Diarrhea or vomiting.
+- Have you noticed a rash? Recorded as: Rash.
+- Do you have severe body, joint or muscle pain, or pain behind the eyes? Recorded as: Severe body, joint or eye pain.
+- Have you been bitten by mosquitoes, or stayed where dengue or malaria is common? Recorded as: Mosquito exposure.
+
+**Dangerous causes the app tells the user to raise**
+
+- Serious infection in the blood: “A fever with drowsiness, fast breathing or feeling very unwell can be a serious infection in the blood. Ask your clinician about it, and seek emergency care if it happens.”
+- Meningitis: “Ask your clinician about meningitis if the fever comes with a stiff neck, a rash or confusion.”
+- Malaria: “Ask your clinician whether a test for malaria is needed, especially after mosquito bites or travel.”
+- Dengue: “Ask your clinician whether dengue needs to be checked for, especially with body pain, a rash or any bleeding.”
+
+**Guidance given to the model for its own questions**
+
+- Establish how long the fever has lasted, its pattern through the day and any measured temperature the user reports. Ask one at a time about symptoms that point to a source, and about travel, mosquito exposure and sick contacts where relevant.
+- A fever with confusion, a stiff neck, a non-fading rash, bleeding or breathlessness may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(fever|fevers|feverish|high temperature|a temperature|running a temperature|chills)\b`
+
+## Chest pain
+
+File: `chest_pain.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your chest pain”, for example “When did your chest pain start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How long each episode lasts. Asked as: “When this comes on, how long does it last?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- Whether it spreads anywhere. Asked as: “Does this spread or move anywhere else?”
+- How often it happens. Asked as: “How often does this happen?”
+- How bad it is on a 0 to 10 scale. Asked as: “On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is this at its worst?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Is the pain there right now and crushing or tight, or spreading to your arm, jaw or back?
+- Are you short of breath, sweaty or faint with the pain?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Do you get short of breath with it? Recorded as: Shortness of breath with chest pain.
+- Does it come on when you walk or climb stairs, and ease when you rest? Recorded as: Chest pain on exertion relieved by rest.
+- Have you felt your heart racing or fluttering? Recorded as: Palpitations.
+- Do you have a cough or a fever? Recorded as: Cough or fever.
+- Have you had a swollen or painful calf, or a long journey or time in bed recently? Recorded as: Calf swelling or recent immobility.
+- Is it worse after meals or when you lie down? Recorded as: Chest pain after meals or lying down.
+
+**Dangerous causes the app tells the user to raise**
+
+- Heart problem: “Chest pain can come from the heart. Ask your clinician about it, and seek emergency care if the pain is there now, tight or spreading.”
+- Blood clot in the lung: “Ask your clinician about a blood clot in the lung if you have sudden breathlessness or chest pain.”
+- Tear in the main artery: “Sudden, tearing chest or back pain can be a tear in the main artery. Seek emergency care if it happens.”
+- Collapsed lung: “Ask your clinician about a collapsed lung if the pain came on suddenly with breathlessness.”
+
+**Guidance given to the model for its own questions**
+
+- Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.
+- Never suggest that chest pain is harmless or can wait.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(chest (?:pains?|tightness|pressure|discomfort|heaviness)|(?:pain|tightness|pressure|discomfort) in (?:my|the) chest)\b`
+
+## Joint pain
+
+File: `joint_pain.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your joint pain”, for example “When did your joint pain start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How long each episode lasts. Asked as: “When this comes on, how long does it last?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- How often it happens. Asked as: “How often does this happen?”
+- How bad it is on a 0 to 10 scale. Asked as: “On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is this at its worst?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Is one joint hot, red and very painful, with a fever?
+- After an injury, are you unable to put any weight on it or move the joint at all?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Is the joint swollen? Recorded as: Joint swelling.
+- Are your joints stiff for more than half an hour after you wake up? Recorded as: Morning stiffness over 30 minutes.
+- Is the joint red or warm to touch? Recorded as: Joint redness or warmth.
+- Have you had a fever with this? Recorded as: Fever.
+- Did it start after an injury or a fall? Recorded as: Injury before joint pain.
+- Have you noticed a rash? Recorded as: Rash.
+
+**Dangerous causes the app tells the user to raise**
+
+- Joint infection: “A hot, swollen, very painful joint with fever can be an infected joint. Ask your clinician about it urgently.”
+- Broken bone: “Ask your clinician whether a broken bone needs to be checked for if this followed an injury.”
+
+**Guidance given to the model for its own questions**
+
+- Establish which joints, whether it is one or several, and whether it began with an injury. Ask about swelling, stiffness in the morning and how it limits movement.
+- One hot, swollen joint with fever may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(joint|joints|knee|knees|hip|hips|shoulder|shoulders|elbow|elbows|wrist|wrists|ankle|ankles|arthritis)\b`
+
+## Back pain
+
+File: `back_pain.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your back pain”, for example “When did your back pain start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- How long each episode lasts. Asked as: “When this comes on, how long does it last?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- Whether it spreads anywhere. Asked as: “Does this spread or move anywhere else?”
+- How often it happens. Asked as: “How often does this happen?”
+- How bad it is on a 0 to 10 scale. Asked as: “On a scale from 0 to 10, where 10 is the worst you can imagine, how bad is this at its worst?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Have you lost control of your bladder or bowels, or gone numb between your legs?
+- Do you have new weakness in a leg or foot?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Do you have numbness or tingling down a leg? Recorded as: Numbness or tingling in a leg.
+- Have you had a fever with this? Recorded as: Fever.
+- Have you lost weight without trying? Recorded as: Weight loss.
+- Did it start after a fall, an accident or lifting something heavy? Recorded as: Injury or heavy lifting before back pain.
+- Is the pain worse at night or when you rest? Recorded as: Back pain worse at night or at rest.
+
+**Dangerous causes the app tells the user to raise**
+
+- Pressure on the nerves at the base of the spine: “Back pain with loss of bladder or bowel control, or numbness between the legs, needs emergency care. Ask your clinician about it.”
+- Broken bone: “Ask your clinician whether a broken bone in the spine needs to be checked for after a fall or with weak bones.”
+
+**Guidance given to the model for its own questions**
+
+- Establish where in the back, whether it started with a movement or injury, and whether it spreads down a leg. Ask how it limits daily activity.
+- Loss of bladder or bowel control, numbness between the legs or new leg weakness may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(back pain|backache|back ache|lower back|upper back|sciatica|(?:pain|ache|aching) in my back|my back (?:hurts|aches|is sore|is painful))\b`
+
+## Urinary symptoms
+
+File: `urinary.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your urinary symptoms”, for example “When did your urinary symptoms start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- How often it happens. Asked as: “How often does this happen?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Do you have a fever with pain in your back or side, or shaking chills?
+- Are you unable to pass urine at all?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Does it hurt or burn when you pass urine? Recorded as: Painful urination.
+- Have you seen blood in your urine? Recorded as: Blood in urine.
+- Have you had a fever with this? Recorded as: Fever.
+- Do you have pain in your back or side? Recorded as: Back or side pain.
+- Is it hard to start, or is the flow weak or stopping and starting? Recorded as: Weak or interrupted urine flow.
+- Have you noticed any unusual discharge? Recorded as: Unusual discharge.
+
+**Dangerous causes the app tells the user to raise**
+
+- Kidney infection: “Ask your clinician about a kidney infection if you have a fever, chills or pain in your back or side.”
+- Blocked flow of urine: “Being unable to pass urine needs urgent care. Ask your clinician about it.”
+- Kidney stone: “Ask your clinician about a kidney stone if you have severe pain in your side that comes in waves.”
+
+**Guidance given to the model for its own questions**
+
+- Establish what has changed: pain or burning, how often, urgency, the flow, and the colour of the urine. Ask about fever and pain in the back or side.
+- Do not guess pregnancy status. Being unable to pass urine at all may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(urinat\w*|urine|pee|peeing|peed|bladder|dysuria)\b`
+
+## Skin rash
+
+File: `skin_rash.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your rash”, for example “When did your rash start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Do you have swelling of your lips, tongue or face, or trouble breathing?
+- Is the rash purple or dark and stays when you press on it, or is your skin blistering or peeling?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Does the rash itch? Recorded as: Itching.
+- Is the rash painful? Recorded as: Painful rash.
+- Have you had a fever with this? Recorded as: Fever.
+- Did you start a new medicine, food, soap or cream before it appeared? Recorded as: New medicine, food or product before the rash.
+- Does anyone you live with have a similar rash? Recorded as: Household contact with a similar rash.
+- Do you have sores in your mouth or on your eyes? Recorded as: Sores in the mouth or eyes.
+
+**Dangerous causes the app tells the user to raise**
+
+- Severe allergic reaction: “A rash with swelling of the lips, tongue or face, or trouble breathing, needs emergency care. Ask your clinician about it.”
+- Serious reaction to a medicine: “A rash that blisters or peels after a new medicine needs urgent care. Ask your clinician about it.”
+- Meningitis: “Ask your clinician about meningitis if a rash that does not fade when pressed comes with fever.”
+
+**Guidance given to the model for its own questions**
+
+- Invite the user's description first: where it is, what it looks like to them, whether it itches or hurts, and how it has spread. Ask about new medicines, foods, soaps and others affected.
+- This model receives text only. Swelling of the lips, tongue or face, trouble breathing, or blistering and peeling skin may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(rash|rashes|hives|itchy skin|skin (?:is |feels )?itch\w*|spots on my skin|eczema|blisters?)\b`
+
+## Weakness or fatigue
+
+File: `fatigue.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your tiredness or weakness”, for example “When did your tiredness or weakness start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Do you have chest pain, breathlessness at rest, or have you fainted?
+- Did the weakness start suddenly, or is it on one side of your body?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Has your weight changed without trying? Recorded as: Unintended weight change.
+- Have you felt low, or lost interest in things you usually enjoy? Recorded as: Low mood or loss of interest.
+- Do you sleep poorly, or wake unrefreshed? Recorded as: Poor or unrefreshing sleep.
+- Do you get short of breath when you walk or climb stairs? Recorded as: Breathlessness on exertion.
+- Have you had heavy periods, or any other blood loss? Recorded as: Heavy periods or other blood loss.
+- Are you more thirsty than usual, or passing urine more often? Recorded as: Increased thirst or urination.
+- Do you feel the cold more than other people? Recorded as: Feeling cold more than others.
+
+**Dangerous causes the app tells the user to raise**
+
+- Heart problem: “Ask your clinician whether a heart problem could cause the tiredness, especially with chest pain or breathlessness.”
+- Stroke: “Sudden weakness, or weakness on one side, can be a stroke. Seek emergency care if it happens.”
+
+**Guidance given to the model for its own questions**
+
+- Clarify what the user means: sleepiness, lack of energy, or loss of strength in a part of the body. Establish how long, how it limits daily life and what else has changed.
+- Sudden weakness, or weakness on one side, may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(tired|tiredness|fatigue|fatigued|exhausted|exhaustion|weak|weakness|no energy|low energy|worn out)\b`
+
+## Diabetes follow-up
+
+File: `diabetes_followup.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your diabetes”, for example “When did your diabetes start?”
+
+**Details the app requires before review**
+
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Are you very thirsty and passing a lot of urine, with vomiting, drowsiness or fast breathing?
+- Have you had a low-sugar episode where you passed out or needed someone's help?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you missed any doses of your diabetes medicine in the past two weeks? Recorded as: Missed doses of diabetes medicine.
+- Have you checked your blood sugar at home since your last visit? Recorded as: Home blood sugar checks.
+- Have you had shaking, sweating or confusion that got better after eating? Recorded as: Episodes suggesting low blood sugar.
+- Are you more thirsty than usual, or passing urine more often? Recorded as: Increased thirst or urination.
+- Do you have numbness, tingling or any sores on your feet? Recorded as: Numbness, tingling or sores on the feet.
+- Has your vision changed? Recorded as: Vision change.
+- Has your weight changed without trying? Recorded as: Unintended weight change.
+
+**Dangerous causes the app tells the user to raise**
+
+- Very high blood sugar emergency: “Great thirst with vomiting, drowsiness or fast breathing can be a blood sugar emergency. Seek emergency care if it happens.”
+- Low blood sugar: “Ask your clinician about low blood sugar if you have had shaking, sweating or confusion that improves with food.”
+
+**Guidance given to the model for its own questions**
+
+- This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken, home readings the user reports and any symptoms of high or low sugar. Record reported readings exactly as given.
+- Do not advise changing a dose. Vomiting with drowsiness or fast breathing, or a severe low-sugar episode, may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(diabet\w*|blood sugar|sugar (?:levels?|control|check)|high sugar|low sugar)\b`
+
+## High blood pressure follow-up
+
+File: `blood_pressure_followup.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your blood pressure”, for example “When did your blood pressure start?”
+
+**Details the app requires before review**
+
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Do you have a severe headache, chest pain, breathlessness, confusion or a change in vision right now?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Have you missed any doses of your blood pressure medicine in the past two weeks? Recorded as: Missed doses of blood pressure medicine.
+- Have you measured your blood pressure at home since your last visit? Recorded as: Home blood pressure readings.
+- Have you been getting headaches? Recorded as: Headaches.
+- Do you feel dizzy or lightheaded when you stand up? Recorded as: Dizziness on standing.
+- Are your ankles swollen? Recorded as: Swollen ankles.
+- Do you get chest pain or breathlessness when you walk or climb stairs? Recorded as: Chest pain or breathlessness on exertion.
+
+**Dangerous causes the app tells the user to raise**
+
+- Dangerously high blood pressure: “Very high blood pressure with a severe headache, chest pain or a change in vision needs emergency care. Ask your clinician about it.”
+- Stroke: “Sudden weakness, a drooping face or slurred speech can be a stroke. Seek emergency care if it happens.”
+- Heart problem: “Ask your clinician whether your heart needs to be checked, especially with chest pain or breathlessness.”
+
+**Guidance given to the model for its own questions**
+
+- This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken and any home readings the user reports. Record reported readings exactly as given.
+- Do not advise changing a dose. A severe headache, chest pain, breathlessness, confusion or a change in vision may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(high blood pressure|hypertension|blood pressure|bp)\b`
 
 ## Background questions
 
@@ -329,7 +843,7 @@ The app writes these questions itself. “{topic}” is replaced by “this” o
 
 ## Condition list
 
-File: `conditions.json`, version `development-1`. Review: **development, not clinically reviewed**.
+File: `conditions.json`, version `development-2`. Review: **development, not clinically reviewed**.
 
 A topic whose name is on this list is shown with this name and description. Any other name is labelled as the model's own suggestion.
 
@@ -369,6 +883,37 @@ A topic whose name is on this list is shown with this name and description. Any 
 - **Fungal nail infection** (Onychomycosis): A fungal infection that can thicken or discolor nails. Also recognized as: nail fungus.
 - **Blood clot in the lung** (Pulmonary embolism): A blood clot in the lungs, which needs emergency care. Also recognized as: pe; pulmonary embolus.
 - **Heart problem** (Cardiac cause): A problem with the heart, which can need emergency care. Also recognized as: heart attack; angina; acute coronary syndrome; arrhythmia.
+- **Serious infection in the blood** (Sepsis): The body's dangerous reaction to an infection, which needs emergency care. Also recognized as: sepsis; septicaemia; septicemia; blood infection.
+- **Malaria**: An infection spread by mosquitoes that causes fever, often with chills.
+- **Dengue** (Dengue fever): A viral infection spread by mosquitoes that causes fever and body pain, and sometimes bleeding. Also recognized as: dengue fever.
+- **Typhoid** (Typhoid fever): A bacterial infection from contaminated food or water that causes a lasting fever. Also recognized as: typhoid fever; enteric fever.
+- **Tuberculosis**: A bacterial infection, most often of the lungs, that develops over weeks. Also recognized as: tb.
+- **Tear in the main artery** (Aortic dissection): A tear in the wall of the main artery from the heart, which needs emergency care. Also recognized as: aortic tear.
+- **Collapsed lung** (Pneumothorax): Air leaking around a lung so that it cannot expand fully, which can need urgent care.
+- **Joint infection** (Septic arthritis): An infection inside a joint, which needs urgent treatment. Also recognized as: infected joint.
+- **Broken bone** (Fracture): A break or crack in a bone. Also recognized as: fractured bone; broken.
+- **Gout**: Sudden, severe joint pain caused by crystals in the joint, often in the big toe.
+- **Wear-and-tear arthritis** (Osteoarthritis): Joint pain and stiffness from gradual wear of the joint.
+- **Rheumatoid arthritis**: A long-term condition in which the body's defences inflame several joints.
+- **Muscle or ligament strain** (Musculoskeletal strain): An overstretched or injured muscle or ligament. Also recognized as: muscle strain; sprain; pulled muscle.
+- **Slipped disc** (Lumbar disc herniation): A disc in the spine pressing on a nerve, which can cause pain down a leg. Also recognized as: herniated disc; prolapsed disc; sciatica.
+- **Pressure on the nerves at the base of the spine** (Cauda equina syndrome): Squeezed nerves at the bottom of the spine, which needs emergency care. Also recognized as: cauda equina.
+- **Kidney stone** (Nephrolithiasis): A stone in the kidney or its tube that can cause severe pain in the side. Also recognized as: renal stone; kidney stones; renal colic.
+- **Blocked flow of urine** (Urinary retention): Being unable to empty the bladder, which needs urgent care. Also recognized as: cannot pass urine; urine retention.
+- **Enlarged prostate** (Benign prostatic hyperplasia): A larger prostate gland that makes passing urine slower or more frequent. Also recognized as: bph; prostate enlargement.
+- **Severe allergic reaction** (Anaphylaxis): A fast, severe allergic reaction that can affect breathing and needs emergency care. Also recognized as: anaphylactic reaction.
+- **Serious reaction to a medicine** (Severe cutaneous adverse drug reaction): A skin reaction to a medicine that can blister or peel and needs urgent care. Also recognized as: stevens-johnson syndrome; drug rash; drug reaction.
+- **Skin infection** (Cellulitis): A bacterial infection of the skin that makes it red, warm and painful.
+- **Shingles** (Herpes zoster): A painful, blistering rash on one side of the body caused by the chickenpox virus. Also recognized as: zoster.
+- **Eczema** (Atopic dermatitis): Dry, itchy, inflamed skin that comes and goes. Also recognized as: dermatitis.
+- **Hives** (Urticaria): Raised, itchy patches on the skin, often from an allergy.
+- **Underactive thyroid** (Hypothyroidism): Too little thyroid hormone, which can cause tiredness, weight gain and feeling cold.
+- **Depression** (Depressive disorder): Lasting low mood or loss of interest that affects daily life. Also recognized as: low mood disorder.
+- **Diabetes** (Diabetes mellitus): A long-term condition in which blood sugar is too high. Also recognized as: type 2 diabetes; type 1 diabetes; high blood sugar.
+- **Very high blood sugar emergency** (Hyperglycemic crisis): Dangerously high blood sugar, which needs emergency care. Also recognized as: diabetic ketoacidosis; dka; hyperosmolar state.
+- **Low blood sugar** (Hypoglycemia): Blood sugar that is too low, which can cause shaking, sweating or confusion. Also recognized as: hypoglycaemia; hypo.
+- **High blood pressure** (Hypertension): Blood pressure that stays higher than it should.
+- **Dangerously high blood pressure** (Hypertensive emergency): Very high blood pressure with symptoms, which needs emergency care. Also recognized as: hypertensive crisis.
 
 ## Symptom vocabulary
 

@@ -1,5 +1,5 @@
 {
-  "version": "development-1",
+  "version": "development-2",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -327,6 +327,256 @@
         "arrhythmia"
       ],
       "description": "A problem with the heart, which can need emergency care."
+    },
+    {
+      "name": "Serious infection in the blood",
+      "term": "Sepsis",
+      "synonyms": [
+        "sepsis",
+        "septicaemia",
+        "septicemia",
+        "blood infection"
+      ],
+      "description": "The body's dangerous reaction to an infection, which needs emergency care."
+    },
+    {
+      "name": "Malaria",
+      "term": "Malaria",
+      "synonyms": [],
+      "description": "An infection spread by mosquitoes that causes fever, often with chills."
+    },
+    {
+      "name": "Dengue",
+      "term": "Dengue fever",
+      "synonyms": [
+        "dengue fever"
+      ],
+      "description": "A viral infection spread by mosquitoes that causes fever and body pain, and sometimes bleeding."
+    },
+    {
+      "name": "Typhoid",
+      "term": "Typhoid fever",
+      "synonyms": [
+        "typhoid fever",
+        "enteric fever"
+      ],
+      "description": "A bacterial infection from contaminated food or water that causes a lasting fever."
+    },
+    {
+      "name": "Tuberculosis",
+      "term": "Tuberculosis",
+      "synonyms": [
+        "tb"
+      ],
+      "description": "A bacterial infection, most often of the lungs, that develops over weeks."
+    },
+    {
+      "name": "Tear in the main artery",
+      "term": "Aortic dissection",
+      "synonyms": [
+        "aortic tear"
+      ],
+      "description": "A tear in the wall of the main artery from the heart, which needs emergency care."
+    },
+    {
+      "name": "Collapsed lung",
+      "term": "Pneumothorax",
+      "synonyms": [],
+      "description": "Air leaking around a lung so that it cannot expand fully, which can need urgent care."
+    },
+    {
+      "name": "Joint infection",
+      "term": "Septic arthritis",
+      "synonyms": [
+        "infected joint"
+      ],
+      "description": "An infection inside a joint, which needs urgent treatment."
+    },
+    {
+      "name": "Broken bone",
+      "term": "Fracture",
+      "synonyms": [
+        "fractured bone",
+        "broken"
+      ],
+      "description": "A break or crack in a bone."
+    },
+    {
+      "name": "Gout",
+      "term": "Gout",
+      "synonyms": [],
+      "description": "Sudden, severe joint pain caused by crystals in the joint, often in the big toe."
+    },
+    {
+      "name": "Wear-and-tear arthritis",
+      "term": "Osteoarthritis",
+      "synonyms": [],
+      "description": "Joint pain and stiffness from gradual wear of the joint."
+    },
+    {
+      "name": "Rheumatoid arthritis",
+      "term": "Rheumatoid arthritis",
+      "synonyms": [],
+      "description": "A long-term condition in which the body's defences inflame several joints."
+    },
+    {
+      "name": "Muscle or ligament strain",
+      "term": "Musculoskeletal strain",
+      "synonyms": [
+        "muscle strain",
+        "sprain",
+        "pulled muscle"
+      ],
+      "description": "An overstretched or injured muscle or ligament."
+    },
+    {
+      "name": "Slipped disc",
+      "term": "Lumbar disc herniation",
+      "synonyms": [
+        "herniated disc",
+        "prolapsed disc",
+        "sciatica"
+      ],
+      "description": "A disc in the spine pressing on a nerve, which can cause pain down a leg."
+    },
+    {
+      "name": "Pressure on the nerves at the base of the spine",
+      "term": "Cauda equina syndrome",
+      "synonyms": [
+        "cauda equina"
+      ],
+      "description": "Squeezed nerves at the bottom of the spine, which needs emergency care."
+    },
+    {
+      "name": "Kidney stone",
+      "term": "Nephrolithiasis",
+      "synonyms": [
+        "renal stone",
+        "kidney stones",
+        "renal colic"
+      ],
+      "description": "A stone in the kidney or its tube that can cause severe pain in the side."
+    },
+    {
+      "name": "Blocked flow of urine",
+      "term": "Urinary retention",
+      "synonyms": [
+        "cannot pass urine",
+        "urine retention"
+      ],
+      "description": "Being unable to empty the bladder, which needs urgent care."
+    },
+    {
+      "name": "Enlarged prostate",
+      "term": "Benign prostatic hyperplasia",
+      "synonyms": [
+        "bph",
+        "prostate enlargement"
+      ],
+      "description": "A larger prostate gland that makes passing urine slower or more frequent."
+    },
+    {
+      "name": "Severe allergic reaction",
+      "term": "Anaphylaxis",
+      "synonyms": [
+        "anaphylactic reaction"
+      ],
+      "description": "A fast, severe allergic reaction that can affect breathing and needs emergency care."
+    },
+    {
+      "name": "Serious reaction to a medicine",
+      "term": "Severe cutaneous adverse drug reaction",
+      "synonyms": [
+        "stevens-johnson syndrome",
+        "drug rash",
+        "drug reaction"
+      ],
+      "description": "A skin reaction to a medicine that can blister or peel and needs urgent care."
+    },
+    {
+      "name": "Skin infection",
+      "term": "Cellulitis",
+      "synonyms": [],
+      "description": "A bacterial infection of the skin that makes it red, warm and painful."
+    },
+    {
+      "name": "Shingles",
+      "term": "Herpes zoster",
+      "synonyms": [
+        "zoster"
+      ],
+      "description": "A painful, blistering rash on one side of the body caused by the chickenpox virus."
+    },
+    {
+      "name": "Eczema",
+      "term": "Atopic dermatitis",
+      "synonyms": [
+        "dermatitis"
+      ],
+      "description": "Dry, itchy, inflamed skin that comes and goes."
+    },
+    {
+      "name": "Hives",
+      "term": "Urticaria",
+      "synonyms": [],
+      "description": "Raised, itchy patches on the skin, often from an allergy."
+    },
+    {
+      "name": "Underactive thyroid",
+      "term": "Hypothyroidism",
+      "synonyms": [],
+      "description": "Too little thyroid hormone, which can cause tiredness, weight gain and feeling cold."
+    },
+    {
+      "name": "Depression",
+      "term": "Depressive disorder",
+      "synonyms": [
+        "low mood disorder"
+      ],
+      "description": "Lasting low mood or loss of interest that affects daily life."
+    },
+    {
+      "name": "Diabetes",
+      "term": "Diabetes mellitus",
+      "synonyms": [
+        "type 2 diabetes",
+        "type 1 diabetes",
+        "high blood sugar"
+      ],
+      "description": "A long-term condition in which blood sugar is too high."
+    },
+    {
+      "name": "Very high blood sugar emergency",
+      "term": "Hyperglycemic crisis",
+      "synonyms": [
+        "diabetic ketoacidosis",
+        "dka",
+        "hyperosmolar state"
+      ],
+      "description": "Dangerously high blood sugar, which needs emergency care."
+    },
+    {
+      "name": "Low blood sugar",
+      "term": "Hypoglycemia",
+      "synonyms": [
+        "hypoglycaemia",
+        "hypo"
+      ],
+      "description": "Blood sugar that is too low, which can cause shaking, sweating or confusion."
+    },
+    {
+      "name": "High blood pressure",
+      "term": "Hypertension",
+      "synonyms": [],
+      "description": "Blood pressure that stays higher than it should."
+    },
+    {
+      "name": "Dangerously high blood pressure",
+      "term": "Hypertensive emergency",
+      "synonyms": [
+        "hypertensive crisis"
+      ],
+      "description": "Very high blood pressure with symptoms, which needs emergency care."
     }
   ]
 }

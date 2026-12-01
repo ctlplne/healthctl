@@ -9,7 +9,7 @@ import (
 // name is kept, but labeled as the model's own suggestion. Descriptions are
 // development content: none of them has been clinically reviewed yet, so each
 // one says so. "Don't miss" lines per pathway are development content too.
-const ConditionListVersion = "development-1"
+const ConditionListVersion = "development-2"
 
 type condition struct {
 	Name        string

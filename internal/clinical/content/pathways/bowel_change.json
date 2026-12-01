@@ -15,13 +15,46 @@
   "requiredDetails": [
     "onset",
     "course",
+    "character",
+    "frequency",
+    "triggers",
     "severity",
-    "frequency"
+    "associated",
+    "prior",
+    "exposure",
+    "tried"
   ],
   "safetyQuestions": [
     {
       "key": "blood",
       "question": "Have you seen blood in your stool, or passed black or tarry stools?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "fever",
+      "question": "Have you had a fever with this?",
+      "finding": "Fever"
+    },
+    {
+      "key": "pain",
+      "question": "Do you have pain or cramps in your belly?",
+      "finding": "Abdominal pain"
+    },
+    {
+      "key": "vomiting",
+      "question": "Have you vomited?",
+      "finding": "Vomiting"
+    },
+    {
+      "key": "weight",
+      "question": "Have you lost weight without trying?",
+      "finding": "Weight loss"
+    },
+    {
+      "key": "drinking",
+      "question": "Are you able to keep drinking fluids?",
+      "finding": "Able to keep drinking fluids"
     }
   ],
   "dangerousCauses": [

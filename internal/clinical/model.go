@@ -150,7 +150,7 @@ func (e *Encounter) Accept(task string, p Proposal, meta ModelMeta, emergency st
 			e.ReviewExtraction = false
 		case e.hasWarning():
 			e.State = "interrupted_for_safety"
-		case p.Action == "ask" && len(e.Answers) < 64 && !overBudget:
+		case p.Action == "ask" && len(e.Answers) < answerLimit && !overBudget:
 			e.Turns[len(e.Turns)-1].Asked = true
 			e.State = "interviewing"
 			e.Question = p.Question
@@ -166,7 +166,7 @@ func (e *Encounter) Accept(task string, p Proposal, meta ModelMeta, emergency st
 					}
 				}
 			}
-		case (p.Action == "review" || overBudget) && !e.Focused && e.ReturnSource == "" && len(e.Answers) < 64 && (e.askOpeningDetail(in) || e.askNextBackground() || e.askNextRedFlag() || e.askNextGap() || e.askNextSystem()):
+		case (p.Action == "review" || overBudget) && !e.Focused && e.ReturnSource == "" && len(e.Answers) < answerLimit && (e.askOpeningDetail(in) || e.askNextBackground() || e.askNextRedFlag() || e.askNextGap() || e.askNextRelated() || e.askNextSystem()):
 		default:
 			e.State = "history_review"
 		}
@@ -390,8 +390,8 @@ func validateFinding(in Input, f FindingProposal) error {
 			return reasonErr(ReasonBackgroundScope, "A background denial applies only to the question the user answered")
 		}
 	}
-	if tickedSystems(a) {
-		return reasonErr(ReasonScreenAnswer, "The application records ticked symptoms itself")
+	if appRecorded(a) {
+		return reasonErr(ReasonScreenAnswer, "The application records this answer itself")
 	}
 	if a.Kind == "screen" {
 		return reasonErr(ReasonScreenAnswer, "The emergency screen cannot establish other clinical findings")
