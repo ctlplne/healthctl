@@ -24,7 +24,9 @@ env = dict(os.environ, CLINICAL_PORT=os.environ.get("CLINICAL_QA_PORT", "18437")
            CLINICAL_EHR_NAME="Fictional QA hospital", CLINICAL_EHR_FHIR_BASE="http://127.0.0.1:8091/r4",
            CLINICAL_EHR_AUTHORIZE_URL="http://localhost:8091/authorize", CLINICAL_EHR_TOKEN_URL="http://127.0.0.1:8091/token",
            CLINICAL_EHR_CLIENT_ID="local-qa", CLINICAL_EHR_REDIRECT_URI="http://127.0.0.1:8080/ehr/callback",
-           CLINICAL_EHR_AUTH_ISSUER="")
+           CLINICAL_EHR_AUTH_ISSUER="",
+           # The QA installation runs with clinic mode on so its screens are tested.
+           CLINICAL_CLINIC_MODE="on")
 base = ["docker", "compose", "-p", "clinical-history-qa", "-f", "compose.yaml", "-f", "compose.verify.yaml"]
 
 def run(*args):

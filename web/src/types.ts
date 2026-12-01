@@ -36,6 +36,10 @@ export type Session = {
   notice: string
   noticeVersion: string
   emergency: string
+  // Clinic mode: who is signed in. A single-user installation is the owner.
+  role?: 'owner' | 'staff' | 'clinician' | 'patient' | ''
+  accountName?: string
+  clinicMode?: boolean
 }
 export type VisitDetail = {
   feedbackFrom?: string

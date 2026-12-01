@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Library,
   CircleHelp,
+  ClipboardList,
   FolderOpen,
   Info,
   LoaderCircle,
@@ -36,6 +37,7 @@ import { api, RequestError, setReauthHandler, SIGNED_OUT, updateToken } from './
 import { isAppPath, parseRoute, routePath, type Page } from './route'
 import { schedule } from './poll'
 import { ReauthDialog } from './reauth'
+import { ClinicApp, VisitApp } from './clinic'
 import { RELEASE, updateNotice } from './release'
 import { Auth, IntakeForm, Journal, ProviderEditor } from './forms'
 import { EncounterPage } from './encounter'
@@ -57,7 +59,7 @@ import './styles.css'
 
 // The route the app was opened at. An encounter link opens once signed in.
 const startRoute = parseRoute(location.pathname)
-function App() {
+function App({ onOther }: { onOther: (s: Session) => void }) {
   const [session, setSession] = useState<Session | null>(null),
     [settings, setSettings] = useState<Settings | null>(null),
     [records, setRecords] = useState<EncounterRow[]>([]),
@@ -87,8 +89,12 @@ function App() {
   const syncSession = async () => {
     const s = await api<Session>('/session')
     updateToken(s.csrf)
-    setSession(s)
     document.title = s.displayName || 'healthctl'
+    // A staff, clinician or patient sign-in, or the owner on the Clinic page,
+    // has its own screens and loads nothing of the owner's workspace.
+    const role = s.authenticated ? s.role || 'owner' : ''
+    if ((role && role !== 'owner') || (role === 'owner' && s.clinicMode && location.pathname === '/clinic')) return onOther(s)
+    setSession(s)
   }
   const reloadWorkspace = async () => {
     const [config, list] = await Promise.all([
@@ -433,7 +439,11 @@ function App() {
           busy={busy}
           run={run}
           error={error}
-          onLogin={setSession}
+          onLogin={(s) => {
+            // A staff or clinician sign-in has its own screens.
+            if (s.role && s.role !== 'owner') return window.location.assign('/clinic')
+            setSession(s)
+          }}
         />
       </>
     )
@@ -529,6 +539,12 @@ function App() {
               <Settings2 size={19} />
               Model settings
             </button>
+            {session.clinicMode && (
+              <a className="rail-link" href="/clinic">
+                <ClipboardList size={19} />
+                Clinic
+              </a>
+            )}
           </nav>
           <div className="rail-bottom">
             <button className="rail-link" onClick={() => setNotice((v) => !v)}>
@@ -744,4 +760,13 @@ const measureBanner = () => {
 }
 measureBanner()
 new ResizeObserver(measureBanner).observe(banner)
-createRoot(document.getElementById('root')!).render(<App />)
+// Root picks the screens for whoever is signed in. A single-user installation
+// only ever shows the owner's app. The owner's app reads the session once and
+// hands any other sign-in over, before it loads anything of the owner's.
+function Root() {
+  const [other, setOther] = useState<Session | null>(null)
+  if (location.pathname === '/visit' || other?.role === 'patient') return <VisitApp />
+  if (other) return <ClinicApp session={other} />
+  return <App onOther={setOther} />
+}
+createRoot(document.getElementById('root')!).render(<Root />)

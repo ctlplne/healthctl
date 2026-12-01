@@ -19,6 +19,25 @@ By default the interview covers adults whose concern is not related to pregnancy
 
 These checklists are development content. Do not switch either setting on for patients until a clinician has reviewed and signed off the content on [the review sheet](clinical-content.md). The setting in force is stored with each encounter, so changing it later does not change histories already started.
 
+## Clinic mode
+
+Clinic mode lets staff start a history for a patient's visit, the patient fill it in, and a clinician read it. It is off unless `CLINICAL_CLINIC_MODE=on`; with it off the app is the single-user app. [Decision record 0007](decisions/0007-clinic-mode.md) explains the design.
+
+Before switching it on:
+
+1. Run it only behind HTTPS with `CLINICAL_PUBLIC_ORIGIN` set, on a network the hospital controls. Patients open visit links from their own phones.
+2. Choose the model provider in **Model settings**. Every visit uses the owner's default provider, and visits cannot be started until one is chosen. Patients' words are sent to it.
+3. Get the legal and clinical sign-offs listed in [the gap analysis](history-gap-analysis.md#handoff-what-needs-the-hospital-or-a-person).
+
+Then, signed in as the owner, open **Clinic**:
+
+- **Staff and clinician accounts.** Add a front desk account for each person who registers patients, and a clinician account for each person who reads histories. Removing an account ends its sessions at once.
+- **Front desk.** Staff register a patient (name, optional record number and year of birth) and start a visit. The app shows a link once. Give it to the patient, or choose **Start on this device**, which signs the staff member out on that device before the patient uses it. A link lasts 12 hours and opens only that visit's history. **New link** cancels the old one.
+- **Histories for the day.** Clinicians see each visit's status, urgent warnings and completeness count, and open a read-only history. Downloads ask for their password again after ten minutes.
+- **Access log.** Lists sign-ins, visits started and every history opened, with who did it.
+
+What each kind of sign-in can reach is enforced by the server: a front desk account cannot open a history, a clinician cannot change one, and a patient session reaches only its own visit. Patient records are encrypted at rest and are covered by backup, restore and key rotation like every other record. Deleting a patient record or its visits is not built yet; ask before you need it.
+
 ## Backups, keys and upgrades
 
 - Scheduled backups go to `CLINICAL_BACKUP_DIRECTORY`, are kept by age (`CLINICAL_BACKUP_KEEP_DAYS`, default 30) with a floor of the newest `CLINICAL_BACKUP_KEEP`, and every failure logs `backup: FAILED`. [Scheduled backups](operations.md#scheduled-backups)

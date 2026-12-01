@@ -1213,7 +1213,7 @@ The app treats the words on each line as the same finding.
 
 ## Urgent signs
 
-File: `urgent-signs.json`, policy `development-5`. Review: **development, not clinically reviewed**.
+File: `urgent-signs.json`, policy `development-6`. Review: **development, not clinically reviewed**.
 
 The urgent screen matches these wording patterns in everything the user writes or ticks, then checks negation, timing and who is described. An **emergency** sign interrupts the interview; a **check** sign stays visible and the interview continues. The patterns are technical; each group below needs a clinician to judge what is missing.
 

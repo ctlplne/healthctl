@@ -53,7 +53,43 @@ The app has a single owner. A hospital pilot needs many patients, a way to start
 
 Every question, required detail and red flag is labelled development content. A design partner's clinicians are the way to fix this, but the content today lives in Go code, which they cannot review or edit directly.
 
-## Suggested order of work
+## Where each gap stands (December 2, 2026)
+
+The gaps above describe the app on December 1. This is what has been built since, on branch `pilot-ready`. Everything clinical is development content: built, tested with synthetic cases, and not reviewed by a clinician.
+
+| Gap | Status | What was built | What is left |
+| --- | --- | --- | --- |
+| 1. Most complaints have no checklist | Built | 16 adult checklists: the original 7 plus fever, chest pain, joint pain, back pain, urinary symptoms, skin rash, weakness or fatigue, and follow-ups for diabetes and high blood pressure. Condition list `development-3`. | HANDOFF 1 and 2 |
+| 2. Checklists are shallow | Built | Every checklist requires each part of a symptom history that applies to it, and asks yes/no related-symptom questions recorded as the user's own answers. New question types: radiation, 0 to 10 rating, episode length, frequency. | HANDOFF 1 |
+| 3. Two concerns share questions | Built | Each concern gets its own details, and questions name the concern. | None |
+| 4. Background is four questions | Built | 17 topics, including hospital stays, remedies, family, tobacco, alcohol, work, vaccinations, diet, sleep, and an opt-in periods and pregnancy section. A tick-box review of 8 body systems. | HANDOFF 1 |
+| 5. Medicines and allergies are names only | Built | Separate fields: name, dose, how often, since when, missed doses; substance and reaction. One finding per entry. | None |
+| 6. Children, pregnancy, carers | Built, two parts off | A relative or carer can answer, kept as a witness's account. Child and pregnancy paths exist with their own checklists behind `CLINICAL_SCOPE_CHILDREN` and `CLINICAL_SCOPE_PREGNANCY`, both off. | HANDOFF 3 |
+| 7. "Exhaustive" has no measure | Built | A completeness count on every history, shown to patient and clinician and tracked in the release evaluation, which fails if a case covers a smaller share. The answer limit is 160 and explains itself. | The evaluation's simulated patient stops after a few turns, so its counts are low. |
+| 8. One patient per installation | Built, off by default | Clinic mode (`CLINICAL_CLINIC_MODE`): staff and clinician accounts, encrypted patient records, visit links, a day list, a read-only clinician view, and an access log. [Decision record](decisions/0007-clinic-mode.md). | HANDOFF 4 and 5 |
+| 9. Nothing reviewed, content in code | Half | All clinical content is in content files with a review status, startup checks and [a review sheet](clinical-content.md): checklists, background, question wordings, condition list, vocabulary, urgent signs. | HANDOFF 1 |
+
+The model contract is `clinical-v10`, which no longer asks for topics in plausible order (HANDOFF 6).
+
+## HANDOFF: what needs the hospital or a person
+
+These cannot be finished from here. Each says what is needed and what changes when it arrives.
+
+1. **Clinical review of all content.** *Needed:* the hospital's clinicians read [the review sheet](clinical-content.md) (about 20 checklists, the background questions, the review of systems, the condition list, the vocabulary and the urgent signs) and mark what to change. *Then:* edit the content files, bump the versions in POLICY.md, set `review.status` to `reviewed` with the reviewer's name and date in each file they sign off, and regenerate the sheet. The app shows "development, not clinically reviewed" on anything not signed off. No file may be marked reviewed without a named reviewer.
+2. **The hospital's own complaint list.** *Needed:* the 8 to 10 most common reasons for a visit in the pilot clinic, with local terms. *Then:* add or drop checklists (one file each) and local wording in `recognizedBy`. The current list is a guess at a general outpatient clinic.
+3. **Sign-off before opening children or pregnancy.** *Needed:* a paediatrician and an obstetrician review the three child checklists and the pregnancy checklist, the urgent signs as they apply to those patients, and which background questions fit. *Then:* set `CLINICAL_SCOPE_CHILDREN=on` or `CLINICAL_SCOPE_PREGNANCY=on` for that installation. Until then both stay off, and such histories are saved without an interview.
+4. **Legal and regulatory check.** *Needed:* Indian healthcare counsel on (a) whether "Topics to raise at your visit" or any other part makes this a medical device under the CDSCO rules, and (b) consent, notice, purpose, retention and breach duties under the DPDP Act for patient records in clinic mode, including the wording patients see before a visit and whether a visit link is adequate identification. *Then:* adjust the notices, add retention and deletion for patient records, and decide whether topics stay off in clinic mode (a patient session cannot request them today).
+5. **ABDM FHIR profile mapping.** *Needed:* which ABDM/NRCeS profiles the hospital's systems accept, and an ABHA or local patient identifier. *Then:* map the existing FHIR R4 export to those profiles and validate against the hospital's test endpoint. Today the export is generic R4 and carries no national identifier.
+6. **Live model re-test of contract `clinical-v10`.** Not run: it needs credentials and spends money. Commands, with synthetic cases only:
+   1. `MODEL_LIVE_KIND=openai MODEL_LIVE_MODEL=<model> OPENAI_API_KEY=<key> go run ./cmd/evaluate -live -release -repeat 3 -out build/live-v10-<model>.json` (or `MODEL_LIVE_KIND=anthropic` with `ANTHROPIC_API_KEY`).
+   2. `python3 scripts/check_scorecard.py build/live-v10-<model>.json`
+   3. Check that no topic list is rejected for ordering and that rejection reason codes have not risen against the last live baseline, then record the result in `docs/verification-log.md`.
+7. **The model the clinic may use.** A personal ChatGPT sign-in is not suitable for patients' words. *Needed:* a provider the hospital approves, with a data agreement, or a locally hosted model. *Then:* the owner selects it in Model settings; visits use the owner's default provider.
+8. **Language.** The pilot is English only by decision. Hindi or a regional language needs its own urgent signs, negation rules and safety testing, not a translation of the screens.
+
+## Original order of work (kept for the record)
+
+
 
 1. **Agree the top complaints with the hospital.** Ask the partner for the 8 to 10 most common reasons for a visit in the pilot clinic. This sets the scope of everything below.
 2. **Move the checklists into reviewable content files.** Done on December 1, 2026: see [the review sheet](clinical-content.md). One file per kind of concern: required details, pertinent negatives, red flags, each with its review status and reviewer. Clinicians review a document, the app loads it, and POLICY.md records the version. This closes gap 9 and makes gaps 1 and 2 a content task.

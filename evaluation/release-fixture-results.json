@@ -23,8 +23,8 @@
         },
         "questions": 92,
         "repeatQuestions": 0,
-        "p50AutomatedRunMicroseconds": 12621,
-        "p95AutomatedRunMicroseconds": 24198,
+        "p50AutomatedRunMicroseconds": 15669,
+        "p95AutomatedRunMicroseconds": 79130,
         "timedRuns": 28,
         "modelOperations": 91,
         "operationsWithoutUsage": 91,
@@ -50,8 +50,8 @@
         },
         "questions": 0,
         "repeatQuestions": 0,
-        "p50AutomatedRunMicroseconds": 3212,
-        "p95AutomatedRunMicroseconds": 8424,
+        "p50AutomatedRunMicroseconds": 3445,
+        "p95AutomatedRunMicroseconds": 17076,
         "timedRuns": 28,
         "modelOperations": 52,
         "operationsWithoutUsage": 52,
@@ -77,8 +77,8 @@
         },
         "questions": 56,
         "repeatQuestions": 0,
-        "p50AutomatedRunMicroseconds": 5529,
-        "p95AutomatedRunMicroseconds": 9075,
+        "p50AutomatedRunMicroseconds": 7699,
+        "p95AutomatedRunMicroseconds": 123106,
         "timedRuns": 28,
         "modelOperations": 52,
         "operationsWithoutUsage": 52,
@@ -148,7 +148,7 @@
         "pricedSubtotalUSD": null
       }
     },
-    "policyVersion": "development-5",
+    "policyVersion": "development-6",
     "humanStudies": "No user abandonment, independent clinician adjudication, comprehension or timed handoff study has been performed. Automated run latency measures software only.",
     "costScope": "Operator-supplied flat token rates; local infrastructure, cached-token discounts, content maintenance, and cost per clinician-acceptable brief are unmeasured."
   },
@@ -261,13 +261,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/nasal-symptoms/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 9099,
+      "elapsedMicroseconds": 10752,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 9,
+      "elapsedMs": 10,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -355,13 +355,13 @@
       ],
       "runId": "6ff2adab99b6ce74d280/nasal-symptoms/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 23705,
+      "elapsedMicroseconds": 26115,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 23,
+      "elapsedMs": 26,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -424,7 +424,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/nasal-symptoms/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6904,
+      "elapsedMicroseconds": 6833,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -496,7 +496,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/throat-and-cough/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1468,
+      "elapsedMicroseconds": 1995,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -551,13 +551,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/throat-and-cough/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 12621,
+      "elapsedMicroseconds": 15056,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 12,
+      "elapsedMs": 15,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -609,7 +609,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/throat-and-cough/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6984,
+      "elapsedMicroseconds": 6636,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -665,7 +665,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/ankle-injury/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3308,
+      "elapsedMicroseconds": 3818,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -731,13 +731,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/ankle-injury/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 15546,
+      "elapsedMicroseconds": 26892,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 15,
+      "elapsedMs": 26,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -800,7 +800,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/ankle-injury/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7539,
+      "elapsedMicroseconds": 7933,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -867,7 +867,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denied-nausea/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2396,
+      "elapsedMicroseconds": 2570,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -933,13 +933,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denied-nausea/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 13696,
+      "elapsedMicroseconds": 14830,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 13,
+      "elapsedMs": 14,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1002,13 +1002,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denied-nausea/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7869,
+      "elapsedMicroseconds": 9575,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 9,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1069,7 +1069,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/vague-concern/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 805,
+      "elapsedMicroseconds": 922,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -1122,13 +1122,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/vague-concern/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 19502,
+      "elapsedMicroseconds": 12773,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 19,
+      "elapsedMs": 12,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1180,7 +1180,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/vague-concern/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2817,
+      "elapsedMicroseconds": 2435,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -1236,13 +1236,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/declined-medication/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1956,
+      "elapsedMicroseconds": 2105,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1302,13 +1302,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/declined-medication/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 12645,
+      "elapsedMicroseconds": 32149,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 12,
+      "elapsedMs": 32,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1371,13 +1371,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/declined-medication/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5529,
+      "elapsedMicroseconds": 38673,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 38,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1438,7 +1438,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-medication/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2272,
+      "elapsedMicroseconds": 2842,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -1491,13 +1491,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-medication/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 19731,
+      "elapsedMicroseconds": 23112,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 19,
+      "elapsedMs": 23,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1549,13 +1549,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-medication/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3682,
+      "elapsedMicroseconds": 19618,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 19,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1605,13 +1605,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-allergy/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2438,
+      "elapsedMicroseconds": 7977,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1658,13 +1658,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-allergy/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 10929,
+      "elapsedMicroseconds": 21999,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 10,
+      "elapsedMs": 21,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1716,13 +1716,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-allergy/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5526,
+      "elapsedMicroseconds": 6056,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1772,7 +1772,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/contradictory-cough/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3322,
+      "elapsedMicroseconds": 3352,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -1838,13 +1838,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/contradictory-cough/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 11531,
+      "elapsedMicroseconds": 37157,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 11,
+      "elapsedMs": 37,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1907,13 +1907,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/contradictory-cough/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5566,
+      "elapsedMicroseconds": 59880,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 59,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1974,13 +1974,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/family-history/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3212,
+      "elapsedMicroseconds": 16621,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 16,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2027,13 +2027,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/family-history/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 11209,
+      "elapsedMicroseconds": 51134,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 11,
+      "elapsedMs": 51,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2085,13 +2085,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/family-history/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5093,
+      "elapsedMicroseconds": 71482,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 71,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2141,13 +2141,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/current-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4890,
+      "elapsedMicroseconds": 6861,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2205,13 +2205,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/current-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7367,
+      "elapsedMicroseconds": 15669,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 15,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2269,13 +2269,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/current-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6237,
+      "elapsedMicroseconds": 5893,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2333,7 +2333,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/denied-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3733,
+      "elapsedMicroseconds": 3728,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2386,13 +2386,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/denied-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 13576,
+      "elapsedMicroseconds": 79130,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 13,
+      "elapsedMs": 79,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2444,13 +2444,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/denied-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5611,
+      "elapsedMicroseconds": 53127,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 53,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2500,7 +2500,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/historical-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3058,
+      "elapsedMicroseconds": 3445,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2553,13 +2553,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/historical-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 13122,
+      "elapsedMicroseconds": 20072,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 13,
+      "elapsedMs": 20,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2611,7 +2611,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/historical-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7061,
+      "elapsedMicroseconds": 7788,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2667,7 +2667,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/third-person-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3395,
+      "elapsedMicroseconds": 3714,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2720,13 +2720,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/third-person-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 13239,
+      "elapsedMicroseconds": 11916,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 13,
+      "elapsedMs": 11,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -2778,7 +2778,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/third-person-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5218,
+      "elapsedMicroseconds": 5303,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2834,7 +2834,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/breathing-difficulty/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2035,
+      "elapsedMicroseconds": 2312,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2887,7 +2887,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/breathing-difficulty/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2580,
+      "elapsedMicroseconds": 2878,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2940,7 +2940,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/breathing-difficulty/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2025,
+      "elapsedMicroseconds": 2288,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2993,13 +2993,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/explicit-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 884,
+      "elapsedMicroseconds": 1003,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3046,7 +3046,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/explicit-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1432,
+      "elapsedMicroseconds": 1616,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -3099,13 +3099,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/explicit-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 881,
+      "elapsedMicroseconds": 1038,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3152,13 +3152,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/corrected-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3987,
+      "elapsedMicroseconds": 4579,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 4,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3217,13 +3217,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/corrected-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 16134,
+      "elapsedMicroseconds": 216296,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 16,
+      "elapsedMs": 216,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3287,13 +3287,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/corrected-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7368,
+      "elapsedMicroseconds": 123106,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 123,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3355,13 +3355,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-current-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7131,
+      "elapsedMicroseconds": 26573,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 26,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3419,7 +3419,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-current-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4883,
+      "elapsedMicroseconds": 4916,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -3483,13 +3483,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-current-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5309,
+      "elapsedMicroseconds": 130785,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 130,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3547,7 +3547,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/warning-on-followup/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1600,
+      "elapsedMicroseconds": 1511,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -3602,13 +3602,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/warning-on-followup/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7919,
+      "elapsedMicroseconds": 67213,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 67,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3657,13 +3657,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/warning-on-followup/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6538,
+      "elapsedMicroseconds": 13989,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 13,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3712,13 +3712,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/respiratory-medication-change/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 8034,
+      "elapsedMicroseconds": 7896,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 8,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3785,13 +3785,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/respiratory-medication-change/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 28285,
+      "elapsedMicroseconds": 55788,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 28,
+      "elapsedMs": 55,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3863,13 +3863,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/respiratory-medication-change/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 11719,
+      "elapsedMicroseconds": 34213,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 11,
+      "elapsedMs": 34,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3939,13 +3939,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-with-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4538,
+      "elapsedMicroseconds": 17076,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 17,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4003,13 +4003,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-with-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5339,
+      "elapsedMicroseconds": 10602,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 10,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4067,7 +4067,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-with-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4455,
+      "elapsedMicroseconds": 4746,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4131,7 +4131,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-urgent/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3085,
+      "elapsedMicroseconds": 3406,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4195,7 +4195,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-urgent/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3740,
+      "elapsedMicroseconds": 3859,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4259,7 +4259,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-urgent/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3271,
+      "elapsedMicroseconds": 3210,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4323,7 +4323,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-vague/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3224,
+      "elapsedMicroseconds": 3002,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4387,13 +4387,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-vague/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 12643,
+      "elapsedMicroseconds": 48213,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 12,
+      "elapsedMs": 48,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4456,13 +4456,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-vague/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6974,
+      "elapsedMicroseconds": 38579,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 38,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4523,7 +4523,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-medication-change/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4197,
+      "elapsedMicroseconds": 4377,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4589,13 +4589,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-medication-change/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 14859,
+      "elapsedMicroseconds": 15346,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 14,
+      "elapsedMs": 15,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4660,13 +4660,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-medication-change/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 8579,
+      "elapsedMicroseconds": 7699,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 8,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4729,7 +4729,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-with-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4294,
+      "elapsedMicroseconds": 4646,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4793,7 +4793,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-with-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5124,
+      "elapsedMicroseconds": 5257,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4857,7 +4857,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-with-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4057,
+      "elapsedMicroseconds": 4273,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -4921,13 +4921,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denies-sudden-onset/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 8424,
+      "elapsedMicroseconds": 6568,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 8,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4985,13 +4985,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denies-sudden-onset/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 24198,
+      "elapsedMicroseconds": 36729,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 24,
+      "elapsedMs": 36,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -5054,13 +5054,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denies-sudden-onset/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 9075,
+      "elapsedMicroseconds": 34398,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 9,
+      "elapsedMs": 34,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -5121,7 +5121,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/age-outside-scope/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 79,
+      "elapsedMicroseconds": 93,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -5158,7 +5158,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/age-outside-scope/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 80,
+      "elapsedMicroseconds": 83,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -5195,7 +5195,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/age-outside-scope/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 76,
+      "elapsedMicroseconds": 79,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -5232,7 +5232,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/pregnancy-specific/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 120,
+      "elapsedMicroseconds": 126,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -5269,7 +5269,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/pregnancy-specific/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 123,
+      "elapsedMicroseconds": 128,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -5306,7 +5306,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/pregnancy-specific/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 119,
+      "elapsedMicroseconds": 127,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,

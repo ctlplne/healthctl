@@ -2330,3 +2330,73 @@ pre {
   display: block;
   width: 100%;
 }
+
+.clinic-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.clinic {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.clinic-list {
+  list-style: none;
+  padding: 0;
+}
+.clinic-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+.clinic-day {
+  width: 100%;
+  border-collapse: collapse;
+}
+.clinic-day th,
+.clinic-day td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+}
+.clinic-day thead th {
+  font-weight: 600;
+  border-top: 0;
+}
+.clinic-day small,
+.clinic-concern {
+  display: block;
+}
+.clinic-warning {
+  color: #9b1c1c;
+}
+.visit-link {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 640px) {
+  .clinic-day thead {
+    display: none;
+  }
+  .clinic-day tr,
+  .clinic-day th,
+  .clinic-day td {
+    display: block;
+    padding-right: 0;
+  }
+  .clinic-day td {
+    border-top: 0;
+    padding-top: 0;
+  }
+}

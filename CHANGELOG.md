@@ -13,6 +13,12 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Clinic mode (off by default)
+- `CLINICAL_CLINIC_MODE=on` adds front desk and clinician accounts, patient records, visit links and a day list. With it off the app is unchanged. See [decision record 0007](docs/decisions/0007-clinic-mode.md) and the operator guide.
+- Front desk staff register patients and start visits; they cannot open a history. Clinicians read histories and cannot change them. A patient opens a visit link, which reaches only that visit's history and expires after 12 hours.
+- Every access by staff, a clinician or a patient session is recorded with who made it. Patient records are encrypted and included in key rotation.
+- Database migration `013_clinic.sql` adds the tables. It applies on first start and leaves a single-user installation's data as it was.
+
 ### Background, structured entries, carers and scope settings (development content)
 - A full interview also asks about adult vaccinations, diet and sleep, and, only if the user says they apply, periods and pregnancy.
 - Medicines and allergies are entered with separate fields (name, dose, how often, since when, missed doses; substance and reaction). Each entry is recorded as a finding. Answering in your own words is still possible.

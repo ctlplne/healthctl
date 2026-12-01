@@ -1351,6 +1351,171 @@ test('A relative answering for the patient is told so and recorded as the source
   await expect(page.getByText('Answered by the patient’s daughter, not by the patient.').first()).toBeVisible()
   await remove(page)
 })
+test('A checklist concern shows its safety and related-symptom questions and counts what was not asked', async ({ page }, info) => {
+  const concern = 'I have had a headache since yesterday. Synthetic ' + info.project.name + ' ' + randomUUID()
+  await enter(page)
+  await configure(page, 'compatible', 'fixture-ok')
+  await start(page, { concern, age: 44 })
+  // Stopping early leaves the app's own questions listed, not hidden.
+  await page.getByRole('button', { name: 'Review history now' }).click()
+  const count = page.getByRole('region', { name: 'How complete this history is' })
+  await expect(count.getByRole('row', { name: /Safety questions 0 of 2 0 2/ })).toBeVisible()
+  await expect(count.getByRole('row', { name: /Related symptoms 0 of 5 0 5/ })).toBeVisible()
+  await count.getByText('What is still open').click()
+  await expect(count.getByText('Not asked: Do you feel sick or vomit with the headache?')).toBeVisible()
+  // A safety question can be answered from the review; a no keeps the review open.
+  const safety = page.getByRole('group', { name: 'Did this headache come on suddenly and severely, reaching its worst within about a minute?' })
+  await safety.getByRole('button', { name: 'No', exact: true }).click()
+  await expect(count.getByRole('row', { name: /Safety questions 1 of 2 0 1/ })).toBeVisible()
+  await layoutFits(page)
+  // Going back to the interview, the app asks its own questions in order and
+  // labels the related-symptom ones.
+  await page.getByRole('button', { name: 'Continue the interview' }).click()
+  const section = page.locator('.section-label')
+  for (let i = 0; i < 40 && !(await section.filter({ hasText: 'Related symptoms' }).count()); i++) {
+    await expect(page.getByRole('button', { name: 'Save answer' })).toBeVisible()
+    const no = page.getByRole('button', { name: 'No', exact: true })
+    if (await no.count()) await no.click()
+    else await page.getByRole('button', { name: 'Not sure', exact: true }).click()
+    const before = await page.locator('#current-question').textContent()
+    await page.getByRole('button', { name: 'Save answer' }).click()
+    await expect(page.locator('#current-question')).not.toHaveText(before || '')
+  }
+  await expect(section).toHaveText('Related symptoms')
+  await expect(page.getByRole('heading', { name: 'Do you feel sick or vomit with the headache?', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Yes', exact: true }).click()
+  await page.getByRole('button', { name: 'Save answer' }).click()
+  await expect(page.getByRole('heading', { name: 'Does light or noise bother you more than usual during the headache?', exact: true })).toBeVisible()
+  const exported = await grabReport(page)
+  expect(exported.facts).toContainEqual(expect.objectContaining({ concept: 'Nausea or vomiting with headache', status: 'reported_present', active: true }))
+  expect(exported.warnings.some((w: { active: boolean }) => w.active)).toBe(false)
+  await remove(page)
+})
+async function clinicSignIn(page: Page, username: string, secret: string, heading: string) {
+  await page.goto('/')
+  await page.getByLabel('Username', { exact: true }).fill(username)
+  await page.getByLabel('Password', { exact: true }).fill(secret)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+  await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+}
+test('Clinic mode: the front desk starts a visit, the patient fills it in on the handed-over device, and a clinician reads it', async ({
+  page,
+  browser,
+}) => {
+  const tag = randomUUID().slice(0, 8)
+  const desk = 'synthetic-desk-' + tag,
+    doctor = 'synthetic-doctor-' + tag,
+    patientName = 'Synthetic Patient ' + tag,
+    concern = 'Synthetic clinic visit about a change ' + tag
+  // Generated for this run only; these accounts exist only in the QA installation.
+  const secret = 'Synthetic-' + randomUUID()
+  await enter(page)
+  await configure(page, 'compatible', 'fixture-ok')
+  await page.goto('/clinic')
+  await expect(page.getByRole('heading', { name: 'Clinic', exact: true })).toBeVisible()
+  const accounts = page.getByRole('region', { name: 'Staff and clinician accounts' })
+  for (const [shown, username, kind] of [
+    ['Desk ' + tag, desk, 'Front desk'],
+    ['Dr ' + tag, doctor, 'Clinician'],
+  ]) {
+    await accounts.getByLabel('Name shown').fill(shown)
+    await accounts.getByLabel('Username').fill(username)
+    await accounts.getByLabel('Password (at least 12 characters)').fill(secret)
+    await accounts.getByLabel('Kind of account').selectOption({ label: kind })
+    await accounts.getByRole('button', { name: 'Add account' }).click()
+    await expect(accounts.getByText(shown + ' · ' + username + ' · ' + kind)).toBeVisible()
+  }
+  await layoutFits(page)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+
+  // The front desk sees its own screens and nothing of the owner's.
+  await clinicSignIn(page, desk, secret, 'Front desk')
+  await expect(page.getByRole('heading', { name: 'Visits for the day' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Staff and clinician accounts' })).toHaveCount(0)
+  for (const path of ['/api/encounters', '/api/settings', '/api/clinic/accounts', '/api/clinic/audit'])
+    expect((await page.request.get(path)).status()).toBe(403)
+  const front = page.getByRole('region', { name: 'Front desk' })
+  await front.getByLabel('Patient’s name').fill(patientName)
+  await front.getByLabel('Hospital record number (optional)').fill('SYN-' + tag)
+  await front.getByLabel('Year of birth (optional)').fill('1984')
+  await front.getByRole('button', { name: 'Register and start visit' }).click()
+  await expect(front.getByText('Visit link for ' + patientName)).toBeVisible()
+  const link = (await front.locator('.visit-link').textContent())!
+  expect(link).toMatch(/\/visit#[0-9a-f]{64}$/)
+  const row = page.getByRole('row', { name: new RegExp(patientName) })
+  await expect(row).toContainText('Not started')
+  await layoutFits(page)
+
+  // Starting on this device hands over the patient session only.
+  await front.getByRole('link', { name: 'Start on this device' }).click()
+  await expect(page.getByRole('heading', { name: 'Before your visit' })).toBeVisible()
+  await expect(page.getByText(patientName, { exact: true })).toBeVisible()
+  expect(page.url()).not.toContain('#')
+  expect((await page.request.get('/api/clinic/day')).status()).toBe(403)
+  expect((await page.request.get('/api/encounters')).status()).toBe(403)
+  await expect(page.getByLabel('Patient’s age in years')).toHaveValue(String(new Date().getFullYear() - 1984))
+  await page.getByLabel('What is the main reason for today’s visit?').fill(concern)
+  await page.getByRole('group', { name: 'Is the concern related to pregnancy?' }).getByLabel('No', { exact: true }).check()
+  await page.getByRole('group', { name: 'Are you reporting a possible emergency right now?' }).getByLabel('No', { exact: true }).check()
+  await page.getByLabel('I have read the notice above and want to continue.').check()
+  await layoutFits(page)
+  await page.getByRole('button', { name: 'Start my history' }).click()
+  await expect(page.getByRole('heading', { name: 'Encounter record' })).toBeVisible()
+  // A patient has the interview and the review, and none of the owner's tools.
+  const sections = page.getByRole('navigation', { name: 'Encounter sections' }).getByRole('button')
+  await expect(sections).toHaveCount(2)
+  await expect(page.getByText('Manage encounter')).toBeHidden()
+  await page.getByRole('button', { name: 'Show answer choices' }).click()
+  await page.getByRole('button', { name: 'Yesterday', exact: true }).click()
+  await page.getByRole('button', { name: 'Save answer' }).click()
+  await expect(page.getByRole('heading', { name: 'What medicines or supplements do you take?', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Review history now' }).click()
+  await confirmHistory(page)
+  await expect(page.getByRole('heading', { name: 'Thank you. Your history is saved.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Suggest topics' })).toHaveCount(0)
+  await layoutFits(page)
+
+  // The clinician signs in on another device, reads the history and cannot change it.
+  const other = await browser.newContext()
+  const clinic = await other.newPage()
+  await clinicSignIn(clinic, doctor, secret, 'Clinic')
+  await expect(clinic.getByRole('heading', { name: 'Histories for the day' })).toBeVisible()
+  await expect(clinic.getByRole('heading', { name: 'Front desk' })).toHaveCount(0)
+  const visit = clinic.getByRole('row', { name: new RegExp(patientName) })
+  await expect(visit).toContainText('Confirmed by the patient')
+  await expect(visit).toContainText('expected items covered')
+  await visit.getByRole('button', { name: 'Open history for ' + patientName }).click()
+  await expect(clinic.getByRole('heading', { name: 'History for ' + patientName })).toBeVisible()
+  await expect(clinic.getByText('Read only.')).toBeVisible()
+  await expect(clinic.getByText(concern).first()).toBeVisible()
+  await expect(clinic.getByRole('button', { name: 'Save answer' })).toHaveCount(0)
+  await layoutFits(clinic)
+  const session = await (await clinic.request.get('/api/session')).json()
+  const day = await (await clinic.request.get('/api/clinic/day')).json()
+  const id = day.visits.find((v: { patient: { name: string } }) => v.patient.name === patientName).encounterId
+  const history = await (await clinic.request.get('/api/encounters/' + id)).json()
+  const change = await clinic.request.post('/api/encounters/' + id + '/actions', {
+    headers: { 'X-CSRF-Token': session.csrf },
+    data: { action: 'review', revision: history.revision, requestId: randomUUID() },
+  })
+  expect(change.status()).toBe(403)
+  expect((await clinic.request.get('/api/encounters')).status()).toBe(403)
+  await other.close()
+
+  // The owner's log shows who read the history.
+  // The first device still holds the patient session, so the owner uses another.
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Encounter record' })).toBeVisible()
+  const third = await browser.newContext()
+  const admin = await third.newPage()
+  await enter(admin)
+  await admin.goto('/clinic')
+  const log = admin.getByRole('region', { name: 'Access log' })
+  await log.getByRole('button', { name: 'Show the log' }).click()
+  await expect(log.getByRole('row', { name: /clinician:\d+ access GET \/api\/encounters\/\{id\}\/brief/ }).first()).toBeVisible()
+  await expect(log.getByRole('row', { name: /patient:\w+ visit_history_started/ }).first()).toBeVisible()
+  await third.close()
+})
 test('A slow model leaves intake immediately and completes the same saved encounter after reopening', async ({
   page,
 }, info) => {

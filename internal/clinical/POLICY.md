@@ -97,3 +97,12 @@ All of this is development content. It has not been clinically reviewed.
 - **Children and pregnancy-related concerns are still out of scope by default.** An installation can switch on either path (`CLINICAL_SCOPE_CHILDREN=on`, `CLINICAL_SCOPE_PREGNANCY=on`). A patient under 18 then uses only the three child checklists (fever, cough or breathing, vomiting, diarrhea or tummy pain), and a concern marked pregnancy-related uses the pregnancy checklist, which applies to every such history. Tobacco, alcohol, work and period questions are left out for young children. **These paths must not be switched on for patients without clinical sign-off of their content**: adult thresholds, the adult urgent signs and the adult background questions have not been adapted beyond what is listed here.
 - **Model contract `clinical-v10`** no longer asks the model for topics "in plausible order": it says the order carries no meaning. No live model has been run against it.
 
+## Development policy v6
+
+Version `development-6` records two changes to who a warning is about, both described above. No urgent sign was added or removed.
+
+- An answer to the family-history question is read as about relatives, so a bare urgent phrase there raises no warning about the user unless the clause says "I" or "my".
+- When a relative or carer answers for the patient, "he" and "she" are the patient and "I" and "my" are the carer, as for a witness's account.
+
+Warnings stored under earlier versions keep their original policy identifier. These rules have not undergone clinical review.
+
