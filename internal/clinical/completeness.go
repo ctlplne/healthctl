@@ -158,7 +158,7 @@ func (e *Encounter) completeness() *Completeness {
 
 	background := CompletenessSection{Name: "Background", Open: []string{}}
 	for _, t := range backgroundTopics {
-		if t.extended && !c.Full {
+		if !e.applies(t, c.Full) {
 			continue
 		}
 		state := itemNotAsked

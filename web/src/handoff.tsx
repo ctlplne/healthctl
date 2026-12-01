@@ -46,6 +46,7 @@ export type Brief = {
   outstanding: string[]
   contradictions: Encounter['contradictions']
   assessment?: Assessment
+  answeredBy?: string
   outcomes: Outcome[]
   priorities: string[]
   scopeReason: string
@@ -196,6 +197,7 @@ export function BriefBody({
       )}
       <h2>Concern and priorities</h2>
       <p>{b.concern}</p>
+      {b.answeredBy && <p className="status">Answered by the patient’s {b.answeredBy}, not by the patient.</p>}
       {b.agenda && (
         <p>
           <strong>Main question for the visit</strong> · {b.agenda}
@@ -288,7 +290,7 @@ export function BriefBody({
       {!!(e.redFlagsDue?.length || e.gaps?.length) && (
         <>
           <h4>Not yet asked · listed by the app</h4>
-          <CompactList values={notYetAsked(e)} />
+          <CompactList values={notYetAsked(e)} limit={6} />
         </>
       )}
       {!!e.completeness?.expected && (
@@ -766,6 +768,16 @@ export function Appendix({ e, name }: { e: Encounter; name: string }) {
           </section>
         )
       })}
+      {notYetAsked(e).length > 0 && (
+        <>
+          <h2>Not yet asked · full list</h2>
+          <ul>
+            {notYetAsked(e).map((v, i) => (
+              <li key={i}>{v}</li>
+            ))}
+          </ul>
+        </>
+      )}
       <h2>Topic sources and versions</h2>
       {e.assessments.map((a) => (
         <section key={a.version}>

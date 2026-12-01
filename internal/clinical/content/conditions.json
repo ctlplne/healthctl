@@ -1,5 +1,5 @@
 {
-  "version": "development-2",
+  "version": "development-3",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -577,6 +577,33 @@
         "hypertensive crisis"
       ],
       "description": "Very high blood pressure with symptoms, which needs emergency care."
+    },
+    {
+      "name": "Miscarriage or pregnancy outside the womb",
+      "term": "Early pregnancy loss or ectopic pregnancy",
+      "synonyms": [
+        "miscarriage",
+        "ectopic pregnancy"
+      ],
+      "description": "Bleeding or pain in early pregnancy from a pregnancy that is ending or growing outside the womb, which needs urgent care."
+    },
+    {
+      "name": "High blood pressure in pregnancy",
+      "term": "Pre-eclampsia",
+      "synonyms": [
+        "preeclampsia",
+        "eclampsia"
+      ],
+      "description": "A condition of pregnancy with high blood pressure that can cause headache, swelling and vision changes, and needs urgent care."
+    },
+    {
+      "name": "Early labour",
+      "term": "Preterm labour",
+      "synonyms": [
+        "preterm labor",
+        "premature labour"
+      ],
+      "description": "Labour that starts before 37 weeks of pregnancy."
     }
   ]
 }

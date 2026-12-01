@@ -30,7 +30,7 @@ func TestFamilyAnswersAreAboutRelatives(t *testing.T) {
 	if len(screenText("Stroke.", fromUser)) == 0 {
 		t.Fatal("test setup: the same word must warn in the user's own answer")
 	}
-	if len(matchPathways([]Answer{family})) != 0 {
+	if len(matchPathways([]Answer{family}, "adult")) != 0 {
 		t.Fatal("a relative's cough opened the user's cough checklist")
 	}
 	at := strings.Index(family.Text, "Stroke")
@@ -53,8 +53,8 @@ func TestFamilyAnswersAreAboutRelatives(t *testing.T) {
 
 func TestExtendedTopicsOnlyInAFullInterview(t *testing.T) {
 	full := guided(t, "I have a headache.")
-	if got := len(full.remainingBackground()); got != len(backgroundTopics) {
-		t.Fatalf("a full interview asks every topic, got %d of %d", got, len(backgroundTopics))
+	if got := len(full.remainingBackground()); got != len(openTopics()) {
+		t.Fatalf("a full interview asks every open topic, got %d of %d", got, len(openTopics()))
 	}
 	short := guided(t, "I have a headache.")
 	short.Focused = true
@@ -93,7 +93,7 @@ func TestTickedSystemsBecomeFindings(t *testing.T) {
 		t.Fatalf("ticked findings: %+v", got)
 	}
 	// A ticked symptom is listed for the doctor but opens no checklist.
-	for _, p := range matchPathways(e.Answers) {
+	for _, p := range matchPathways(e.Answers, "adult") {
 		if p.ID == "respiratory" {
 			t.Fatal("a ticked cough opened the cough checklist")
 		}

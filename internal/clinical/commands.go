@@ -11,7 +11,7 @@ import (
 // other field is refused, so it can't carry data its action would ignore.
 // "action" and "forRevision" belong to every command.
 var commandFields = map[string][]string{
-	"answer":              {"text", "urgentNow", "date"},
+	"answer":              {"text", "urgentNow", "date", "entries"},
 	"correct_answer":      {"text", "answerId", "urgentNow"},
 	"correct_fact":        {"factId", "text", "concept", "status", "subject", "timeContext"},
 	"correct_intake":      {"age", "pregnancyRelated"},

@@ -10,6 +10,15 @@ Run `python3 scripts/init.py` once. It refuses to create a new installation key 
 
 Setting `CLINICAL_PUBLIC_ORIGIN` requires HTTPS and secure cookies. The owner account can then be created only with the one-time setup code printed in the server log (`event=setup_code`). Sign-in attempts are counted per client; behind a reverse proxy, set `CLINICAL_TRUSTED_PROXY` to the proxy's address so each client gets its own budget. A connection from the machine itself is never locked out; after ten failures its attempts are slowed and let through one at a time. A tunnel or proxy that reaches the app over loopback (an SSH forward, a sidecar sharing the app's network) shares that one slow queue, so set `CLINICAL_TRUSTED_PROXY` for it too.
 
+## Who the interview covers
+
+By default the interview covers adults whose concern is not related to pregnancy; anyone else can still save and export what they reported. Two settings widen this, and both are off unless set to `on`:
+
+- `CLINICAL_SCOPE_CHILDREN=on` opens histories for patients under 18, using three child checklists.
+- `CLINICAL_SCOPE_PREGNANCY=on` opens histories for concerns marked pregnancy-related, using one pregnancy checklist.
+
+These checklists are development content. Do not switch either setting on for patients until a clinician has reviewed and signed off the content on [the review sheet](clinical-content.md). The setting in force is stored with each encounter, so changing it later does not change histories already started.
+
 ## Backups, keys and upgrades
 
 - Scheduled backups go to `CLINICAL_BACKUP_DIRECTORY`, are kept by age (`CLINICAL_BACKUP_KEEP_DAYS`, default 30) with a floor of the newest `CLINICAL_BACKUP_KEEP`, and every failure logs `backup: FAILED`. [Scheduled backups](operations.md#scheduled-backups)

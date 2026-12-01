@@ -140,8 +140,8 @@ func (s *Store) Rotate(ctx context.Context, key []byte) error {
 	})
 }
 
-// resealRecords re-encrypts every diary entry, encounter, uploaded original
-// and the subscription credential vault. Keyset pages of one row keep memory
+// resealRecords re-encrypts every diary entry, encounter, uploaded original,
+// patient record and the subscription credential vault. Keyset pages of one row keep memory
 // bounded even for large source documents and avoid parallel statements
 // against an open cursor on one connection.
 func resealRecords(ctx context.Context, tx *sql.Tx, reseal func(payload, aad []byte) ([]byte, error)) error {
@@ -206,6 +206,26 @@ func resealRecords(ctx context.Context, tx *sql.Tx, reseal func(payload, aad []b
 			lastDoc = doc
 		}
 		last = id
+	}
+	lastPatient := ""
+	for {
+		var id string
+		var owner int
+		var raw []byte
+		err := tx.QueryRowContext(ctx, "SELECT id,owner_id,payload FROM patients WHERE id>$1 ORDER BY id LIMIT 1 FOR UPDATE", lastPatient).Scan(&id, &owner, &raw)
+		if errors.Is(err, sql.ErrNoRows) {
+			break
+		}
+		if err != nil {
+			return err
+		}
+		if raw, err = reseal(raw, patientAAD(owner, id)); err != nil {
+			return err
+		}
+		if _, err = tx.ExecContext(ctx, "UPDATE patients SET payload=$1 WHERE id=$2", raw, id); err != nil {
+			return err
+		}
+		lastPatient = id
 	}
 	// The installation has one owner. Its live subscription credentials are
 	// sealed under the data key too.

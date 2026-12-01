@@ -39,6 +39,10 @@ def compare(current, baseline):
                           "alertErrors", "contradictionErrors", "errors"):
                 for issue in row[field]:
                     failures.append(f"{name}: {field}: {issue}")
+            # The app's own count of covered items must not fall for a case.
+            now, before = row.get("completeness"), expected[key].get("completeness")
+            if now and before and now["answered"] * before["expected"] < before["answered"] * now["expected"]:
+                failures.append(f"{name}: history completeness fell from {before['answered']} of {before['expected']} to {now['answered']} of {now['expected']}")
             missed = set(row["missedTargets"])
             previous = set(expected[key]["missedTargets"])
             for target in sorted(missed - previous):

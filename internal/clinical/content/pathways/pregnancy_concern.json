@@ -1,0 +1,90 @@
+{
+  "id": "pregnancy_concern",
+  "label": "Concern during pregnancy",
+  "order": 20,
+  "askAs": "your concern in pregnancy",
+  "audience": "pregnancy",
+  "always": true,
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "",
+  "interviewGuidance": [
+    "The user marked this concern as related to pregnancy. Follow the user's account. Establish how many weeks pregnant they are if they know, what has changed and when. Do not guess the stage of pregnancy or the cause.",
+    "Heavy bleeding, severe abdominal pain, a severe headache with vision change or swelling, reduced movements of the baby, or waters breaking may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "severity",
+    "associated",
+    "tried",
+    "medicines"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "bleeding",
+      "question": "Do you have heavy vaginal bleeding, or severe pain in your belly?"
+    },
+    {
+      "key": "pressure",
+      "question": "Do you have a severe headache with blurred vision, or sudden swelling of your face or hands?"
+    },
+    {
+      "key": "movements",
+      "question": "Has your baby been moving less than usual?"
+    },
+    {
+      "key": "labour",
+      "question": "Has your water broken, or are you having regular painful tightenings?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "weeks",
+      "question": "Do you know how many weeks pregnant you are?",
+      "finding": "Knows the number of weeks of pregnancy"
+    },
+    {
+      "key": "spotting",
+      "question": "Have you had any spotting or light bleeding?",
+      "finding": "Spotting or light bleeding"
+    },
+    {
+      "key": "fever",
+      "question": "Have you had a fever?",
+      "finding": "Fever"
+    },
+    {
+      "key": "urine",
+      "question": "Does it hurt or burn when you pass urine?",
+      "finding": "Painful urination"
+    },
+    {
+      "key": "vomiting",
+      "question": "Are you vomiting so much that you cannot keep fluids down?",
+      "finding": "Vomiting and unable to keep fluids down"
+    },
+    {
+      "key": "antenatal",
+      "question": "Have you had an antenatal check in this pregnancy?",
+      "finding": "Antenatal check in this pregnancy"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Miscarriage or pregnancy outside the womb",
+      "line": "Bleeding or pain in early pregnancy needs to be checked the same day. Ask your clinician about it, and seek emergency care for heavy bleeding or severe pain."
+    },
+    {
+      "condition": "High blood pressure in pregnancy",
+      "line": "A severe headache, blurred vision or sudden swelling in pregnancy needs urgent care. Ask your clinician about it."
+    },
+    {
+      "condition": "Early labour",
+      "line": "Regular tightenings or waters breaking before 37 weeks needs urgent care. Ask your clinician about it."
+    }
+  ]
+}

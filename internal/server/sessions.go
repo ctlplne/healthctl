@@ -58,7 +58,11 @@ func (s *Server) reauth(w http.ResponseWriter, r *http.Request, owner int) error
 		return err
 	}
 	var hash []byte
-	if err := s.Store.DB.QueryRowContext(r.Context(), "SELECT password_hash FROM owners WHERE id=$1", owner).Scan(&hash); err != nil {
+	query, id := "SELECT password_hash FROM owners WHERE id=$1", owner
+	if c := callerOf(r.Context()); c.Account != 0 {
+		query, id = "SELECT password_hash FROM clinic_accounts WHERE id=$1", c.Account
+	}
+	if err := s.Store.DB.QueryRowContext(r.Context(), query, id).Scan(&hash); err != nil {
 		return err
 	}
 	if bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil {

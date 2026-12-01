@@ -49,6 +49,9 @@ func FHIR(b Brief) resource {
 	}
 	subject, device := ref(patID), ref(deviceID)
 	sections := []resource{section("User concern and review status", []string{b.Concern, b.PreviewNotice, b.Notice, b.ModelGuidance, fmt.Sprintf("Age %d at intake. History revision %d, user confirmed: %t. %s", b.Age, b.HistoryRevision, b.Confirmed, b.ScopeReason)})}
+	if b.AnsweredBy != "" {
+		sections = append(sections, section("Who answered", []string{"Answered by the patient's " + b.AnsweredBy + ", not by the patient. Findings are that person's account."}))
+	}
 	if b.Agenda != "" {
 		sections = append(sections, section("User question", []string{b.Agenda}))
 	}

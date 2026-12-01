@@ -620,6 +620,7 @@ export function IntakeForm({
     [age, setAge] = useState(demo ? '35' : ''),
     [urgent, setUrgent] = useState(''),
     [pregnancy, setPregnancy] = useState(''),
+    [answeredBy, setAnsweredBy] = useState(''),
     [ack, setAck] = useState(false)
   const [demoCase, setDemoCase] = useState(sampleConcern)
   const practice = demo && !reportFirst && !returnMode && demoCase === ''
@@ -642,6 +643,7 @@ export function IntakeForm({
           ? { returnVisit: selection }
           : {}),
         pregnancyRelated: pregnancy === 'yes',
+        ...(answeredBy.trim() ? { answeredBy: answeredBy.trim() } : {}),
         urgentNow: urgent === 'yes',
         noticeVersion: session.noticeVersion,
         disclosedProvider: provider,
@@ -763,6 +765,21 @@ export function IntakeForm({
               value={age}
               onChange={(e) => setAge(e.target.value)}
             />
+          </label>
+          <label>
+            If you are answering for someone else, who are you to them? (optional)
+            <input
+              type="text"
+              autoComplete="off"
+              maxLength={80}
+              placeholder="For example: daughter"
+              value={answeredBy}
+              onChange={(e) => setAnsweredBy(e.target.value)}
+            />
+            <small>
+              Leave this empty if you are the patient. If you fill it in, give the patient’s age above and answer every
+              question about the patient, not about yourself.
+            </small>
           </label>
           <fieldset>
             <legend>Is the concern related to pregnancy?</legend>

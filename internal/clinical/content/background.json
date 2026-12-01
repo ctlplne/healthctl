@@ -1,5 +1,5 @@
 {
-  "version": "background-development-v1",
+  "version": "background-development-v3",
   "review": {
     "status": "development",
     "reviewer": "",
@@ -14,7 +14,7 @@
       "question": "What medicines or supplements do you take?",
       "reason": "What you take can change how we understand your symptoms.",
       "entryLabel": "Add a medicine or supplement",
-      "hint": "Give the name and, if you know them, the dose, how often you take it and since when. A name or what you take it for is enough to start.",
+      "hint": "Add each medicine or supplement with what you know about it. The name is enough to start.",
       "none": "I take no medicines or supplements.",
       "concept": "Current medicine or supplement use",
       "aliases": [
@@ -29,6 +29,33 @@
         "medications",
         "supplement use",
         "supplements"
+      ],
+      "fields": [
+        {
+          "id": "name",
+          "label": "Name",
+          "required": true
+        },
+        {
+          "id": "dose",
+          "label": "Dose",
+          "required": false
+        },
+        {
+          "id": "how_often",
+          "label": "How often",
+          "required": false
+        },
+        {
+          "id": "since",
+          "label": "Since when",
+          "required": false
+        },
+        {
+          "id": "missed",
+          "label": "Missed doses",
+          "required": false
+        }
       ]
     },
     {
@@ -39,7 +66,7 @@
       "question": "What allergies do you know you have?",
       "reason": "Knowing what has caused a reaction can help explain a new symptom.",
       "entryLabel": "Add an allergy",
-      "hint": "Say what caused the reaction and what happened, for example a rash, swelling or trouble breathing. Use the name you know.",
+      "hint": "Add each allergy with what happened. The name you know is enough to start.",
       "none": "No known allergies.",
       "concept": "Known allergies",
       "aliases": [
@@ -51,6 +78,19 @@
         "allergy",
         "allergies",
         "known allergies"
+      ],
+      "findingPrefix": "Allergy to ",
+      "fields": [
+        {
+          "id": "substance",
+          "label": "What you are allergic to",
+          "required": true
+        },
+        {
+          "id": "reaction",
+          "label": "What happened",
+          "required": false
+        }
       ]
     },
     {
@@ -188,7 +228,8 @@
         "smoking",
         "tobacco",
         "smoking history"
-      ]
+      ],
+      "minAge": 12
     },
     {
       "id": "alcohol",
@@ -209,7 +250,8 @@
         "alcohol use",
         "alcohol",
         "drinking"
-      ]
+      ],
+      "minAge": 12
     },
     {
       "id": "occupation",
@@ -230,6 +272,161 @@
         "occupation",
         "work",
         "employment"
+      ],
+      "minAge": 16
+    },
+    {
+      "id": "vaccinations",
+      "section": "Past health",
+      "extended": true,
+      "subject": "self",
+      "question": "Which vaccinations have you had as an adult?",
+      "reason": "Vaccinations change which infections are likely and which are due.",
+      "entryLabel": "Add a vaccination",
+      "hint": "For example tetanus, hepatitis B, flu or COVID-19, with the year if you remember.",
+      "none": "I have had no vaccinations as an adult.",
+      "concept": "Adult vaccinations",
+      "aliases": [
+        "Are your vaccinations up to date?",
+        "What vaccines have you had?"
+      ],
+      "denials": [
+        "adult vaccinations",
+        "vaccinations",
+        "vaccines",
+        "immunizations"
+      ]
+    },
+    {
+      "id": "diet",
+      "section": "Lifestyle",
+      "extended": true,
+      "subject": "self",
+      "question": "How would you describe what you usually eat?",
+      "reason": "Diet can affect symptoms, blood sugar and blood pressure.",
+      "entryLabel": "Describe what I eat",
+      "hint": "For example vegetarian or not, meals a day, and anything you avoid.",
+      "none": "I have no particular diet.",
+      "concept": "Usual diet",
+      "aliases": [
+        "What is your diet like?",
+        "Do you follow a particular diet?"
+      ],
+      "denials": [
+        "usual diet",
+        "diet",
+        "dietary restrictions"
+      ]
+    },
+    {
+      "id": "sleep",
+      "section": "Lifestyle",
+      "extended": true,
+      "subject": "self",
+      "question": "How have you been sleeping?",
+      "reason": "Sleep affects many symptoms and can be affected by them.",
+      "entryLabel": "Describe my sleep",
+      "hint": "Say roughly how many hours, and whether you wake often or feel rested.",
+      "none": "I sleep well.",
+      "concept": "Sleep",
+      "aliases": [
+        "How is your sleep?",
+        "Do you sleep well?"
+      ],
+      "denials": [
+        "sleep problems",
+        "sleep",
+        "insomnia"
+      ]
+    },
+    {
+      "id": "periods_apply",
+      "section": "Periods and pregnancy",
+      "extended": true,
+      "subject": "self",
+      "question": "Do questions about periods and pregnancy apply to you?",
+      "reason": "The app does not know whether these apply, so it asks before going on. You can skip them.",
+      "entryLabel": "Answer in my own words",
+      "hint": "You can also skip this.",
+      "choices": [
+        "Yes, they apply to me"
+      ],
+      "none": "No, they do not apply to me.",
+      "concept": "Periods and pregnancy questions apply",
+      "aliases": [],
+      "denials": [
+        "periods and pregnancy questions apply"
+      ],
+      "minAge": 10
+    },
+    {
+      "id": "last_period",
+      "section": "Periods and pregnancy",
+      "extended": true,
+      "subject": "self",
+      "requires": "periods_apply",
+      "question": "When did your last period start, and are your periods regular?",
+      "reason": "The timing of periods matters for several symptoms and for some tests and medicines.",
+      "entryLabel": "Describe my periods",
+      "hint": "An approximate date is fine. Say if they are heavy or painful.",
+      "none": "I no longer have periods.",
+      "concept": "Menstrual periods",
+      "aliases": [
+        "When was your last period?",
+        "When was your last menstrual period?"
+      ],
+      "denials": [
+        "menstrual periods",
+        "periods",
+        "menstruation"
+      ]
+    },
+    {
+      "id": "pregnancies",
+      "section": "Periods and pregnancy",
+      "extended": true,
+      "subject": "self",
+      "requires": "periods_apply",
+      "question": "How many times have you been pregnant, and how many births have you had?",
+      "reason": "Past pregnancies and births are part of a full history.",
+      "entryLabel": "Describe my pregnancies",
+      "hint": "Include miscarriages or other losses only if you wish to.",
+      "none": "I have never been pregnant.",
+      "concept": "Past pregnancies",
+      "aliases": [
+        "Have you ever been pregnant?",
+        "How many pregnancies have you had?"
+      ],
+      "denials": [
+        "past pregnancies",
+        "pregnancies",
+        "obstetric history"
+      ]
+    },
+    {
+      "id": "pregnant_now",
+      "section": "Periods and pregnancy",
+      "extended": true,
+      "subject": "self",
+      "requires": "periods_apply",
+      "question": "Could you be pregnant now?",
+      "reason": "A possible pregnancy changes which tests and medicines are suitable.",
+      "entryLabel": "Answer in my own words",
+      "hint": "Say what you know.",
+      "choices": [
+        "Yes, I could be pregnant",
+        "I am pregnant"
+      ],
+      "none": "No, I could not be pregnant.",
+      "concept": "Possible current pregnancy",
+      "aliases": [
+        "Are you pregnant?",
+        "Is there any chance you are pregnant?"
+      ],
+      "denials": [
+        "possible current pregnancy",
+        "current pregnancy",
+        "pregnancy"
       ]
     }
   ],

@@ -27,6 +27,7 @@ import { date, kinds, stateName } from './types'
 import { Callout, ContextBox, DemoTag, Notice, PageTitle } from './shared'
 import { AssessmentRequest, History } from './history'
 import { ticked, toggleTick } from './ticks'
+import { cleanEntries, entriesReady, EntryFields, type Entry } from './entries'
 import { Estimate, ReportBody, UrgencyReminder } from './report'
 import type { Run } from './forms'
 import { api, download } from './api'
@@ -82,6 +83,9 @@ type Props = {
   // initialTab opens a tab named in the URL; onTab reports tab changes to it.
   initialTab?: string
   onTab?: (tab: Tab) => void
+  // patient is a visit session in clinic mode: it fills in and confirms one
+  // history and has none of the owner's tools. The server enforces the same.
+  patient?: boolean
 }
 export function EncounterPage({
   e,
@@ -96,6 +100,7 @@ export function EncounterPage({
   onDelete,
   onUpdate,
   careDestination,
+  patient,
   pollError,
   startAtSources = false,
   initialTab,
@@ -112,7 +117,8 @@ export function EncounterPage({
         : defaultTab(e),
     ),
     [eventDate, setEventDate] = useState(''),
-    [answerMode, setAnswerMode] = useState<'choice' | 'text'>(),
+    [answerMode, setAnswerMode] = useState<'choice' | 'text' | 'fields'>(),
+    [entries, setEntries] = useState<Entry[]>([{}]),
     [urgentNow, setUrgentNow] = useState(false),
     [deleting, setDeleting] = useState(false),
     [moving, setMoving] = useState(false),
@@ -153,6 +159,8 @@ export function EncounterPage({
   const storyFirst =
     e.narrativeFirst && !background && revealedQuestion !== questionKey
   const ownWords = answerMode === 'text'
+  const fields = (e.question && e.questionSource?.fields) || []
+  const byFields = answerMode === 'fields' && fields.length > 0
   const writeAnswer =
     (!e.demo && !background) || ownWords ||
     (!!storyFirst && answerMode !== 'choice') ||
@@ -220,7 +228,15 @@ export function EncounterPage({
     setTab(cmd.action === 'confirm' ? 'history' : defaultTab(next))
     return true
   }
+  const addEntries = async () => {
+    if (await act({ action: 'answer', entries: cleanEntries(entries) })) {
+      setEntries([{}])
+      setAnswer('')
+      setAnswerMode(undefined)
+    }
+  }
   const addAnswer = async (text: string) => {
+    if (byFields) return addEntries()
     const value = text.trim()
     if (!value && !urgentNow) return
     if (
@@ -364,7 +380,7 @@ export function EncounterPage({
           <Callout title="The provider could not finish this request" alert>
             {e.provider.kind === 'chatgpt' &&
               /quota|limit|usage unavailable|plan usage/i.test(e.failure) && (
-                <ManageUsage primary />
+                !patient && <ManageUsage primary />
               )}
             <p>
               {e.failure ||
@@ -443,7 +459,7 @@ export function EncounterPage({
                 open: () => setTab('followup'),
               },
             ] as const
-          ).map((t) => (
+          ).filter((t) => !patient || t.key === 'interview' || t.key === 'history').map((t) => (
             <button
               key={t.key}
               disabled={busy}
@@ -496,7 +512,7 @@ export function EncounterPage({
             )}
             {tab === 'interview' && (
               <section className="panel interview-panel">
-                {e.provider.kind === 'chatgpt' && <PlanUsage />}
+                {e.provider.kind === 'chatgpt' && !patient && <PlanUsage />}
                 <div className="topic-mark">
                   <MessageSquareText size={19} />{' '}
                   {background
@@ -562,6 +578,12 @@ export function EncounterPage({
                         busy={busy}
                         onAnswer={(answer) => void act({ action: 'safety_check', category: 'return', status: answer })}
                       />
+                    )}
+                    {e.answeredBy && (
+                      <p className="callout answering-for" role="note">
+                        You are answering for the patient as their {e.answeredBy}. Answer every question about the
+                        patient, not about yourself.
+                      </p>
                     )}
                     {e.question && e.questionSource?.section && (
                       <p className="section-label">{e.questionSource.section}</p>
@@ -649,6 +671,18 @@ export function EncounterPage({
                           />
                         </label>
                       )}
+                      {byFields && (
+                        <EntryFields
+                          fields={fields}
+                          entries={entries}
+                          hint={e.questionSource?.answerHint}
+                          onChange={setEntries}
+                          onOwnWords={() => {
+                            setAnswer('')
+                            setAnswerMode('text')
+                          }}
+                        />
+                      )}
                       <div
                         className="choices"
                         role="group"
@@ -683,10 +717,14 @@ export function EncounterPage({
                           (background || (e.demo && choices.length > 0) || !writeAnswer) && (
                             <button
                               type="button"
-                              aria-pressed={ownWords}
-                              className={ownWords ? 'chosen' : ''}
+                              aria-pressed={ownWords || byFields}
+                              className={ownWords || byFields ? 'chosen' : ''}
                               onClick={() => {
                                 if (!ownWords) setAnswer('')
+                                if (fields.length) {
+                                  setAnswerMode('fields')
+                                  return
+                                }
                                 setAnswerMode('text')
                                 textarea.current?.focus()
                               }}
@@ -696,7 +734,7 @@ export function EncounterPage({
                             </button>
                           )}
                       </div>
-                      {!e.demo && (
+                      {!e.demo && !patient && (
                         <VoiceInput
                           onUse={(value) => {
                             setAnswerMode('text')
@@ -759,7 +797,7 @@ export function EncounterPage({
                       <div className="actions">
                         <button
                           className="primary"
-                          disabled={busy || (!answer.trim() && !urgentNow)}
+                          disabled={busy || (byFields ? !entriesReady(fields, entries) : !answer.trim() && !urgentNow)}
                         >
                           {urgentNow && !answer.trim()
                             ? 'Save emergency warning'
@@ -789,7 +827,7 @@ export function EncounterPage({
                         )}
                       </div>
                     </form>
-                    {!activeWarnings.length && !e.scopeReason && !background && (
+                    {!activeWarnings.length && !e.scopeReason && !background && !patient && (
                         <ObservationPhotos
                           key={e.id}
                           e={e}
@@ -823,7 +861,20 @@ export function EncounterPage({
                   />
                 )}
                 <History
-                  assessmentRequest={assessmentRequest}
+                  patient={patient}
+                  assessmentRequest={
+                    patient ? (
+                      <div role="status">
+                        <h2>Thank you. Your history is saved.</h2>
+                        <p>
+                          Your clinician can now read it. Tell the front desk you have finished, and hand back the
+                          device if it is theirs. You can still correct an answer above before your visit.
+                        </p>
+                      </div>
+                    ) : (
+                      assessmentRequest
+                    )
+                  }
                   e={e}
                   busy={busy || !!e.pending}
                   onAction={act}
@@ -992,7 +1043,7 @@ export function EncounterPage({
                 </dd>
                 <dt>Model</dt>
                 <dd>{e.provider.model || 'Built-in synthetic case'}</dd>
-                {!e.demo && <EncounterUsage id={e.id} revision={e.revision} />}
+                {!e.demo && !patient && <EncounterUsage id={e.id} revision={e.revision} />}
                 <dt>History confirmation</dt>
                 <dd>
                   {e.confirmedRevision === e.historyRevision
@@ -1005,7 +1056,7 @@ export function EncounterPage({
                 Pause and return
               </button>
             </div>
-            <details className="manage">
+            <details className="manage" hidden={patient}>
               <summary>
                 Manage encounter <ChevronDown size={15} />
               </summary>

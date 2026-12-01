@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-const PathwayVersion = "adult-development-v6"
+const PathwayVersion = "development-v7"
 
 type pathwayDefinition struct {
 	id      string
@@ -15,18 +15,37 @@ type pathwayDefinition struct {
 	context []string
 	review  string
 	askAs   string
+	// audience is who the checklist is written for: "adult", "child" or
+	// "pregnancy". always marks a checklist that applies to every history of
+	// its audience, whatever words the concern uses.
+	audience string
+	always   bool
+}
+
+// audience is which set of checklists an encounter uses.
+func (e *Encounter) audience() string {
+	switch {
+	case e.PregnancyRelated:
+		return "pregnancy"
+	case e.Age < 18:
+		return "child"
+	}
+	return "adult"
 }
 
 func (e *Encounter) activePathways() []Pathway {
 	if e.ScopeReason != "" {
 		return nil
 	}
-	return matchPathways(e.Answers)
+	return matchPathways(e.Answers, e.audience())
 }
-func matchPathways(answers []Answer) []Pathway {
+func matchPathways(answers []Answer, audience string) []Pathway {
 	var out []Pathway
 	for _, p := range pathways {
-		found := false
+		if p.audience != audience {
+			continue
+		}
+		found := p.always
 		for _, a := range answers {
 			if !a.Active || a.SourceOutdated || a.Kind == "screen" || pastEvent(a) || systemSource(a.QuestionSource) != "" {
 				continue

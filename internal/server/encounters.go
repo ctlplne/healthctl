@@ -7,6 +7,7 @@ import (
 	"math"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -90,6 +91,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request, owner int) error
 	if err := s.Models.Validate(provider.Config(in.Disclosed)); err != nil {
 		return bad(err.Error())
 	}
+	in.Intake.Scope = s.Scope
 	e, err := clinical.New(token(16), in.Intake, in.Disclosed, s.Emergency)
 	if err != nil {
 		return bad(err.Error())
@@ -111,6 +113,10 @@ func (s *Server) action(w http.ResponseWriter, r *http.Request, owner int) error
 	}
 	if !requestID.MatchString(in.RequestID) || in.Revision <= 0 {
 		return bad("A revision and submission identifier are required.")
+	}
+	// A visit session may fill in and confirm its history, nothing else.
+	if c := callerOf(r.Context()); c.Role == rolePatient && !slices.Contains(patientActions, in.Action) {
+		return errForbidden
 	}
 	if in.Action == "change_provider" {
 		// Sending a history to a different destination needs a recent password.

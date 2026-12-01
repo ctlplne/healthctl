@@ -80,7 +80,7 @@ func relatedAnswer(a Answer) string {
 // appRecorded reports whether the app itself records this answer's findings,
 // so the model may not add its own.
 func appRecorded(a Answer) bool {
-	return tickedSystems(a) || relatedAnswer(a) != ""
+	return tickedSystems(a) || relatedAnswer(a) != "" || len(a.Entries) > 0
 }
 
 // recordRelated turns a plain yes or no into the finding the question names.

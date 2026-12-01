@@ -32,6 +32,11 @@ func sourceOf(a Answer) textSource {
 			return aboutFamily
 		}
 	}
+	// A relative or carer answering for the patient describes someone else:
+	// "he" and "she" are the patient, "I" and "my" are the carer.
+	if a.By != "" {
+		return fromWitness
+	}
 	return fromUser
 }
 

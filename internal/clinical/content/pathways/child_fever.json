@@ -1,0 +1,90 @@
+{
+  "id": "child_fever",
+  "label": "Fever in a child",
+  "order": 17,
+  "askAs": "the child's fever",
+  "audience": "child",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(fever|fevers|feverish|high temperature|a temperature|running a temperature|hot to touch|chills)\\b",
+  "interviewGuidance": [
+    "The patient is under 18 and a parent or carer may be answering. Establish the child's age in months or years if not given, how long the fever has lasted, any measured temperature, and how the child is feeding, drinking and behaving.",
+    "A fever in a baby under 3 months, or with drowsiness, a fit, a non-fading rash or trouble breathing, may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "severity",
+    "associated",
+    "exposure",
+    "tried",
+    "medicines"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "young",
+      "question": "Is the child under 3 months old?"
+    },
+    {
+      "key": "drowsy",
+      "question": "Is the child very drowsy, floppy or hard to wake, or has the child had a fit?"
+    },
+    {
+      "key": "rash",
+      "question": "Does the child have a rash that does not fade when pressed, or a stiff neck?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "drinking",
+      "question": "Is the child drinking or feeding less than half of usual?",
+      "finding": "Drinking or feeding less than half of usual"
+    },
+    {
+      "key": "urine",
+      "question": "Has the child passed less urine than usual, or had fewer wet nappies?",
+      "finding": "Passing less urine than usual"
+    },
+    {
+      "key": "breathing",
+      "question": "Does the child have a cough or fast breathing?",
+      "finding": "Cough or fast breathing"
+    },
+    {
+      "key": "gut",
+      "question": "Has the child had vomiting or diarrhea?",
+      "finding": "Vomiting or diarrhea"
+    },
+    {
+      "key": "ear",
+      "question": "Is the child pulling at an ear or complaining of ear or throat pain?",
+      "finding": "Ear or throat pain"
+    },
+    {
+      "key": "vaccines",
+      "question": "Are the child's vaccinations up to date?",
+      "finding": "Vaccinations up to date"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Serious infection in the blood",
+      "line": "A fever with drowsiness, fast breathing or a child who seems very unwell can be a serious infection. Seek emergency care if it happens."
+    },
+    {
+      "condition": "Meningitis",
+      "line": "Ask the clinician about meningitis if the fever comes with a stiff neck, a rash or unusual drowsiness."
+    },
+    {
+      "condition": "Malaria",
+      "line": "Ask the clinician whether a test for malaria is needed, especially after mosquito bites or travel."
+    },
+    {
+      "condition": "Dengue",
+      "line": "Ask the clinician whether dengue needs to be checked for, especially with body pain, a rash or any bleeding."
+    }
+  ]
+}

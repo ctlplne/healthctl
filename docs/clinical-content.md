@@ -4,7 +4,7 @@ Generated from `internal/clinical/content/pathways/`. Do not edit this page: cha
 
 Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. To record a review, set `review.status` to `reviewed` and fill in `reviewer` and `reviewedOn` in the file.
 
-Pathway version: `adult-development-v6`.
+Pathway version: `development-v7`.
 
 ## Nail changes
 
@@ -734,23 +734,213 @@ When a user has more than one concern, the app names this one as “your blood p
 
 `(?i)\b(high blood pressure|hypertension|blood pressure|bp)\b`
 
+## Fever in a child
+
+For patients under 18. Used only where the installation has switched on histories for children.
+
+File: `child_fever.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “the child's fever”, for example “When did the child's fever start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Is the child under 3 months old?
+- Is the child very drowsy, floppy or hard to wake, or has the child had a fit?
+- Does the child have a rash that does not fade when pressed, or a stiff neck?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Is the child drinking or feeding less than half of usual? Recorded as: Drinking or feeding less than half of usual.
+- Has the child passed less urine than usual, or had fewer wet nappies? Recorded as: Passing less urine than usual.
+- Does the child have a cough or fast breathing? Recorded as: Cough or fast breathing.
+- Has the child had vomiting or diarrhea? Recorded as: Vomiting or diarrhea.
+- Is the child pulling at an ear or complaining of ear or throat pain? Recorded as: Ear or throat pain.
+- Are the child's vaccinations up to date? Recorded as: Vaccinations up to date.
+
+**Dangerous causes the app tells the user to raise**
+
+- Serious infection in the blood: “A fever with drowsiness, fast breathing or a child who seems very unwell can be a serious infection. Seek emergency care if it happens.”
+- Meningitis: “Ask the clinician about meningitis if the fever comes with a stiff neck, a rash or unusual drowsiness.”
+- Malaria: “Ask the clinician whether a test for malaria is needed, especially after mosquito bites or travel.”
+- Dengue: “Ask the clinician whether dengue needs to be checked for, especially with body pain, a rash or any bleeding.”
+
+**Guidance given to the model for its own questions**
+
+- The patient is under 18 and a parent or carer may be answering. Establish the child's age in months or years if not given, how long the fever has lasted, any measured temperature, and how the child is feeding, drinking and behaving.
+- A fever in a baby under 3 months, or with drowsiness, a fit, a non-fading rash or trouble breathing, may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(fever|fevers|feverish|high temperature|a temperature|running a temperature|hot to touch|chills)\b`
+
+## Cough or breathing in a child
+
+For patients under 18. Used only where the installation has switched on histories for children.
+
+File: `child_breathing.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “the child's cough or breathing”, for example “When did the child's cough or breathing start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- What it feels like. Asked as: “How would you describe this in your own words?”
+- What brings it on or makes it worse. Asked as: “Does anything bring this on or make it worse?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Whether it has happened before. Asked as: “Have you had this before?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Is the child struggling to breathe, with the chest sucking in, grunting, or blue lips?
+- Is the child too breathless to feed or to speak?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Does the child have a fever? Recorded as: Fever.
+- Is the child feeding or drinking less than usual? Recorded as: Feeding or drinking less than usual.
+- Have you heard wheezing or a whistling sound when the child breathes? Recorded as: Wheezing.
+- Is the cough worse at night? Recorded as: Cough worse at night.
+- Did it start suddenly after the child choked on food or a small object? Recorded as: Sudden start after choking.
+- Has the child been in close contact with anyone who has tuberculosis? Recorded as: Close contact with tuberculosis.
+
+**Dangerous causes the app tells the user to raise**
+
+- Pneumonia: “Ask the clinician whether a chest infection such as pneumonia needs to be checked for, especially with fast breathing or fever.”
+- Tuberculosis: “Ask the clinician about tuberculosis if the cough has lasted more than two weeks or there has been close contact.”
+
+**Guidance given to the model for its own questions**
+
+- The patient is under 18 and a parent or carer may be answering. Establish how the child is breathing, feeding and sleeping, and whether the cough or noisy breathing started suddenly.
+- Struggling to breathe, blue lips or being too breathless to feed or speak may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(cough|coughing|breathless|breathing|wheez(?:e|ing)|noisy breathing|chest infection)\b`
+
+## Vomiting, diarrhea or tummy pain in a child
+
+For patients under 18. Used only where the installation has switched on histories for children.
+
+File: `child_gut.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “the child's vomiting, diarrhea or tummy pain”, for example “When did the child's vomiting, diarrhea or tummy pain start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- How often it happens. Asked as: “How often does this happen?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Where exactly it is. Asked as: “Where exactly do you notice this?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- Contact with illness or recent travel. Asked as: “Have you been around anyone with similar symptoms, or travelled recently?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Is the child very drowsy, with a dry mouth, no tears, or no urine for 8 hours?
+- Is there blood in the stool, green vomit, or a swollen and very painful belly?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Does the child have a fever? Recorded as: Fever.
+- Is the child able to keep fluids down? Recorded as: Able to keep fluids down.
+- Has the child passed less urine than usual, or had fewer wet nappies? Recorded as: Passing less urine than usual.
+- Is anyone else at home unwell with the same symptoms? Recorded as: Household contact with similar symptoms.
+- Does it hurt when the child passes urine? Recorded as: Painful urination.
+
+**Dangerous causes the app tells the user to raise**
+
+- Dehydration: “A child who is drowsy, has a dry mouth or passes no urine may be drying out. Seek urgent care if it happens.”
+- Appendicitis: “Ask the clinician whether appendicitis needs to be checked for, especially if the pain moves to the lower right side or gets worse.”
+- Bowel obstruction: “Green vomit or a swollen belly can be a blocked bowel. Seek urgent care if it happens.”
+
+**Guidance given to the model for its own questions**
+
+- The patient is under 18 and a parent or carer may be answering. Establish how often the child vomits or passes stool, what the child can keep down, and how much urine is passed.
+- Signs of drying out, blood in the stool, green vomit or a swollen painful belly may need an immediate interruption.
+
+**Words that select this checklist** (technical pattern)
+
+`(?i)\b(vomit\w*|throwing up|being sick|diarrh(?:ea|oea)|loose stools?|stomach|belly|tummy)\b`
+
+## Concern during pregnancy
+
+For concerns marked pregnancy-related at intake. Used only where the installation has switched on pregnancy-related histories. It applies to every such history.
+
+File: `pregnancy_concern.json`. Review: **development, not clinically reviewed**.
+
+When a user has more than one concern, the app names this one as “your concern in pregnancy”, for example “When did your concern in pregnancy start?”
+
+**Details the app requires before review**
+
+- When it started. Asked as: “When did this start?”
+- How it has changed since it started. Asked as: “How has this changed since it started?”
+- How much it affects daily life. Asked as: “How much is this affecting what you can usually do?”
+- Anything else noticed at the same time. Asked as: “Have you noticed anything else along with this?”
+- What has been tried so far. Asked as: “What have you tried for this so far?”
+- Any recent medicine change. Asked as: “Have you started, stopped or changed any medicine recently?”
+
+**Safety questions the app asks (a yes raises an urgent warning)**
+
+- Do you have heavy vaginal bleeding, or severe pain in your belly?
+- Do you have a severe headache with blurred vision, or sudden swelling of your face or hands?
+- Has your baby been moving less than usual?
+- Has your water broken, or are you having regular painful tightenings?
+
+**Related symptoms the app asks about, yes or no** (a yes is recorded as reported, a no as denied)
+
+- Do you know how many weeks pregnant you are? Recorded as: Knows the number of weeks of pregnancy.
+- Have you had any spotting or light bleeding? Recorded as: Spotting or light bleeding.
+- Have you had a fever? Recorded as: Fever.
+- Does it hurt or burn when you pass urine? Recorded as: Painful urination.
+- Are you vomiting so much that you cannot keep fluids down? Recorded as: Vomiting and unable to keep fluids down.
+- Have you had an antenatal check in this pregnancy? Recorded as: Antenatal check in this pregnancy.
+
+**Dangerous causes the app tells the user to raise**
+
+- Miscarriage or pregnancy outside the womb: “Bleeding or pain in early pregnancy needs to be checked the same day. Ask your clinician about it, and seek emergency care for heavy bleeding or severe pain.”
+- High blood pressure in pregnancy: “A severe headache, blurred vision or sudden swelling in pregnancy needs urgent care. Ask your clinician about it.”
+- Early labour: “Regular tightenings or waters breaking before 37 weeks needs urgent care. Ask your clinician about it.”
+
+**Guidance given to the model for its own questions**
+
+- The user marked this concern as related to pregnancy. Follow the user's account. Establish how many weeks pregnant they are if they know, what has changed and when. Do not guess the stage of pregnancy or the cause.
+- Heavy bleeding, severe abdominal pain, a severe headache with vision change or swelling, reduced movements of the baby, or waters breaking may need an immediate interruption.
+
 ## Background questions
 
-File: `background.json`, version `background-development-v1`. Review: **development, not clinically reviewed**.
+File: `background.json`, version `background-development-v3`. Review: **development, not clinically reviewed**.
 
 The app asks these in every guided history. Each can be answered with the listed "none" answer, in the user's own words, or skipped. Topics marked *full interview only* are left out of short, return, report-first and demonstration visits.
 
 **Medicines and allergies: What medicines or supplements do you take?**
 
-- Prompt shown with the answer box: “Give the name and, if you know them, the dose, how often you take it and since when. A name or what you take it for is enough to start.”
+- Prompt shown with the answer box: “Add each medicine or supplement with what you know about it. The name is enough to start.”
 - One-tap answer: “I take no medicines or supplements.”
 - Why the app says it asks: “What you take can change how we understand your symptoms.”
+- Each entry has separate fields: Name; Dose; How often; Since when; Missed doses. The app records each entry as a finding.
 
 **Medicines and allergies: What allergies do you know you have?**
 
-- Prompt shown with the answer box: “Say what caused the reaction and what happened, for example a rash, swelling or trouble breathing. Use the name you know.”
+- Prompt shown with the answer box: “Add each allergy with what happened. The name you know is enough to start.”
 - One-tap answer: “No known allergies.”
 - Why the app says it asks: “Knowing what has caused a reaction can help explain a new symptom.”
+- Each entry has separate fields: What you are allergic to; What happened. The app records each entry as a finding.
 
 **Past health: What ongoing health conditions do you have?**
 
@@ -801,6 +991,53 @@ The app asks these in every guided history. Each can be answered with the listed
 - One-tap answer: “I am not working and have not worked.”
 - Why the app says it asks: “Work can involve exposures or strain that explain a symptom.”
 
+**Past health: Which vaccinations have you had as an adult?** *(full interview only)*
+
+- Prompt shown with the answer box: “For example tetanus, hepatitis B, flu or COVID-19, with the year if you remember.”
+- One-tap answer: “I have had no vaccinations as an adult.”
+- Why the app says it asks: “Vaccinations change which infections are likely and which are due.”
+
+**Lifestyle: How would you describe what you usually eat?** *(full interview only)*
+
+- Prompt shown with the answer box: “For example vegetarian or not, meals a day, and anything you avoid.”
+- One-tap answer: “I have no particular diet.”
+- Why the app says it asks: “Diet can affect symptoms, blood sugar and blood pressure.”
+
+**Lifestyle: How have you been sleeping?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say roughly how many hours, and whether you wake often or feel rested.”
+- One-tap answer: “I sleep well.”
+- Why the app says it asks: “Sleep affects many symptoms and can be affected by them.”
+
+**Periods and pregnancy: Do questions about periods and pregnancy apply to you?** *(full interview only)*
+
+- Prompt shown with the answer box: “You can also skip this.”
+- One-tap answer: “No, they do not apply to me.”
+- Why the app says it asks: “The app does not know whether these apply, so it asks before going on. You can skip them.”
+- Other one-tap answers: Yes, they apply to me
+
+**Periods and pregnancy: When did your last period start, and are your periods regular?** *(full interview only)*
+
+- Prompt shown with the answer box: “An approximate date is fine. Say if they are heavy or painful.”
+- One-tap answer: “I no longer have periods.”
+- Why the app says it asks: “The timing of periods matters for several symptoms and for some tests and medicines.”
+- Asked only after “Yes, they apply to me” to the question about whether these apply.
+
+**Periods and pregnancy: How many times have you been pregnant, and how many births have you had?** *(full interview only)*
+
+- Prompt shown with the answer box: “Include miscarriages or other losses only if you wish to.”
+- One-tap answer: “I have never been pregnant.”
+- Why the app says it asks: “Past pregnancies and births are part of a full history.”
+- Asked only after “Yes, they apply to me” to the question about whether these apply.
+
+**Periods and pregnancy: Could you be pregnant now?** *(full interview only)*
+
+- Prompt shown with the answer box: “Say what you know.”
+- One-tap answer: “No, I could not be pregnant.”
+- Why the app says it asks: “A possible pregnancy changes which tests and medicines are suitable.”
+- Other one-tap answers: Yes, I could be pregnant; I am pregnant
+- Asked only after “Yes, they apply to me” to the question about whether these apply.
+
 ## Review of systems
 
 File: `background.json`. Review: **development, not clinically reviewed**.
@@ -843,7 +1080,7 @@ The app writes these questions itself. “{topic}” is replaced by “this” o
 
 ## Condition list
 
-File: `conditions.json`, version `development-2`. Review: **development, not clinically reviewed**.
+File: `conditions.json`, version `development-3`. Review: **development, not clinically reviewed**.
 
 A topic whose name is on this list is shown with this name and description. Any other name is labelled as the model's own suggestion.
 
@@ -914,6 +1151,9 @@ A topic whose name is on this list is shown with this name and description. Any 
 - **Low blood sugar** (Hypoglycemia): Blood sugar that is too low, which can cause shaking, sweating or confusion. Also recognized as: hypoglycaemia; hypo.
 - **High blood pressure** (Hypertension): Blood pressure that stays higher than it should.
 - **Dangerously high blood pressure** (Hypertensive emergency): Very high blood pressure with symptoms, which needs emergency care. Also recognized as: hypertensive crisis.
+- **Miscarriage or pregnancy outside the womb** (Early pregnancy loss or ectopic pregnancy): Bleeding or pain in early pregnancy from a pregnancy that is ending or growing outside the womb, which needs urgent care. Also recognized as: miscarriage; ectopic pregnancy.
+- **High blood pressure in pregnancy** (Pre-eclampsia): A condition of pregnancy with high blood pressure that can cause headache, swelling and vision changes, and needs urgent care. Also recognized as: preeclampsia; eclampsia.
+- **Early labour** (Preterm labour): Labour that starts before 37 weeks of pregnancy. Also recognized as: preterm labor; premature labour.
 
 ## Symptom vocabulary
 

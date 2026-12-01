@@ -50,7 +50,19 @@ type Intake struct {
 	Background       string `json:"background"`
 	PregnancyRelated bool   `json:"pregnancyRelated"`
 	UrgentNow        bool   `json:"urgentNow"`
-	NoticeVersion    string `json:"noticeVersion"`
+	NoticeVersion    string `json:"noticeVersion"` // AnsweredBy says who is answering when it is not the patient, for
+	// example "daughter". Empty means the patient answers for themselves.
+	AnsweredBy string `json:"answeredBy,omitempty"`
+	// Scope is set by the installation, never by the person at intake.
+	Scope ScopeSettings `json:"-"`
+}
+
+// ScopeSettings are the interview paths an installation has switched on.
+// Both are off unless the operator sets them: the child and pregnancy
+// checklists are development content that needs clinical sign-off.
+type ScopeSettings struct {
+	Children  bool `json:"children,omitempty"`
+	Pregnancy bool `json:"pregnancy,omitempty"`
 }
 
 // AssessmentNotice is separate from the notice accepted at intake. Change its
@@ -109,22 +121,28 @@ type Command struct {
 	Provider             ProviderRef `json:"provider"`
 	ConfirmedDestination bool        `json:"confirmedDestination"`
 	StabilityCheck       bool        `json:"stabilityCheck,omitempty"`
+	// Entries answer a background question that has separate fields.
+	Entries []map[string]string `json:"entries,omitempty"`
 }
 
 type Answer struct {
-	Detail         *VisitDetail    `json:"detail,omitempty"`
-	Disposition    string          `json:"disposition,omitempty"`
-	SourceOutdated bool            `json:"sourceOutdated,omitempty"`
-	EventDate      string          `json:"eventDate,omitempty"`
-	QuestionSource *QuestionSource `json:"questionSource,omitempty"`
-	ReviewIDs      []string        `json:"reviewIds,omitempty"`
-	ID             string          `json:"id"`
-	Kind           string          `json:"kind"`
-	Question       string          `json:"question"`
-	Text           string          `json:"text"`
-	Active         bool            `json:"active"`
-	Supersedes     string          `json:"supersedes,omitempty"`
-	CreatedAt      time.Time       `json:"createdAt"`
+	// By is the relative or carer who gave this answer for the patient.
+	By string `json:"by,omitempty"`
+	// Entries are the separate fields of a structured background answer.
+	Entries        []map[string]string `json:"entries,omitempty"`
+	Detail         *VisitDetail        `json:"detail,omitempty"`
+	Disposition    string              `json:"disposition,omitempty"`
+	SourceOutdated bool                `json:"sourceOutdated,omitempty"`
+	EventDate      string              `json:"eventDate,omitempty"`
+	QuestionSource *QuestionSource     `json:"questionSource,omitempty"`
+	ReviewIDs      []string            `json:"reviewIds,omitempty"`
+	ID             string              `json:"id"`
+	Kind           string              `json:"kind"`
+	Question       string              `json:"question"`
+	Text           string              `json:"text"`
+	Active         bool                `json:"active"`
+	Supersedes     string              `json:"supersedes,omitempty"`
+	CreatedAt      time.Time           `json:"createdAt"`
 }
 
 type Evidence struct {
@@ -329,6 +347,10 @@ type Encounter struct {
 
 // EncounterIdentity is who the encounter is for and how it was set up.
 type EncounterIdentity struct {
+	// AnsweredBy is the relative or carer answering for the patient, if any.
+	AnsweredBy string `json:"answeredBy,omitempty"`
+	// Scope records which optional interview paths were on at intake.
+	Scope            ScopeSettings    `json:"scope,omitzero"`
 	ID               string           `json:"id"`
 	Concern          string           `json:"concern"`
 	Age              int              `json:"age"`

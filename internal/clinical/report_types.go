@@ -78,14 +78,16 @@ type QuestionSource struct {
 	// Section names the part of the history an app question belongs to.
 	Section string `json:"section,omitempty"`
 	// Multiple lets the user tick several of the choices in one answer.
-	Multiple   bool   `json:"multiple,omitempty"`
-	DocumentID string `json:"documentId,omitempty"`
-	RowID      string `json:"rowId,omitempty"`
-	ReviewID   string `json:"reviewId,omitempty"`
-	Reason     string `json:"reason"`
-	Pathway    string `json:"pathway,omitempty"`
-	Key        string `json:"key,omitempty"`
-	Topic      string `json:"topic,omitempty"`
+	Multiple bool `json:"multiple,omitempty"`
+	// Fields give each entry of the answer separate fields.
+	Fields     []EntryField `json:"fields,omitempty"`
+	DocumentID string       `json:"documentId,omitempty"`
+	RowID      string       `json:"rowId,omitempty"`
+	ReviewID   string       `json:"reviewId,omitempty"`
+	Reason     string       `json:"reason"`
+	Pathway    string       `json:"pathway,omitempty"`
+	Key        string       `json:"key,omitempty"`
+	Topic      string       `json:"topic,omitempty"`
 	// ModelNote keeps the model's own note about a question it proposed. The
 	// app writes Reason; the note is shown only as a labeled model suggestion.
 	ModelNote string `json:"modelNote,omitempty"`

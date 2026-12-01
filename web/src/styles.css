@@ -2315,3 +2315,18 @@ pre {
 .completeness thead th {
   font-weight: 600;
 }
+
+.entry-fields fieldset {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+}
+.entry-fields label {
+  display: block;
+  margin: 0.35rem 0;
+}
+.entry-fields input {
+  display: block;
+  width: 100%;
+}

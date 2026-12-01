@@ -33,23 +33,17 @@ func (s *Server) identity(r *http.Request) (int, string, error) {
 
 // identityAt also returns when the password was last entered. A session idle
 // for longer than the idle limit has ended.
+// Only the owner's own session counts here: a staff, clinician or patient
+// session is never the owner. Routes use who and permit instead.
 func (s *Server) identityAt(r *http.Request) (int, string, time.Time, error) {
-	c, err := r.Cookie(sessionCookie)
-	if err != nil || len(c.Value) != 64 {
-		return 0, "", time.Time{}, nil
+	c, err := s.who(r)
+	if err != nil || c.Role != roleOwner {
+		return 0, "", time.Time{}, err
 	}
-	digest := sha256.Sum256([]byte(c.Value))
-	var owner int
-	var authenticated time.Time
-	err = s.Store.DB.QueryRowContext(r.Context(), `UPDATE sessions SET last_seen=now() WHERE digest=$1 AND expires_at>now() AND last_seen>now()-make_interval(secs => $2)
-		RETURNING owner_id, authenticated_at`, digest[:], idleLimit().Seconds()).Scan(&owner, &authenticated)
-	if errors.Is(err, sql.ErrNoRows) {
-		return 0, "", time.Time{}, nil
-	}
-	return owner, c.Value, authenticated, err
+	return c.Owner, c.raw, c.authenticated, nil
 }
 func (s *Server) session(w http.ResponseWriter, r *http.Request, _ int) error {
-	owner, raw, err := s.identity(r)
+	c, err := s.who(r)
 	if err != nil {
 		return err
 	}
@@ -57,15 +51,25 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request, _ int) error {
 	if err = s.Store.DB.QueryRowContext(r.Context(), "SELECT NOT EXISTS(SELECT 1 FROM owners)").Scan(&setup); err != nil {
 		return err
 	}
-	s.emitSession(w, setup, owner, raw)
+	s.emitCaller(w, setup, c)
 	return nil
 }
-func (s *Server) emitSession(w http.ResponseWriter, setup bool, owner int, raw string) {
+
+// emitCaller describes the session to the app, including who is signed in.
+func (s *Server) emitCaller(w http.ResponseWriter, setup bool, c signedIn) {
 	t := ""
-	if owner != 0 {
-		t = csrf(raw)
+	if c.Owner != 0 {
+		t = csrf(c.raw)
 	}
-	emit(w, 200, object{"setupRequired": setup, "setupCodeRequired": setup && s.setupCodeRequired(), "authenticated": owner != 0, "csrf": t, "displayName": s.Name, "notice": clinical.Notice, "noticeVersion": clinical.NoticeVersion, "assessmentNotice": clinical.AssessmentNotice, "modelGuidance": clinical.ModelGuidance(), "emergency": s.Emergency})
+	emit(w, 200, object{"setupRequired": setup, "setupCodeRequired": setup && s.setupCodeRequired(), "authenticated": c.Owner != 0, "csrf": t, "displayName": s.Name, "notice": clinical.Notice, "noticeVersion": clinical.NoticeVersion, "assessmentNotice": clinical.AssessmentNotice, "modelGuidance": clinical.ModelGuidance(), "emergency": s.Emergency,
+		"role": c.Role, "accountName": c.Name, "clinicMode": s.ClinicMode})
+}
+func (s *Server) emitSession(w http.ResponseWriter, setup bool, owner int, raw string) {
+	c := signedIn{Owner: owner, raw: raw}
+	if owner != 0 {
+		c.Role = roleOwner
+	}
+	s.emitCaller(w, setup, c)
 }
 func (s *Server) setCookie(w http.ResponseWriter, raw string, maxAge int) {
 	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: raw, Path: "/", MaxAge: maxAge, HttpOnly: true, SameSite: http.SameSiteStrictMode, Secure: s.Secure})
@@ -148,8 +152,17 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, _ int) error {
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
+	account := 0
 	if owner == 0 || bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || strings.TrimSpace(in.Username) != name {
-		return problem{401, "The username or password did not match."}
+		// Not the owner: in clinic mode it may be a staff or clinician account.
+		clinicOwner, id, ok, err := s.clinicLogin(r.Context(), strings.TrimSpace(in.Username), in.Password)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return problem{401, "The username or password did not match."}
+		}
+		owner, account = clinicOwner, id
 	}
 	tx, err := s.Store.DB.BeginTx(r.Context(), nil)
 	if err != nil {
@@ -163,7 +176,36 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, _ int) error {
 	if _, err = tx.ExecContext(r.Context(), "DELETE FROM login_attempts WHERE client=$1", client); err != nil {
 		return err
 	}
+	if account != 0 {
+		return s.finishClinicLogin(w, r, tx, owner, account)
+	}
 	return s.finishLogin(w, r, tx, owner)
+}
+
+// finishClinicLogin starts a session for a staff or clinician account.
+func (s *Server) finishClinicLogin(w http.ResponseWriter, r *http.Request, tx *sql.Tx, owner, account int) error {
+	raw := token(32)
+	digest := sha256.Sum256([]byte(raw))
+	if _, err := tx.ExecContext(r.Context(), "DELETE FROM sessions WHERE expires_at<=now()"); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(r.Context(), "INSERT INTO sessions(digest,owner_id,expires_at,account_id) VALUES($1,$2,now()+interval '12 hours',$3)", digest[:], owner, account); err != nil {
+		return err
+	}
+	var c signedIn
+	if err := tx.QueryRowContext(r.Context(), "SELECT role,display_name FROM clinic_accounts WHERE id=$1", account).Scan(&c.Role, &c.Name); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	c.Owner, c.Account, c.raw = owner, account, raw
+	if err := s.audit(r.Context(), c, "signed_in", "", ""); err != nil {
+		return err
+	}
+	s.setCookie(w, raw, int(SessionLife.Seconds()))
+	s.emitCaller(w, false, c)
+	return nil
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request, owner int) error {
 	c, err := r.Cookie(sessionCookie)

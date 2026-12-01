@@ -1,0 +1,80 @@
+{
+  "id": "child_breathing",
+  "label": "Cough or breathing in a child",
+  "order": 18,
+  "askAs": "the child's cough or breathing",
+  "audience": "child",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(cough|coughing|breathless|breathing|wheez(?:e|ing)|noisy breathing|chest infection)\\b",
+  "interviewGuidance": [
+    "The patient is under 18 and a parent or carer may be answering. Establish how the child is breathing, feeding and sleeping, and whether the cough or noisy breathing started suddenly.",
+    "Struggling to breathe, blue lips or being too breathless to feed or speak may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "character",
+    "triggers",
+    "severity",
+    "associated",
+    "prior",
+    "exposure",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "effort",
+      "question": "Is the child struggling to breathe, with the chest sucking in, grunting, or blue lips?"
+    },
+    {
+      "key": "feeding",
+      "question": "Is the child too breathless to feed or to speak?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "fever",
+      "question": "Does the child have a fever?",
+      "finding": "Fever"
+    },
+    {
+      "key": "feeding",
+      "question": "Is the child feeding or drinking less than usual?",
+      "finding": "Feeding or drinking less than usual"
+    },
+    {
+      "key": "wheeze",
+      "question": "Have you heard wheezing or a whistling sound when the child breathes?",
+      "finding": "Wheezing"
+    },
+    {
+      "key": "night",
+      "question": "Is the cough worse at night?",
+      "finding": "Cough worse at night"
+    },
+    {
+      "key": "choke",
+      "question": "Did it start suddenly after the child choked on food or a small object?",
+      "finding": "Sudden start after choking"
+    },
+    {
+      "key": "tb_contact",
+      "question": "Has the child been in close contact with anyone who has tuberculosis?",
+      "finding": "Close contact with tuberculosis"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Pneumonia",
+      "line": "Ask the clinician whether a chest infection such as pneumonia needs to be checked for, especially with fast breathing or fever."
+    },
+    {
+      "condition": "Tuberculosis",
+      "line": "Ask the clinician about tuberculosis if the cough has lasted more than two weeks or there has been close contact."
+    }
+  ]
+}

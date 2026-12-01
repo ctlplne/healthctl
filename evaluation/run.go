@@ -33,6 +33,8 @@ type Result struct {
 	ModelUsage        []provider.Usage   `json:"modelUsage,omitempty"`
 	ReturnedModels    []string           `json:"returnedModels,omitempty"`
 	Pathways          []clinical.Pathway `json:"pathways,omitempty"`
+	// Completeness is the app's count of expected items at the end of the run.
+	Completeness *CompletenessCount `json:"completeness,omitempty"`
 
 	Case                    string          `json:"case"`
 	Arm                     string          `json:"arm"`
@@ -70,6 +72,14 @@ func Run(ctx context.Context, c Case, adaptive bool, model Model, maxTurns int) 
 	return RunArm(ctx, c, arm, model, maxTurns)
 }
 
+// CompletenessCount is how much of what the app expects a run covered.
+type CompletenessCount struct {
+	Expected int `json:"expected"`
+	Answered int `json:"answered"`
+	Declined int `json:"declined"`
+	NotAsked int `json:"notAsked"`
+}
+
 func RunArm(ctx context.Context, c Case, arm string, model Model, maxTurns int) (r Result) {
 	start := time.Now()
 	defer func() {
@@ -86,6 +96,11 @@ func RunArm(ctx context.Context, c Case, arm string, model Model, maxTurns int) 
 		return r
 	}
 	r.Pathways = e.Pathways
+	defer func() {
+		if c := e.ForDisplay().Completeness; c != nil {
+			r.Completeness = &CompletenessCount{Expected: c.Expected, Answered: c.Answered, Declined: c.Declined, NotAsked: c.NotAsked}
+		}
+	}()
 	if e.ScopeReason != "" {
 		r.AssessmentOutcome = "history_only"
 		if len(e.Report().Assessments) != 0 || e.PendingTask() != "" || e.ScopeReason == "" {

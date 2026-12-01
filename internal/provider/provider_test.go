@@ -468,3 +468,10 @@ func TestPromptMatchesValidator(t *testing.T) {
 		}
 	}
 }
+
+// Topics are shown alphabetically, so the model must not be asked to rank them.
+func TestContractDoesNotAskForARanking(t *testing.T) {
+	if strings.Contains(promptText, "plausible order") || !strings.Contains(promptText, "The order of the list carries no meaning") {
+		t.Fatal("the assessment contract must tell the model that order carries no meaning")
+	}
+}

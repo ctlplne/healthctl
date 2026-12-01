@@ -48,6 +48,7 @@ export type Outcome = {
   assessmentVersion: number
   createdAt: string
 }
+export type EntryField = { id: string; label: string; required: boolean }
 export type QuestionsSource = {
   key?: string
   entryLabel?: string
@@ -56,6 +57,8 @@ export type QuestionsSource = {
   section?: string
   // The user can tick several choices; the last choice is "none of these".
   multiple?: boolean
+  // Each entry of the answer has these separate fields.
+  fields?: EntryField[]
   documentId: string
   rowId: string
   reviewId: string

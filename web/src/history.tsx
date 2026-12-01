@@ -257,6 +257,7 @@ export function AssessmentRequest({ notice, retry, busy, onAction, onOpenReport 
 
 export function History({
   assessmentRequest,
+  patient,
   e,
   busy,
   onAction,
@@ -265,6 +266,7 @@ export function History({
 }: {
   e: Encounter
   assessmentRequest: ReactNode
+  patient?: boolean
   onSource?: (f: Fact) => void
   focusFact?: string
   busy: boolean
@@ -470,7 +472,7 @@ export function History({
       {!e.scopeReason && <Gaps gaps={e.gaps || []} />}
       {!e.scopeReason && (
         <section className="panel confirm-panel">
-          {e.provider.kind === 'chatgpt' && <PlanUsage />}
+          {e.provider.kind === 'chatgpt' && !patient && <PlanUsage />}
           {e.confirmedRevision !== e.historyRevision && !e.pending && safetyCheckDue(e, 'review') ? (
             <SafetyNet
               point="review"

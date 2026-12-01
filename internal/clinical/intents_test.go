@@ -1,6 +1,7 @@
 package clinical
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -147,13 +148,33 @@ func TestRedFlagCoverage(t *testing.T) {
 		"back_pain": "My back hurts.", "urinary": "It burns when I pee.", "skin_rash": "I have a rash on my arm.",
 		"fatigue": "I feel tired all the time.", "diabetes_followup": "I am here about my diabetes.", "blood_pressure_followup": "I am here about my high blood pressure.",
 	}
+	// Child and pregnancy checklists need their audience and the setting on.
+	special := map[string]Intake{
+		"child_fever":       {Age: 6, Concern: "She has had a fever.", AnsweredBy: "mother", Scope: ScopeSettings{Children: true}},
+		"child_breathing":   {Age: 6, Concern: "She has a cough.", AnsweredBy: "mother", Scope: ScopeSettings{Children: true}},
+		"child_gut":         {Age: 6, Concern: "She keeps vomiting.", AnsweredBy: "mother", Scope: ScopeSettings{Children: true}},
+		"pregnancy_concern": {Age: 29, Concern: "I feel more tired than usual.", PregnancyRelated: true, Scope: ScopeSettings{Pregnancy: true}},
+	}
 	for pathway, flags := range redFlags {
 		concern, ok := concerns[pathway]
-		if !ok {
+		in, isSpecial := special[pathway]
+		if !ok && !isSpecial {
 			t.Fatalf("no test concern for %s", pathway)
 		}
 		for i := range flags {
-			e := guided(t, concern)
+			e := guided(t, concern+"x")
+			if isSpecial {
+				in.GuidedHistory, in.NoticeVersion = true, NoticeVersion
+				var err error
+				if e, err = New("synthetic", in, ProviderRef{Kind: "compatible"}, ""); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				e = guided(t, concern)
+			}
+			if !slices.ContainsFunc(e.Pathways, func(p Pathway) bool { return p.ID == pathway }) {
+				t.Fatalf("%s: the test concern did not select its checklist: %+v", pathway, e.Pathways)
+			}
 			if e.hasAnyWarning() {
 				// A concern that already warns is interrupted before any red flag.
 				continue

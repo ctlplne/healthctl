@@ -1,0 +1,78 @@
+{
+  "id": "child_gut",
+  "label": "Vomiting, diarrhea or tummy pain in a child",
+  "order": 19,
+  "askAs": "the child's vomiting, diarrhea or tummy pain",
+  "audience": "child",
+  "review": {
+    "status": "development",
+    "reviewer": "",
+    "reviewedOn": ""
+  },
+  "recognizedBy": "(?i)\\b(vomit\\w*|throwing up|being sick|diarrh(?:ea|oea)|loose stools?|stomach|belly|tummy)\\b",
+  "interviewGuidance": [
+    "The patient is under 18 and a parent or carer may be answering. Establish how often the child vomits or passes stool, what the child can keep down, and how much urine is passed.",
+    "Signs of drying out, blood in the stool, green vomit or a swollen painful belly may need an immediate interruption."
+  ],
+  "requiredDetails": [
+    "onset",
+    "course",
+    "frequency",
+    "severity",
+    "location",
+    "associated",
+    "exposure",
+    "tried"
+  ],
+  "safetyQuestions": [
+    {
+      "key": "dry",
+      "question": "Is the child very drowsy, with a dry mouth, no tears, or no urine for 8 hours?"
+    },
+    {
+      "key": "surgical",
+      "question": "Is there blood in the stool, green vomit, or a swollen and very painful belly?"
+    }
+  ],
+  "relatedQuestions": [
+    {
+      "key": "fever",
+      "question": "Does the child have a fever?",
+      "finding": "Fever"
+    },
+    {
+      "key": "fluids",
+      "question": "Is the child able to keep fluids down?",
+      "finding": "Able to keep fluids down"
+    },
+    {
+      "key": "urine",
+      "question": "Has the child passed less urine than usual, or had fewer wet nappies?",
+      "finding": "Passing less urine than usual"
+    },
+    {
+      "key": "others",
+      "question": "Is anyone else at home unwell with the same symptoms?",
+      "finding": "Household contact with similar symptoms"
+    },
+    {
+      "key": "pee",
+      "question": "Does it hurt when the child passes urine?",
+      "finding": "Painful urination"
+    }
+  ],
+  "dangerousCauses": [
+    {
+      "condition": "Dehydration",
+      "line": "A child who is drowsy, has a dry mouth or passes no urine may be drying out. Seek urgent care if it happens."
+    },
+    {
+      "condition": "Appendicitis",
+      "line": "Ask the clinician whether appendicitis needs to be checked for, especially if the pain moves to the lower right side or gets worse."
+    },
+    {
+      "condition": "Bowel obstruction",
+      "line": "Green vomit or a swollen belly can be a blocked bowel. Seek urgent care if it happens."
+    }
+  ]
+}

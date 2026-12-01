@@ -46,7 +46,7 @@ func (e *Encounter) inputHistory(task string) Input {
 		}
 	}
 	if e.ScopeReason == "" {
-		in.Pathways = matchPathways(in.Answers)
+		in.Pathways = matchPathways(in.Answers, e.audience())
 	}
 	shownFacts := map[string]bool{}
 	for _, f := range e.Facts {

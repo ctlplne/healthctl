@@ -26,6 +26,9 @@ func (e *Encounter) touch() {
 func (e *Encounter) PendingTask() string { return e.Pending }
 
 func New(encounterID string, intake Intake, provider ProviderRef, emergency string) (*Encounter, error) {
+	if len(intake.AnsweredBy) > 80 || strings.ContainsAny(intake.AnsweredBy, "\n\r") {
+		return nil, errors.New("Say who is answering in a few words, for example “daughter”")
+	}
 	if len(intake.Agenda) > 600 || intake.Age < 1 || intake.Age > 125 || !validText(intake.Concern, 4000) || len(intake.Background) > 4000 || intake.NoticeVersion != NoticeVersion {
 		return nil, errors.New("Enter an age from 1 to 125, a chief concern and acknowledge the current notice")
 	}
@@ -35,6 +38,7 @@ func New(encounterID string, intake Intake, provider ProviderRef, emergency stri
 			DemoPractice: intake.DemoPractice && provider.Kind == "demo" && !intake.ReportFirst,
 			Agenda:       strings.TrimSpace(intake.Agenda), ID: encounterID, Concern: strings.TrimSpace(intake.Concern), Background: strings.TrimSpace(intake.Background),
 			Age: intake.Age, PregnancyRelated: intake.PregnancyRelated,
+			AnsweredBy: strings.TrimSpace(intake.AnsweredBy), Scope: intake.Scope,
 			Provider: provider, Demo: provider.Kind == "demo", CreatedAt: time.Now().UTC(),
 			Notice: Notice, NoticeVersion: NoticeVersion, ReviewStatus: ReviewStatus,
 			IntakeHistory:   []IntakeRevision{{Age: intake.Age, PregnancyRelated: intake.PregnancyRelated, HistoryRevision: 1}},
@@ -78,6 +82,9 @@ func (e *Encounter) appendAnswer(kind, question, text, supersedes, emergency str
 
 func (e *Encounter) appendDatedAnswer(kind, question, text, supersedes, eventDate, emergency string) Answer {
 	a := Answer{EventDate: eventDate, ID: id("a", len(e.Answers)), Kind: kind, Question: question, Text: text, Active: true, Supersedes: supersedes, CreatedAt: time.Now().UTC()}
+	if kind != "witness" {
+		a.By = e.AnsweredBy
+	}
 	if kind == "reply" {
 		a.Disposition = responseDisposition(text, question)
 	}
@@ -91,9 +98,9 @@ func (e *Encounter) appendDatedAnswer(kind, question, text, supersedes, eventDat
 func (e *Encounter) setScope() {
 	e.ScopeReason = ""
 	switch {
-	case e.Age < 18:
+	case e.Age < 18 && !e.Scope.Children:
 		e.ScopeReason = "This interview covers adults aged 18 and older. You can save or export the reported history."
-	case e.PregnancyRelated:
+	case e.PregnancyRelated && !e.Scope.Pregnancy:
 		e.ScopeReason = "This interview does not cover pregnancy-related concerns. You can save or export the reported history."
 	}
 }
@@ -162,6 +169,10 @@ func (e *Encounter) recordFindingAt(f FindingProposal, source, supersedes string
 		if old.Active && old.FindingProposal == f {
 			return
 		}
+	}
+	// What a relative or carer says about the patient is a witness's account.
+	if a := e.answer(f.AnswerID); source == "patient_answer" && a != nil && a.By != "" {
+		source = "witness_observation"
 	}
 	fact := Fact{
 		FindingProposal: f, ID: id("f", len(e.Facts)), HistoryRevision: e.HistoryRevision,
@@ -428,6 +439,17 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 	source, deps := e.QuestionSource, e.QuestionReviewIDs
 	date := ""
 	text := strings.TrimSpace(c.Text)
+	var entryTopic *backgroundTopic
+	if len(c.Entries) > 0 {
+		if c.Action != "answer" || text != "" {
+			return errors.New("Send either separate fields or your own words, not both")
+		}
+		t, composed, err := e.entriesText(c.Entries)
+		if err != nil {
+			return err
+		}
+		entryTopic, text = &t, composed
+	}
 	if question == "" {
 		question = "What would you like to add?"
 	}
@@ -493,6 +515,9 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 	}
 	ticked := kind == "reply" && e.recordSystems(e.Answers[len(e.Answers)-1])
 	answered := kind == "reply" && e.recordRelated(e.Answers[len(e.Answers)-1])
+	if entryTopic != nil {
+		e.recordEntries(*entryTopic, c.Entries)
+	}
 	switch kind {
 	case "concern":
 		e.Concern = a.Text
@@ -505,6 +530,10 @@ func (e *Encounter) applyAnswer(c Command, emergency string) error {
 	e.rebuildContradictions()
 	e.routeInterview()
 	if c.Action == "answer" && !e.Focused && source != nil && source.Key == "background" && a.Disposition != "provided" && e.Pending == "interview" {
+		e.askNextBackground()
+	}
+	// The app records structured entries itself, so the next topic follows.
+	if entryTopic != nil && !e.Focused && e.Pending == "interview" {
 		e.askNextBackground()
 	}
 	// A plain answer to one of the app's own questions needs no model call

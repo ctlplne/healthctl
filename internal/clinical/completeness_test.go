@@ -26,8 +26,8 @@ func TestCompletenessCountsEveryExpectedItem(t *testing.T) {
 	if details.Expected != len(completeness["headache"]) || safety.Expected != len(redFlags["headache"]) {
 		t.Fatalf("expected items must match the checklist: %+v %+v", details, safety)
 	}
-	if got := section(t, c, "Background").Expected; got != len(backgroundTopics) {
-		t.Fatalf("background expects %d topics, want %d", got, len(backgroundTopics))
+	if got := section(t, c, "Background").Expected; got != len(openTopics()) {
+		t.Fatalf("background expects %d topics, want %d", got, len(openTopics()))
 	}
 	if got := section(t, c, "Other symptoms").Expected; got != len(bodySystems) {
 		t.Fatalf("other symptoms expects %d systems, want %d", got, len(bodySystems))

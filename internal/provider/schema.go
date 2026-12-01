@@ -16,7 +16,7 @@ import (
 //go:embed contracts/proposal-v1.schema.json
 var proposalSchema json.RawMessage
 
-//go:embed contracts/clinical-v9.txt
+//go:embed contracts/clinical-v10.txt
 var promptText string
 
 // instructions states the contract limits from the same constants the validator uses.

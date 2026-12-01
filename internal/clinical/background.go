@@ -1,10 +1,12 @@
 package clinical
 
 import (
+	"errors"
 	"fmt"
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 // A background topic is one routine question the app asks in every guided
@@ -18,6 +20,54 @@ type backgroundTopic struct {
 	extended bool
 	// family topics are about relatives: answers are read as someone else's.
 	family bool
+	// choices are one-tap answers besides "none"; the first one opens the
+	// topics that require this one.
+	choices []string
+	// requires names the topic whose first choice opens this one.
+	requires string
+	// fields give each entry separate fields; findingPrefix starts its finding.
+	fields        []EntryField
+	findingPrefix string
+	// minAge leaves the topic out for younger patients.
+	minAge int
+}
+
+// EntryField is one field of a structured background entry.
+type EntryField struct {
+	ID       string `json:"id"`
+	Label    string `json:"label"`
+	Required bool   `json:"required"`
+}
+
+func backgroundByID(id string) *backgroundTopic {
+	for i := range backgroundTopics {
+		if backgroundTopics[i].id == id {
+			return &backgroundTopics[i]
+		}
+	}
+	return nil
+}
+
+// applies reports whether this visit asks a topic: an extended topic needs a
+// full interview, and a topic that requires another needs that one's first
+// choice ("Yes, they apply to me").
+func (e *Encounter) applies(t backgroundTopic, full bool) bool {
+	if t.extended && !full || e.Age < t.minAge {
+		return false
+	}
+	if t.requires == "" {
+		return true
+	}
+	gate := backgroundByID(t.requires)
+	if gate == nil || len(gate.choices) == 0 {
+		return false
+	}
+	for i := len(e.Answers) - 1; i >= 0; i-- {
+		if a := e.Answers[i]; a.Active && !a.SourceOutdated && a.Kind == "reply" && gate.matches(a.Question) {
+			return a.Text == gate.choices[0]
+		}
+	}
+	return false
 }
 
 // subject is whose history an answer to this topic describes.
@@ -75,7 +125,7 @@ func (e *Encounter) remainingBackground() []backgroundTopic {
 	allowed := e.disclosed()
 	full := e.appInterview()
 	for _, topic := range backgroundTopics {
-		if topic.extended && !full {
+		if !e.applies(topic, full) {
 			continue
 		}
 		addressed := slices.ContainsFunc(e.Answers, func(a Answer) bool {
@@ -99,7 +149,7 @@ func (e *Encounter) backgroundSection(t backgroundTopic) string {
 	full := e.appInterview()
 	at, total := 0, 0
 	for _, topic := range backgroundTopics {
-		if topic.extended && !full {
+		if !e.applies(topic, full) {
 			continue
 		}
 		total++
@@ -116,8 +166,8 @@ func (e *Encounter) backgroundSection(t backgroundTopic) string {
 func (e *Encounter) askBackground(t backgroundTopic) {
 	e.State, e.Pending = "interviewing", ""
 	e.Question = t.question
-	e.Choices = []string{t.none}
-	e.QuestionSource = &QuestionSource{Key: "background", Reason: t.reason, EntryLabel: t.entryLabel, AnswerHint: t.hint, Section: e.backgroundSection(t)}
+	e.Choices = append(append([]string{}, t.choices...), t.none)
+	e.QuestionSource = &QuestionSource{Key: "background", Reason: t.reason, EntryLabel: t.entryLabel, AnswerHint: t.hint, Section: e.backgroundSection(t), Fields: t.fields}
 }
 
 // If the provider offers routine review on a terse symptom alone, elicit one
@@ -230,4 +280,72 @@ func fixtureBackground(a Answer) bool {
 		return a.Text == t.none
 	}
 	return false
+}
+
+// Structured entries: a topic with fields takes its answer as a list of
+// entries, each with separate fields. The app writes the entries out as the
+// answer's text, so they are screened like typed words, keeps the fields with
+// the answer, and records one finding per entry itself.
+
+const maxEntries, maxEntryValue = 20, 200
+
+func entryLine(t backgroundTopic, entry map[string]string) string {
+	var parts []string
+	for _, f := range t.fields {
+		if v := strings.TrimSpace(entry[f.ID]); v != "" {
+			parts = append(parts, f.Label+": "+v)
+		}
+	}
+	return strings.Join(parts, ". ") + "."
+}
+
+func entryConcept(t backgroundTopic, entry map[string]string) string {
+	parts := []string{t.findingPrefix + strings.TrimSpace(entry[t.fields[0].ID])}
+	for _, f := range t.fields[1:] {
+		if v := strings.TrimSpace(entry[f.ID]); v != "" {
+			parts = append(parts, strings.ToLower(f.Label)+": "+v)
+		}
+	}
+	return strings.Join(parts, " · ")
+}
+
+// entriesText checks a list of entries against the topic being asked and
+// returns the answer text.
+func (e *Encounter) entriesText(entries []map[string]string) (backgroundTopic, string, error) {
+	t := backgroundFor(e.Question)
+	if e.QuestionSource == nil || e.QuestionSource.Key != "background" || t == nil || len(t.fields) == 0 {
+		return backgroundTopic{}, "", errors.New("This question does not take separate fields")
+	}
+	if len(entries) > maxEntries {
+		return *t, "", fmt.Errorf("Add up to %d entries", maxEntries)
+	}
+	var lines []string
+	for _, entry := range entries {
+		for key, v := range entry {
+			if !slices.ContainsFunc(t.fields, func(f EntryField) bool { return f.ID == key }) {
+				return *t, "", errors.New("An entry has a field this question does not use")
+			}
+			if len(v) > maxEntryValue || strings.ContainsAny(v, "\n\r") || !utf8.ValidString(v) {
+				return *t, "", fmt.Errorf("Keep each field under %d characters on one line", maxEntryValue)
+			}
+		}
+		for _, f := range t.fields {
+			if f.Required && strings.TrimSpace(entry[f.ID]) == "" {
+				return *t, "", fmt.Errorf("Fill in “%s” for each entry", f.Label)
+			}
+		}
+		lines = append(lines, entryLine(*t, entry))
+	}
+	return *t, strings.Join(lines, "\n"), nil
+}
+
+// recordEntries keeps the fields with the answer and records one finding per entry.
+func (e *Encounter) recordEntries(t backgroundTopic, entries []map[string]string) {
+	a := &e.Answers[len(e.Answers)-1]
+	a.Entries = entries
+	for _, entry := range entries {
+		e.recordFinding(FindingProposal{
+			Evidence: Evidence{a.ID, entryLine(t, entry)}, Concept: entryConcept(t, entry), Status: "reported_present", Subject: t.subject(),
+		}, "patient_answer", "", false)
+	}
 }

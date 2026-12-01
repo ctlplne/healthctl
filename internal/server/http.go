@@ -35,7 +35,11 @@ type Server struct {
 	Name, Emergency, Assets, PublicOrigin string
 	Locale, Units, CareDestination        string
 	Secure                                bool
-	Logger                                *log.Logger
+	// ClinicMode opens staff and clinician accounts, patients and visit links.
+	ClinicMode bool
+	// Scope is which optional interview paths this installation has switched on.
+	Scope  clinical.ScopeSettings
+	Logger *log.Logger
 
 	jobs        *jobRunner
 	jobsInit    sync.Once
@@ -101,21 +105,25 @@ func (s *Server) route(m *http.ServeMux, pattern string, protected bool, fn apiH
 	m.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 		var owner int
 		if protected {
-			var raw string
-			var err error
-			var authenticated time.Time
-			owner, raw, authenticated, err = s.identityAt(r)
-			r = r.WithContext(context.WithValue(r.Context(), authKey{}, authenticated))
+			c, err := s.who(r)
 			if err != nil {
 				s.respondErr(w, err)
 				return
 			}
+			r = r.WithContext(context.WithValue(context.WithValue(r.Context(), authKey{}, c.authenticated), callerKey{}, c))
+			owner = c.Owner
 			if owner == 0 {
 				emit(w, 401, object{"error": "Sign in to access your workspace."})
 				return
 			}
-			if r.Method != "GET" && r.Method != "HEAD" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-CSRF-Token")), []byte(csrf(raw))) != 1 {
+			if r.Method != "GET" && r.Method != "HEAD" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-CSRF-Token")), []byte(csrf(c.raw))) != 1 {
 				emit(w, 403, object{"error": "Refresh the page and try again."})
+				return
+			}
+			// Every protected route belongs to the owner. A staff, clinician
+			// or patient session may use only the routes that name its role.
+			if err := s.permit(r, pattern, c); err != nil {
+				s.respondErr(w, err)
 				return
 			}
 		}
@@ -158,6 +166,7 @@ func (s *Server) Handler() http.Handler {
 	s.interchangeRoutes(m)
 	s.evidenceRoutes(m)
 	s.installationRoutes(m)
+	s.clinicRoutes(m)
 	m.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { emit(w, 404, object{"error": "Unknown API operation."}) })
 	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200); io.WriteString(w, "ok\n") })
 	m.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
@@ -226,7 +235,7 @@ const SessionLife = 12 * time.Hour
 // appRoute reports whether a path is one of the app's own screens.
 func appRoute(p string) bool {
 	switch p {
-	case "/settings", "/new", "/timeline", "/library":
+	case "/settings", "/new", "/timeline", "/library", "/clinic", "/visit":
 		return true
 	}
 	parts := strings.Split(strings.Trim(p, "/"), "/")

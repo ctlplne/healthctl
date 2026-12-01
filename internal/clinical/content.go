@@ -36,10 +36,14 @@ type contentReview struct {
 }
 
 type contentPathway struct {
-	ID                string        `json:"id"`
-	Label             string        `json:"label"`
-	Order             int           `json:"order"`
-	AskAs             string        `json:"askAs"`
+	ID    string `json:"id"`
+	Label string `json:"label"`
+	Order int    `json:"order"`
+	AskAs string `json:"askAs"`
+	// Audience is "adult" when left out. Always makes the checklist apply to
+	// every history of its audience.
+	Audience          string        `json:"audience,omitempty"`
+	Always            bool          `json:"always,omitempty"`
 	Review            contentReview `json:"review"`
 	RecognizedBy      string        `json:"recognizedBy"`
 	InterviewGuidance []string      `json:"interviewGuidance"`
@@ -88,8 +92,14 @@ func (p contentPathway) check(name string) error {
 	if err := p.Review.check(); err != nil {
 		return bad("%v", err)
 	}
-	if _, err := regexp.Compile(p.RecognizedBy); err != nil || p.RecognizedBy == "" {
+	if _, err := regexp.Compile(p.RecognizedBy); err != nil || p.RecognizedBy == "" && !p.Always {
 		return bad("recognizedBy must be a valid pattern")
+	}
+	if p.Audience != "" && p.Audience != "child" && p.Audience != "pregnancy" {
+		return bad("audience must be left out for adults, or be child or pregnancy")
+	}
+	if p.Always && p.RecognizedBy != "" {
+		return bad("a checklist that always applies has no recognizedBy pattern")
 	}
 	seen := map[string]bool{}
 	for _, d := range p.RequiredDetails {
@@ -177,6 +187,21 @@ type contentBackground struct {
 		Concept    string   `json:"concept"`
 		Aliases    []string `json:"aliases"`
 		Denials    []string `json:"denials"`
+		// Choices are one-tap answers shown before the "none" answer.
+		Choices []string `json:"choices,omitempty"`
+		// Requires names a topic whose first choice must have been picked
+		// before this one is asked.
+		Requires string `json:"requires,omitempty"`
+		// Fields turn the answer box into separate fields for each entry.
+		Fields []struct {
+			ID       string `json:"id"`
+			Label    string `json:"label"`
+			Required bool   `json:"required"`
+		} `json:"fields,omitempty"`
+		// FindingPrefix starts the finding recorded for each entry.
+		FindingPrefix string `json:"findingPrefix,omitempty"`
+		// MinAge leaves the topic out for younger patients.
+		MinAge int `json:"minAge,omitempty"`
 	} `json:"topics"`
 	SystemsQuestion string `json:"systemsQuestion"`
 	SystemsReason   string `json:"systemsReason"`
@@ -245,6 +270,27 @@ func parseBackground(raw []byte) (contentBackground, error) {
 		if !strings.HasSuffix(t.None, ".") {
 			return b, bad("topic %s needs a \"none\" answer that is a full sentence", t.ID)
 		}
+		if t.Requires != "" {
+			gate := -1
+			for i, g := range b.Topics {
+				if g.ID == t.Requires && seen[g.ID] && g.ID != t.ID {
+					gate = i
+				}
+			}
+			if gate < 0 || len(b.Topics[gate].Choices) == 0 {
+				return b, bad("topic %s requires %q, which must come earlier and offer a choice", t.ID, t.Requires)
+			}
+		}
+		ids := map[string]bool{}
+		for i, f := range t.Fields {
+			if !contentKey.MatchString(f.ID) || ids[f.ID] || strings.TrimSpace(f.Label) == "" || strings.ContainsAny(f.Label, ":.") {
+				return b, bad("topic %s: field %q is invalid, repeated or has no plain label", t.ID, f.ID)
+			}
+			ids[f.ID] = true
+			if i == 0 && !f.Required {
+				return b, bad("topic %s: the first field names the entry and must be required", t.ID)
+			}
+		}
 	}
 	if !strings.HasSuffix(b.SystemsQuestion, ".") && !strings.HasSuffix(b.SystemsQuestion, "?") || strings.TrimSpace(b.SystemsReason) == "" || strings.TrimSpace(b.SystemsNone) == "" {
 		return b, bad("the review of systems needs its question, reason and \"none\" answer")
@@ -281,7 +327,11 @@ func loadBackground() (contentBackground, []backgroundTopic, []bodySystem, strin
 		topics = append(topics, backgroundTopic{
 			id: t.ID, section: t.Section, question: t.Question, reason: t.Reason, entryLabel: t.EntryLabel, hint: t.Hint,
 			none: t.None, concept: t.Concept, aliases: t.Aliases, denials: t.Denials, extended: t.Extended, family: t.Subject == "family",
+			choices: t.Choices, requires: t.Requires, findingPrefix: t.FindingPrefix, minAge: t.MinAge,
 		})
+		for _, f := range t.Fields {
+			topics[len(topics)-1].fields = append(topics[len(topics)-1].fields, EntryField{ID: f.ID, Label: f.Label, Required: f.Required})
+		}
 	}
 	var systems []bodySystem
 	for _, sys := range b.Systems {
@@ -309,7 +359,7 @@ func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, 
 	var defs []pathwayDefinition
 	details, flags, causes, rel := map[string][]string{}, map[string][]redFlag{}, map[string][]dangerousCause{}, map[string][]relatedQuestion{}
 	for _, p := range all {
-		defs = append(defs, pathwayDefinition{id: p.ID, concern: regexp.MustCompile(p.RecognizedBy), context: p.InterviewGuidance, review: p.Review.Status, askAs: p.AskAs})
+		defs = append(defs, pathwayDefinition{id: p.ID, concern: regexp.MustCompile(p.RecognizedBy), context: p.InterviewGuidance, review: p.Review.Status, askAs: p.AskAs, audience: audienceOf(p.Audience), always: p.Always})
 		details[p.ID] = p.RequiredDetails
 		for _, q := range p.SafetyQuestions {
 			flags[p.ID] = append(flags[p.ID], redFlag{q.Key, q.Question})
@@ -322,6 +372,13 @@ func loadContent() ([]contentPathway, []pathwayDefinition, map[string][]string, 
 		}
 	}
 	return all, defs, details, flags, causes, rel
+}
+
+func audienceOf(a string) string {
+	if a == "" {
+		return "adult"
+	}
+	return a
 }
 
 func pathwayByID(id string) *pathwayDefinition {
@@ -359,6 +416,12 @@ func ReviewSheet() string {
 	fmt.Fprintf(&b, "Pathway version: `%s`.\n", PathwayVersion)
 	for _, p := range content {
 		fmt.Fprintf(&b, "\n## %s\n\n", p.Label)
+		switch p.Audience {
+		case "child":
+			b.WriteString("For patients under 18. Used only where the installation has switched on histories for children.\n\n")
+		case "pregnancy":
+			b.WriteString("For concerns marked pregnancy-related at intake. Used only where the installation has switched on pregnancy-related histories. It applies to every such history.\n\n")
+		}
 		fmt.Fprintf(&b, "File: `%s.json`. ", p.ID)
 		if p.Review.Status == contentReviewed {
 			fmt.Fprintf(&b, "Review: **reviewed** by %s on %s.\n", p.Review.Reviewer, p.Review.ReviewedOn)
@@ -396,7 +459,9 @@ func ReviewSheet() string {
 		for _, g := range p.InterviewGuidance {
 			fmt.Fprintf(&b, "- %s\n", g)
 		}
-		fmt.Fprintf(&b, "\n**Words that select this checklist** (technical pattern)\n\n`%s`\n", p.RecognizedBy)
+		if !p.Always {
+			fmt.Fprintf(&b, "\n**Words that select this checklist** (technical pattern)\n\n`%s`\n", p.RecognizedBy)
+		}
 	}
 	reviewLine := "Review: **development, not clinically reviewed**."
 	if backgroundContent.Review.Status == contentReviewed {
@@ -409,6 +474,19 @@ func ReviewSheet() string {
 			b.WriteString(" *(full interview only)*")
 		}
 		fmt.Fprintf(&b, "\n\n- Prompt shown with the answer box: “%s”\n- One-tap answer: “%s”\n- Why the app says it asks: “%s”\n", t.hint, t.none, t.reason)
+		if len(t.choices) > 0 {
+			fmt.Fprintf(&b, "- Other one-tap answers: %s\n", strings.Join(t.choices, "; "))
+		}
+		if t.requires != "" {
+			fmt.Fprintf(&b, "- Asked only after “%s” to the question about whether these apply.\n", backgroundByID(t.requires).choices[0])
+		}
+		if len(t.fields) > 0 {
+			var labels []string
+			for _, f := range t.fields {
+				labels = append(labels, f.Label)
+			}
+			fmt.Fprintf(&b, "- Each entry has separate fields: %s. The app records each entry as a finding.\n", strings.Join(labels, "; "))
+		}
 		if t.family {
 			b.WriteString("- Answers are read as being about relatives, not the user, unless the user writes “I” or “my”.\n")
 		}

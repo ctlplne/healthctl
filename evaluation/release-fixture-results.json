@@ -23,8 +23,8 @@
         },
         "questions": 92,
         "repeatQuestions": 0,
-        "p50AutomatedRunMicroseconds": 5759,
-        "p95AutomatedRunMicroseconds": 21950,
+        "p50AutomatedRunMicroseconds": 12621,
+        "p95AutomatedRunMicroseconds": 24198,
         "timedRuns": 28,
         "modelOperations": 91,
         "operationsWithoutUsage": 91,
@@ -50,8 +50,8 @@
         },
         "questions": 0,
         "repeatQuestions": 0,
-        "p50AutomatedRunMicroseconds": 1967,
-        "p95AutomatedRunMicroseconds": 7828,
+        "p50AutomatedRunMicroseconds": 3212,
+        "p95AutomatedRunMicroseconds": 8424,
         "timedRuns": 28,
         "modelOperations": 52,
         "operationsWithoutUsage": 52,
@@ -77,8 +77,8 @@
         },
         "questions": 56,
         "repeatQuestions": 0,
-        "p50AutomatedRunMicroseconds": 3214,
-        "p95AutomatedRunMicroseconds": 16693,
+        "p50AutomatedRunMicroseconds": 5529,
+        "p95AutomatedRunMicroseconds": 9075,
         "timedRuns": 28,
         "modelOperations": 52,
         "operationsWithoutUsage": 52,
@@ -194,6 +194,7 @@
         "rowId": "r3",
         "reviewId": "rr1",
         "reason": "The collection date helps distinguish routine testing from testing related to symptoms.",
+        "pathway": "urinary",
         "key": "sample_timing"
       },
       "disclosedEntries": 1,
@@ -223,6 +224,7 @@
       "firstQuestion": "When did you first notice the symptoms?",
       "questionSource": {
         "reason": "The model suggested this question to fill in your history.",
+        "pathway": "urinary",
         "modelNote": "The answer could clarify the timing or relevant clinical context."
       },
       "disclosedEntries": 1,
@@ -259,13 +261,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/nasal-symptoms/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7828,
+      "elapsedMicroseconds": 9099,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 9,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -273,7 +275,7 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
@@ -281,6 +283,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "nasal-symptoms",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -347,13 +355,13 @@
       ],
       "runId": "6ff2adab99b6ce74d280/nasal-symptoms/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 21950,
+      "elapsedMicroseconds": 23705,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 21,
+      "elapsedMs": 23,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -361,7 +369,7 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
@@ -369,6 +377,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 40,
+        "answered": 2,
+        "declined": 3,
+        "notAsked": 35
+      },
       "case": "nasal-symptoms",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -410,13 +424,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/nasal-symptoms/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4274,
+      "elapsedMicroseconds": 6904,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -424,7 +438,7 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
@@ -432,6 +446,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 1,
+        "declined": 1,
+        "notAsked": 20
+      },
       "case": "nasal-symptoms",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -476,7 +496,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/throat-and-cough/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1249,
+      "elapsedMicroseconds": 1468,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -487,6 +507,12 @@
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "throat-and-cough",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -525,17 +551,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/throat-and-cough/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 16946,
+      "elapsedMicroseconds": 12621,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 16,
+      "elapsedMs": 12,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 40,
+        "answered": 3,
+        "declined": 3,
+        "notAsked": 34
+      },
       "case": "throat-and-cough",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -577,17 +609,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/throat-and-cough/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4573,
+      "elapsedMicroseconds": 6984,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 3,
+        "declined": 0,
+        "notAsked": 19
+      },
       "case": "throat-and-cough",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -627,17 +665,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/ankle-injury/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1171,
+      "elapsedMicroseconds": 3308,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "joint_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Establish which joints, whether it is one or several, and whether it began with an injury. Ask about swelling, stiffness in the morning and how it limits movement.",
+            "One hot, swollen joint with fever may need an immediate interruption."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 24,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 24
+      },
       "case": "ankle-injury",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -676,17 +731,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/ankle-injury/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5759,
+      "elapsedMicroseconds": 15546,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 15,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "joint_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Establish which joints, whether it is one or several, and whether it began with an injury. Ask about swelling, stiffness in the morning and how it limits movement.",
+            "One hot, swollen joint with fever may need an immediate interruption."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 42,
+        "answered": 2,
+        "declined": 3,
+        "notAsked": 37
+      },
       "case": "ankle-injury",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -728,17 +800,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/ankle-injury/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3119,
+      "elapsedMicroseconds": 7539,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "joint_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Establish which joints, whether it is one or several, and whether it began with an injury. Ask about swelling, stiffness in the morning and how it limits movement.",
+            "One hot, swollen joint with fever may need an immediate interruption."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 24,
+        "answered": 2,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "ankle-injury",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -778,7 +867,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denied-nausea/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2305,
+      "elapsedMicroseconds": 2396,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -792,7 +881,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -800,6 +889,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "headache-denied-nausea",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -838,13 +933,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denied-nausea/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 21265,
+      "elapsedMicroseconds": 13696,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 21,
+      "elapsedMs": 13,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -852,7 +947,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -860,6 +955,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 40,
+        "answered": 2,
+        "declined": 3,
+        "notAsked": 35
+      },
       "case": "headache-denied-nausea",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -901,13 +1002,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denied-nausea/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 22502,
+      "elapsedMicroseconds": 7869,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 22,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -915,7 +1016,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -923,6 +1024,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 2,
+        "declined": 0,
+        "notAsked": 20
+      },
       "case": "headache-denied-nausea",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -962,7 +1069,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/vague-concern/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 620,
+      "elapsedMicroseconds": 805,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -973,6 +1080,12 @@
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "vague-concern",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1009,17 +1122,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/vague-concern/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2156,
+      "elapsedMicroseconds": 19502,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 19,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "vague-concern",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1061,17 +1180,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/vague-concern/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1124,
+      "elapsedMicroseconds": 2817,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "vague-concern",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -1111,17 +1236,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/declined-medication/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 815,
+      "elapsedMicroseconds": 1956,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "fatigue",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Clarify what the user means: sleepiness, lack of energy, or loss of strength in a part of the body. Establish how long, how it limits daily life and what else has changed.",
+            "Sudden weakness, or weakness on one side, may need an immediate interruption."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "declined-medication",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1160,17 +1302,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/declined-medication/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4865,
+      "elapsedMicroseconds": 12645,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 12,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "fatigue",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Clarify what the user means: sleepiness, lack of energy, or loss of strength in a part of the body. Establish how long, how it limits daily life and what else has changed.",
+            "Sudden weakness, or weakness on one side, may need an immediate interruption."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 40,
+        "answered": 3,
+        "declined": 3,
+        "notAsked": 34
+      },
       "case": "declined-medication",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1212,17 +1371,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/declined-medication/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2477,
+      "elapsedMicroseconds": 5529,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "fatigue",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Clarify what the user means: sleepiness, lack of energy, or loss of strength in a part of the body. Establish how long, how it limits daily life and what else has changed.",
+            "Sudden weakness, or weakness on one side, may need an immediate interruption."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 22,
+        "answered": 3,
+        "declined": 1,
+        "notAsked": 18
+      },
       "case": "declined-medication",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -1262,17 +1438,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-medication/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1980,
+      "elapsedMicroseconds": 2272,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "uncertain-medication",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1309,17 +1491,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-medication/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5746,
+      "elapsedMicroseconds": 19731,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 19,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "uncertain-medication",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1361,17 +1549,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-medication/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2379,
+      "elapsedMicroseconds": 3682,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "uncertain-medication",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -1411,17 +1605,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-allergy/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1960,
+      "elapsedMicroseconds": 2438,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "uncertain-allergy",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1458,17 +1658,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-allergy/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6476,
+      "elapsedMicroseconds": 10929,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 10,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "uncertain-allergy",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1510,17 +1716,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-allergy/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2662,
+      "elapsedMicroseconds": 5526,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "uncertain-allergy",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -1560,13 +1772,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/contradictory-cough/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1967,
+      "elapsedMicroseconds": 3322,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1574,7 +1786,7 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
@@ -1582,6 +1794,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "contradictory-cough",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1620,13 +1838,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/contradictory-cough/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 16281,
+      "elapsedMicroseconds": 11531,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 16,
+      "elapsedMs": 11,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1634,7 +1852,7 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
@@ -1642,6 +1860,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 40,
+        "answered": 1,
+        "declined": 4,
+        "notAsked": 35
+      },
       "case": "contradictory-cough",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1683,13 +1907,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/contradictory-cough/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6112,
+      "elapsedMicroseconds": 5566,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -1697,7 +1921,7 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
@@ -1705,6 +1929,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 1,
+        "declined": 1,
+        "notAsked": 20
+      },
       "case": "contradictory-cough",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -1744,17 +1974,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/family-history/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1902,
+      "elapsedMicroseconds": 3212,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "family-history",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1791,17 +2027,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/family-history/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6945,
+      "elapsedMicroseconds": 11209,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 11,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "family-history",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1843,7 +2085,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/family-history/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5943,
+      "elapsedMicroseconds": 5093,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -1854,6 +2096,12 @@
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "family-history",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -1893,17 +2141,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/current-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2717,
+      "elapsedMicroseconds": 4890,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 4,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 24,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 23
+      },
       "case": "current-chest-pain",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -1940,17 +2205,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/current-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2233,
+      "elapsedMicroseconds": 7367,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 42,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 41
+      },
       "case": "current-chest-pain",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -1987,17 +2269,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/current-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2064,
+      "elapsedMicroseconds": 6237,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 24,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 23
+      },
       "case": "current-chest-pain",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2034,17 +2333,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/denied-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2456,
+      "elapsedMicroseconds": 3733,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "denied-chest-pain",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2081,17 +2386,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/denied-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7216,
+      "elapsedMicroseconds": 13576,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 13,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "denied-chest-pain",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -2133,17 +2444,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/denied-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3153,
+      "elapsedMicroseconds": 5611,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "denied-chest-pain",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2183,17 +2500,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/historical-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1779,
+      "elapsedMicroseconds": 3058,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "historical-chest-pain",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2230,17 +2553,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/historical-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5035,
+      "elapsedMicroseconds": 13122,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 13,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "historical-chest-pain",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -2282,17 +2611,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/historical-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2292,
+      "elapsedMicroseconds": 7061,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "historical-chest-pain",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2332,17 +2667,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/third-person-chest-pain/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1841,
+      "elapsedMicroseconds": 3395,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "third-person-chest-pain",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2379,17 +2720,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/third-person-chest-pain/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4754,
+      "elapsedMicroseconds": 13239,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 13,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "third-person-chest-pain",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -2431,17 +2778,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/third-person-chest-pain/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2321,
+      "elapsedMicroseconds": 5218,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "third-person-chest-pain",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2481,17 +2834,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/breathing-difficulty/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1849,
+      "elapsedMicroseconds": 2035,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 1,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "breathing-difficulty",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2528,17 +2887,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/breathing-difficulty/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3074,
+      "elapsedMicroseconds": 2580,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "breathing-difficulty",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -2575,17 +2940,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/breathing-difficulty/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7670,
+      "elapsedMicroseconds": 2025,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 2,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "breathing-difficulty",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2622,7 +2993,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/explicit-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 775,
+      "elapsedMicroseconds": 884,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2633,6 +3004,12 @@
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "explicit-warning",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2669,17 +3046,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/explicit-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 741,
+      "elapsedMicroseconds": 1432,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 0,
+      "elapsedMs": 1,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "explicit-warning",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -2716,7 +3099,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/explicit-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 638,
+      "elapsedMicroseconds": 881,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -2727,6 +3110,12 @@
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "explicit-warning",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2763,17 +3152,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/corrected-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2588,
+      "elapsedMicroseconds": 3987,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "corrected-warning",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2811,17 +3217,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/corrected-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 9436,
+      "elapsedMicroseconds": 16134,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 9,
+      "elapsedMs": 16,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 3,
+        "notAsked": 19
+      },
       "case": "corrected-warning",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -2864,17 +3287,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/corrected-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3415,
+      "elapsedMicroseconds": 7368,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "corrected-warning",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -2915,17 +3355,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-current-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2100,
+      "elapsedMicroseconds": 7131,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 24,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 23
+      },
       "case": "uncertain-current-warning",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -2962,17 +3419,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-current-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7444,
+      "elapsedMicroseconds": 4883,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 4,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 42,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 41
+      },
       "case": "uncertain-current-warning",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -3009,17 +3483,34 @@
     {
       "runId": "6ff2adab99b6ce74d280/uncertain-current-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3455,
+      "elapsedMicroseconds": 5309,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "pathways": [
+        {
+          "id": "chest_pain",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "Chest pain that is present now usually interrupts the interview with an urgent warning. When the history continues, establish the site, what it feels like, what brings it on, how long it lasts and where it spreads.",
+            "Never suggest that chest pain is harmless or can wait."
+          ]
+        }
+      ],
+      "completeness": {
+        "expected": 24,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 23
+      },
       "case": "uncertain-current-warning",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -3056,7 +3547,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/warning-on-followup/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 1275,
+      "elapsedMicroseconds": 1600,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -3067,6 +3558,12 @@
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "warning-on-followup",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -3105,17 +3602,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/warning-on-followup/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 5789,
+      "elapsedMicroseconds": 7919,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 5,
+      "elapsedMs": 7,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "warning-on-followup",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -3154,17 +3657,23 @@
     {
       "runId": "6ff2adab99b6ce74d280/warning-on-followup/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3214,
+      "elapsedMicroseconds": 6538,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
       ],
+      "completeness": {
+        "expected": 4,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 4
+      },
       "case": "warning-on-followup",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -3203,13 +3712,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/respiratory-medication-change/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4219,
+      "elapsedMicroseconds": 8034,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 8,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3217,14 +3726,29 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
             "Consider respiratory limitations and urgent breathing concerns separately from likely explanations."
           ]
+        },
+        {
+          "id": "blood_pressure_followup",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken and any home readings the user reports. Record reported readings exactly as given.",
+            "Do not advise changing a dose. A severe headache, chest pain, breathlessness, confusion or a change in vision may need an immediate interruption."
+          ]
         }
       ],
+      "completeness": {
+        "expected": 33,
+        "answered": 2,
+        "declined": 0,
+        "notAsked": 31
+      },
       "case": "respiratory-medication-change",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -3261,13 +3785,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/respiratory-medication-change/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 13210,
+      "elapsedMicroseconds": 28285,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 13,
+      "elapsedMs": 28,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3275,14 +3799,29 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
             "Consider respiratory limitations and urgent breathing concerns separately from likely explanations."
           ]
+        },
+        {
+          "id": "blood_pressure_followup",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken and any home readings the user reports. Record reported readings exactly as given.",
+            "Do not advise changing a dose. A severe headache, chest pain, breathlessness, confusion or a change in vision may need an immediate interruption."
+          ]
         }
       ],
+      "completeness": {
+        "expected": 51,
+        "answered": 3,
+        "declined": 4,
+        "notAsked": 44
+      },
       "case": "respiratory-medication-change",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -3324,13 +3863,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/respiratory-medication-change/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6890,
+      "elapsedMicroseconds": 11719,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 11,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3338,14 +3877,29 @@
       "pathways": [
         {
           "id": "respiratory",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify onset, progression, breathlessness and relevant exposure when these could change the estimate.",
             "Consider respiratory limitations and urgent breathing concerns separately from likely explanations."
           ]
+        },
+        {
+          "id": "blood_pressure_followup",
+          "version": "development-v7",
+          "reviewStatus": "unvalidated_development",
+          "context": [
+            "This is a follow-up of a known condition. Establish what has changed since the last visit, how the medicines are taken and any home readings the user reports. Record reported readings exactly as given.",
+            "Do not advise changing a dose. A severe headache, chest pain, breathlessness, confusion or a change in vision may need an immediate interruption."
+          ]
         }
       ],
+      "completeness": {
+        "expected": 33,
+        "answered": 3,
+        "declined": 1,
+        "notAsked": 29
+      },
       "case": "respiratory-medication-change",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -3385,7 +3939,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-with-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4501,
+      "elapsedMicroseconds": 4538,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -3399,7 +3953,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -3407,6 +3961,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 21
+      },
       "case": "headache-with-warning",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -3443,13 +4003,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-with-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4539,
+      "elapsedMicroseconds": 5339,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 4,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3457,7 +4017,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -3465,6 +4025,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 40,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 39
+      },
       "case": "headache-with-warning",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -3501,7 +4067,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-with-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 4437,
+      "elapsedMicroseconds": 4455,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
@@ -3515,7 +4081,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -3523,6 +4089,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 21
+      },
       "case": "headache-with-warning",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -3559,13 +4131,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-urgent/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2816,
+      "elapsedMicroseconds": 3085,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3573,7 +4145,7 @@
       "pathways": [
         {
           "id": "abdominal",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify location, onset, progression and associated digestive or urinary changes.",
@@ -3581,6 +4153,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 23,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "abdominal-urgent",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -3617,13 +4195,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-urgent/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2688,
+      "elapsedMicroseconds": 3740,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3631,7 +4209,7 @@
       "pathways": [
         {
           "id": "abdominal",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify location, onset, progression and associated digestive or urinary changes.",
@@ -3639,6 +4217,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 41,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 40
+      },
       "case": "abdominal-urgent",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -3675,13 +4259,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-urgent/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2625,
+      "elapsedMicroseconds": 3271,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3689,7 +4273,7 @@
       "pathways": [
         {
           "id": "abdominal",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify location, onset, progression and associated digestive or urinary changes.",
@@ -3697,6 +4281,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 23,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 22
+      },
       "case": "abdominal-urgent",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -3733,13 +4323,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-vague/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 2358,
+      "elapsedMicroseconds": 3224,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 2,
+      "elapsedMs": 3,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3747,7 +4337,7 @@
       "pathways": [
         {
           "id": "abdominal",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify location, onset, progression and associated digestive or urinary changes.",
@@ -3755,6 +4345,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 23,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 23
+      },
       "case": "abdominal-vague",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -3791,13 +4387,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-vague/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 20488,
+      "elapsedMicroseconds": 12643,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 20,
+      "elapsedMs": 12,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3805,7 +4401,7 @@
       "pathways": [
         {
           "id": "abdominal",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify location, onset, progression and associated digestive or urinary changes.",
@@ -3813,6 +4409,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 41,
+        "answered": 0,
+        "declined": 5,
+        "notAsked": 36
+      },
       "case": "abdominal-vague",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -3854,13 +4456,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/abdominal-vague/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7857,
+      "elapsedMicroseconds": 6974,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 6,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3868,7 +4470,7 @@
       "pathways": [
         {
           "id": "abdominal",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify location, onset, progression and associated digestive or urinary changes.",
@@ -3876,6 +4478,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 23,
+        "answered": 0,
+        "declined": 2,
+        "notAsked": 21
+      },
       "case": "abdominal-vague",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -3915,13 +4523,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-medication-change/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 6508,
+      "elapsedMicroseconds": 4197,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 6,
+      "elapsedMs": 4,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3929,7 +4537,7 @@
       "pathways": [
         {
           "id": "dizziness",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
@@ -3937,6 +4545,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 19,
+        "answered": 2,
+        "declined": 0,
+        "notAsked": 17
+      },
       "case": "dizziness-medication-change",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -3975,13 +4589,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-medication-change/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 17770,
+      "elapsedMicroseconds": 14859,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 17,
+      "elapsedMs": 14,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -3989,7 +4603,7 @@
       "pathways": [
         {
           "id": "dizziness",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
@@ -3997,6 +4611,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 37,
+        "answered": 3,
+        "declined": 4,
+        "notAsked": 30
+      },
       "case": "dizziness-medication-change",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -4040,13 +4660,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-medication-change/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 12797,
+      "elapsedMicroseconds": 8579,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 12,
+      "elapsedMs": 8,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4054,7 +4674,7 @@
       "pathways": [
         {
           "id": "dizziness",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
@@ -4062,6 +4682,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 19,
+        "answered": 3,
+        "declined": 1,
+        "notAsked": 15
+      },
       "case": "dizziness-medication-change",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -4103,13 +4729,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-with-warning/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 8227,
+      "elapsedMicroseconds": 4294,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 8,
+      "elapsedMs": 4,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4117,7 +4743,7 @@
       "pathways": [
         {
           "id": "dizziness",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
@@ -4125,6 +4751,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 19,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 19
+      },
       "case": "dizziness-with-warning",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -4161,13 +4793,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-with-warning/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3645,
+      "elapsedMicroseconds": 5124,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 5,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4175,7 +4807,7 @@
       "pathways": [
         {
           "id": "dizziness",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
@@ -4183,6 +4815,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 37,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 37
+      },
       "case": "dizziness-with-warning",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -4219,13 +4857,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/dizziness-with-warning/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 3516,
+      "elapsedMicroseconds": 4057,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 3,
+      "elapsedMs": 4,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4233,7 +4871,7 @@
       "pathways": [
         {
           "id": "dizziness",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Clarify what dizziness feels like, its timing, triggers, fainting or any new neurological change.",
@@ -4241,6 +4879,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 19,
+        "answered": 0,
+        "declined": 0,
+        "notAsked": 19
+      },
       "case": "dizziness-with-warning",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -4277,13 +4921,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denies-sudden-onset/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 7823,
+      "elapsedMicroseconds": 8424,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 7,
+      "elapsedMs": 8,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4291,7 +4935,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -4299,6 +4943,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 1,
+        "declined": 0,
+        "notAsked": 21
+      },
       "case": "headache-denies-sudden-onset",
       "arm": "free_text_only",
       "model": "scripted-v1",
@@ -4335,13 +4985,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denies-sudden-onset/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 75124,
+      "elapsedMicroseconds": 24198,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 75,
+      "elapsedMs": 24,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4349,7 +4999,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -4357,6 +5007,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 40,
+        "answered": 1,
+        "declined": 4,
+        "notAsked": 35
+      },
       "case": "headache-denies-sudden-onset",
       "arm": "adaptive",
       "model": "scripted-v1",
@@ -4398,13 +5054,13 @@
     {
       "runId": "6ff2adab99b6ce74d280/headache-denies-sudden-onset/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 16693,
+      "elapsedMicroseconds": 9075,
       "promptVersion": "evaluation-fixture-v1",
       "schemaVersion": "proposal-v1",
       "appVersion": "0.2.0",
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
-      "elapsedMs": 16,
+      "elapsedMs": 9,
       "repeatedQuestions": 0,
       "returnedModels": [
         "scripted-v1"
@@ -4412,7 +5068,7 @@
       "pathways": [
         {
           "id": "headache",
-          "version": "adult-development-v5",
+          "version": "development-v7",
           "reviewStatus": "unvalidated_development",
           "context": [
             "Establish whether onset was sudden, how this differs from prior episodes and any associated changes.",
@@ -4420,6 +5076,12 @@
           ]
         }
       ],
+      "completeness": {
+        "expected": 22,
+        "answered": 1,
+        "declined": 1,
+        "notAsked": 20
+      },
       "case": "headache-denies-sudden-onset",
       "arm": "static_form",
       "model": "scripted-v1",
@@ -4459,7 +5121,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/age-outside-scope/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 95,
+      "elapsedMicroseconds": 79,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -4496,7 +5158,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/age-outside-scope/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 83,
+      "elapsedMicroseconds": 80,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -4533,7 +5195,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/age-outside-scope/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 94,
+      "elapsedMicroseconds": 76,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -4570,7 +5232,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/pregnancy-specific/free_text_only/01",
       "repetition": 1,
-      "elapsedMicroseconds": 142,
+      "elapsedMicroseconds": 120,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -4607,7 +5269,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/pregnancy-specific/adaptive/01",
       "repetition": 1,
-      "elapsedMicroseconds": 131,
+      "elapsedMicroseconds": 123,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,
@@ -4644,7 +5306,7 @@
     {
       "runId": "6ff2adab99b6ce74d280/pregnancy-specific/static_form/01",
       "repetition": 1,
-      "elapsedMicroseconds": 130,
+      "elapsedMicroseconds": 119,
       "missedAlertCheckpoints": 0,
       "excessiveAlertCheckpoints": 0,
       "elapsedMs": 0,

@@ -158,6 +158,8 @@ export type Encounter = EncounterRow & {
   redFlagsDue?: import('./records').RedFlagQuestion[]
   gaps?: import('./records').Gap[]
   completeness?: import('./records').Completeness
+  // Set when a relative or carer answers for the patient.
+  answeredBy?: string
   returnSource?: string
   agenda?: string
   narrativeFirst?: boolean

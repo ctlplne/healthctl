@@ -113,7 +113,7 @@ func (e *Encounter) Accept(task string, p Proposal, meta ModelMeta, emergency st
 				f.TimeContext = a.EventDate
 			}
 			sourceType := "patient_answer"
-			if a.Kind == "witness" {
+			if a.Kind == "witness" || a.By != "" {
 				sourceType = "witness_observation"
 			}
 			e.recordFinding(f, sourceType, "", false)

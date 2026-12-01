@@ -71,12 +71,13 @@ func TestGuidedHistoryFromSparseConcernToCorrectedExport(t *testing.T) {
 	var medication Answer
 	// The first four topics get one answer of each kind; the topics a full
 	// interview adds are left as "Not sure".
+	// "Not sure" to whether periods and pregnancy apply leaves those topics out.
 	choices := []string{backgroundTopics[0].none, "Not sure", "N/A", "I prefer not to answer."}
-	for len(choices) < len(backgroundTopics) {
+	for len(choices) < len(openTopics()) {
 		choices = append(choices, "Not sure")
 	}
 	for i, choice := range choices {
-		topic := backgroundTopics[i]
+		topic := openTopics()[i]
 		if e.State != "interviewing" || e.Question != topic.question || e.Pending != "" || e.QuestionSource.Reason == "" {
 			t.Fatalf("topic %d: %q, %q", i, e.State, e.Question)
 		}
@@ -239,7 +240,7 @@ func TestVolunteeredBackgroundAndPreviouslyDeclinedQuestions(t *testing.T) {
 	}
 	for _, narrative := range []string{"My father has a headache. No known allergies.", "I take only my blue tablet."} {
 		e = guided(t, narrative)
-		if left := e.remainingBackground(); len(left) != len(backgroundTopics) {
+		if left := e.remainingBackground(); len(left) != len(openTopics()) {
 			t.Fatal("assumed complete personal history from a partial or family account")
 		}
 	}
@@ -253,4 +254,16 @@ func TestNoneOnAnOpenQuestionDoesNotDenyTheSymptom(t *testing.T) {
 	if err := Validate(e.inputHistory("interview"), Proposal{Action: "review", Findings: []FindingProposal{find(a, a.Text, "Cough", "explicitly_denied")}}); err == nil {
 		t.Fatal("no reported triggers became no cough")
 	}
+}
+
+// openTopics are the background topics a full interview asks before any
+// answer opens the ones that depend on it.
+func openTopics() []backgroundTopic {
+	var out []backgroundTopic
+	for _, t := range backgroundTopics {
+		if t.requires == "" {
+			out = append(out, t)
+		}
+	}
+	return out
 }

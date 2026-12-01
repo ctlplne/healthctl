@@ -256,6 +256,11 @@ export function ReportBody({
         </section>
       )}
       <section>
+        {e.answeredBy && (
+          <p className="metadata">
+            Answered by the patient’s {e.answeredBy}, not by the patient. Findings are that person’s account.
+          </p>
+        )}
         <h2>Chief concern</h2>
         <p className="report-concern">{e.concern}</p>
         <p>

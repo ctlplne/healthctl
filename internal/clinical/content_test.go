@@ -8,7 +8,8 @@ import (
 
 func TestContentFilesLoadInOrder(t *testing.T) {
 	want := []string{"nail_change", "eye_appearance", "bowel_change", "respiratory", "headache", "abdominal", "dizziness",
-		"fever", "chest_pain", "joint_pain", "back_pain", "urinary", "skin_rash", "fatigue", "diabetes_followup", "blood_pressure_followup"}
+		"fever", "chest_pain", "joint_pain", "back_pain", "urinary", "skin_rash", "fatigue", "diabetes_followup", "blood_pressure_followup",
+		"child_fever", "child_breathing", "child_gut", "pregnancy_concern"}
 	if len(pathways) != len(want) {
 		t.Fatalf("loaded %d pathways, want %d", len(pathways), len(want))
 	}

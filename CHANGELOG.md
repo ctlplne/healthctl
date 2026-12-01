@@ -13,6 +13,14 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Background, structured entries, carers and scope settings (development content)
+- A full interview also asks about adult vaccinations, diet and sleep, and, only if the user says they apply, periods and pregnancy.
+- Medicines and allergies are entered with separate fields (name, dose, how often, since when, missed doses; substance and reaction). Each entry is recorded as a finding. Answering in your own words is still possible.
+- Intake can record that a relative or carer is answering. Their answers are kept as a witness's account, and their own symptoms are not attributed to the patient.
+- Two operator settings, both off by default: `CLINICAL_SCOPE_CHILDREN=on` and `CLINICAL_SCOPE_PREGNANCY=on` open histories for under-18s and pregnancy-related concerns with their own development checklists. Do not switch them on for patients without clinical sign-off.
+- The model contract is `clinical-v10`: topics are no longer requested in plausible order. It has not been run against a live model.
+- The release evaluation now records each run's completeness count and fails if a case covers a smaller share than before.
+
 ### Sixteen checklists and related-symptom questions (pathway `adult-development-v6`, development content)
 - Nine new checklists: fever, chest pain, joint pain, back pain, urinary symptoms, skin rash, weakness or fatigue, and follow-ups for diabetes and high blood pressure. The condition list (`development-2`) gains the conditions they name.
 - Every checklist requires a fuller symptom history and asks yes/no questions about related symptoms. A yes is recorded as reported and a no as denied, by the app.

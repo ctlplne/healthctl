@@ -16,6 +16,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ctlplne/healthctl/internal/clinical"
 	"github.com/ctlplne/healthctl/internal/ehr"
 	"github.com/ctlplne/healthctl/internal/provider"
 	"github.com/ctlplne/healthctl/internal/server"
@@ -140,7 +141,7 @@ func main() {
 		logger.Fatal(err)
 	}
 	logger.Printf("event=regional_settings locale=%s units=%s emergency_contact_set=%t", locale.String(), units, os.Getenv("CLINICAL_EMERGENCY_CONTACT") != "")
-	app := &server.Server{Lifetime: ctx, Store: db, Models: models, ChatGPT: plan, EHR: portal, Name: env("CLINICAL_DISPLAY_NAME", "healthctl"), Emergency: os.Getenv("CLINICAL_EMERGENCY_CONTACT"), Locale: locale.String(), Units: units, CareDestination: os.Getenv("CLINICAL_CARE_DESTINATION"), Assets: env("CLINICAL_ASSETS", "web/dist"), PublicOrigin: origin, Secure: secure, Logger: logger}
+	app := &server.Server{Lifetime: ctx, Store: db, Models: models, ChatGPT: plan, EHR: portal, Name: env("CLINICAL_DISPLAY_NAME", "healthctl"), Emergency: os.Getenv("CLINICAL_EMERGENCY_CONTACT"), ClinicMode: os.Getenv("CLINICAL_CLINIC_MODE") == "on", Scope: clinical.ScopeSettings{Children: os.Getenv("CLINICAL_SCOPE_CHILDREN") == "on", Pregnancy: os.Getenv("CLINICAL_SCOPE_PREGNANCY") == "on"}, Locale: locale.String(), Units: units, CareDestination: os.Getenv("CLINICAL_CARE_DESTINATION"), Assets: env("CLINICAL_ASSETS", "web/dist"), PublicOrigin: origin, Secure: secure, Logger: logger}
 	httpd := &http.Server{Addr: env("CLINICAL_LISTEN", "127.0.0.1:8437"), Handler: app.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: provider.PlanClinicalDeadline + 30*time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 16384}
 	go func() {
 		<-ctx.Done()
