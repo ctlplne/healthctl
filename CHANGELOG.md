@@ -13,6 +13,10 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - New question types: whether it spreads, a 0 to 10 rating, how long each episode lasts, how often it happens.
 - Headache, abdominal, dizziness and bowel-change checklists each require one or two more details, so those interviews are a question or two longer.
 
+### Dependencies
+- The app is built with Go 1.27.4 and Node 26 (the current long-term release; Node 22 before), on a newer Debian base image.
+- Updated: pgx 5.13.0, go-oidc 3.21.0, go-jose 4.1.9, `golang.org/x/crypto` 0.59.0, `golang.org/x/text` 0.44.0, React 19.3.1, and the build and test tools (TypeScript 7.0.2, Vitest 5.1.2, jsdom 31.0.1).
+
 ### Interview and release checks
 - The app's own yes/no safety and related-symptom questions show their Yes, No and Not sure answers at once, including when "your own words first" is on.
 - The release drill's session check works from a baseline that already has the session policy (beta 6): it confirms a recent session downloads, then that an older one is asked for the password. The study handout is printed only after the clinician brief has loaded.
