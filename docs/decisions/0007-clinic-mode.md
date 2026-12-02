@@ -43,3 +43,17 @@ Clinic mode is one setting, `CLINICAL_CLINIC_MODE=on`. With it off, none of the 
 - A lost or forwarded visit link gives access to that one history until it expires or is reissued. Links are 256-bit random, hashed at rest and never logged.
 - Clinic mode has no clinician notes, no appointment scheduling, no patient merge and no per-department separation. All clinicians of an installation can read all its visits.
 - Legal basis, consent wording and retention for patient data under India's DPDP Act are not decided here and need the hospital's counsel.
+
+## Added December 2, 2026: notice, deletion and retention
+
+**The patient agrees to a notice before the history starts.** The notice is built from the installation's settings: the clinic's name, the retention period, the model destination and who to contact. Its version includes a hash of the words shown, and the visit stores that version and the time. A start request carrying a different version is refused, so a patient cannot be recorded as agreeing to words they did not see. The wording is development text until the hospital's counsel replaces it.
+
+**Only the owner deletes a patient record**, with a recent password. Deletion removes the record, its visits, the histories taken for those visits and any open patient session in one transaction, and stops any model call still running for them. Front desk staff and clinicians cannot delete: a deletion is rare, cannot be undone, and should be one accountable person's act.
+
+**The access log keeps the deletion, not the patient.** The log row holds who deleted, when, and the record's random identifier. Earlier rows about that record keep the same identifier. None of them holds a name or clinical content, so the log still shows that access happened without keeping the data that was asked to be removed.
+
+**Retention is a number of days after the last visit**, set by `CLINICAL_PATIENT_RETENTION_DAYS` and off by default. A new visit restarts the clock. The period is the hospital's decision and may be fixed by law; the app enforces whatever is set and does not choose one.
+
+**An ABHA number or address is stored as typed.** It is checked for shape only and is not verified with ABDM, which would need the hospital's ABDM registration.
+
+*Alternatives considered.* Letting staff delete (too easy to do by mistake at a busy desk). Soft deletion with a recovery period (the record would still exist while the patient has been told it is gone; a backup restore covers real mistakes). Recording consent as a tick with no version (cannot show later what was agreed to).

@@ -13,7 +13,7 @@ import { date, type Encounter, type Fields, type Provider, type Report, type Ses
 // screens only show what that sign-in is allowed to reach.
 
 export type Role = 'owner' | 'staff' | 'clinician' | 'patient'
-type Patient = { id: string; name: string; recordNumber?: string; birthYear?: number }
+type Patient = { id: string; name: string; recordNumber?: string; birthYear?: number; abha?: string }
 type DayVisit = {
   visitId: string
   patient: Patient
@@ -116,6 +116,7 @@ export function ClinicApp({ session }: { session: Session }) {
           <>
             {desk && <FrontDesk />}
             <Day clinical={clinical} desk={desk} onOpen={setOpen} />
+            {role === 'owner' && <PatientRecords />}
             {role === 'owner' && <Accounts />}
             {role === 'owner' && <AccessLog />}
           </>
@@ -163,6 +164,7 @@ function FrontDesk() {
   const [name, setName] = useState(''),
     [recordNumber, setRecordNumber] = useState(''),
     [birthYear, setBirthYear] = useState(''),
+    [abha, setAbha] = useState(''),
     [query, setQuery] = useState(''),
     [patients, setPatients] = useState<Patient[]>([]),
     [link, setLink] = useState<{ link: Link; name: string } | null>(null)
@@ -184,7 +186,9 @@ function FrontDesk() {
         name: name.trim(),
         recordNumber: recordNumber.trim(),
         birthYear: Number(birthYear) || 0,
+        abha: abha.trim(),
       })
+      setAbha('')
       setName('')
       setRecordNumber('')
       setBirthYear('')
@@ -212,6 +216,11 @@ function FrontDesk() {
           Year of birth (optional)
           <input className="short-input" type="number" min={1900} max={new Date().getFullYear()} value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
         </label>
+        <label>
+          ABHA number or address (optional)
+          <input type="text" autoComplete="off" maxLength={80} value={abha} onChange={(e) => setAbha(e.target.value)} />
+          <small>Kept as typed. It is not checked with ABDM.</small>
+        </label>
         <button className="primary" disabled={busy || !name.trim()}>
           Register and start visit
         </button>
@@ -236,6 +245,7 @@ function FrontDesk() {
                 {p.name}
                 {p.recordNumber ? ' · ' + p.recordNumber : ''}
                 {p.birthYear ? ' · born ' + p.birthYear : ''}
+                {p.abha ? ' · ABHA ' + p.abha : ''}
               </span>
               <button type="button" className="secondary" disabled={busy} onClick={() => void start(p)}>
                 Start visit for {p.name}
@@ -404,6 +414,88 @@ function VisitHistory({ visit, name, onBack }: { visit: DayVisit; name: string; 
   )
 }
 
+// PatientRecords lets the owner delete a patient's record. The server asks
+// for a recent password and removes the visits and histories with it.
+function PatientRecords() {
+  const { busy, error, run } = useAction()
+  const [query, setQuery] = useState(''),
+    [patients, setPatients] = useState<Patient[] | null>(null),
+    [confirming, setConfirming] = useState(''),
+    [done, setDone] = useState('')
+  const search = (q: string) =>
+    run(async () => setPatients((await api<{ patients: Patient[] }>('/clinic/patients?q=' + encodeURIComponent(q))).patients))
+  return (
+    <section className="panel" aria-labelledby="records-heading">
+      <h2 id="records-heading">Patient records</h2>
+      <p>
+        Delete a record when a patient asks, or when the clinic no longer needs it. This removes the patient’s name
+        and identifiers, every visit and every history taken for them. It cannot be undone. The access log keeps who
+        deleted a record and when, and nothing about the patient.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      {done && <p role="status">{done}</p>}
+      <form
+        onSubmit={(ev) => {
+          ev.preventDefault()
+          setDone('')
+          void search(query)
+        }}
+      >
+        <label>
+          Find a record by name, record number or ABHA
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <button className="secondary" disabled={busy}>
+          Find records
+        </button>
+      </form>
+      {patients &&
+        (patients.length ? (
+          <ul className="clinic-list">
+            {patients.slice(0, 20).map((p) => (
+              <li key={p.id}>
+                <span>
+                  {p.name}
+                  {p.recordNumber ? ' · ' + p.recordNumber : ''}
+                  {p.birthYear ? ' · born ' + p.birthYear : ''}
+                </span>
+                {confirming === p.id ? (
+                  <span className="actions">
+                    <button
+                      type="button"
+                      className="danger-button"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(async () => {
+                          const out = await api<{ histories: number }>('/clinic/patients/' + p.id, 'DELETE')
+                          setConfirming('')
+                          setPatients((list) => (list || []).filter((x) => x.id !== p.id))
+                          setDone('Deleted the record for ' + p.name + ', with ' + out.histories + (out.histories === 1 ? ' history.' : ' histories.'))
+                          window.dispatchEvent(new Event('healthctl:day-changed'))
+                        })
+                      }
+                    >
+                      Yes, delete everything for {p.name}
+                    </button>
+                    <button type="button" className="secondary" disabled={busy} onClick={() => setConfirming('')}>
+                      Keep the record
+                    </button>
+                  </span>
+                ) : (
+                  <button type="button" className="text-button" disabled={busy} onClick={() => setConfirming(p.id)}>
+                    Delete record for {p.name}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">No records match.</p>
+        ))}
+    </section>
+  )
+}
+
 function Accounts() {
   const { busy, error, run } = useAction()
   const [accounts, setAccounts] = useState<Account[]>([]),
@@ -521,7 +613,16 @@ function AccessLog() {
 
 // ---- the patient's side ----
 
-type VisitInfo = { visitId: string; patientName: string; suggestedAge: number; encounterId: string; provider: Provider; destination: string; linkExpiresAt: string }
+type VisitInfo = {
+  visitId: string
+  patientName: string
+  suggestedAge: number
+  encounterId: string
+  provider: Provider
+  destination: string
+  linkExpiresAt: string
+  consent: { version: string; lines: string[] }
+}
 
 // VisitApp is what a patient sees after opening a visit link: an intake form,
 // then the interview and review for that one history.
@@ -679,6 +780,7 @@ function VisitIntake({ info, session, busy, onStart, onProblem }: { info: VisitI
       pregnancyRelated: pregnancy === 'yes',
       urgentNow: urgent === 'yes',
       noticeVersion: session.noticeVersion,
+      consentVersion: info.consent.version,
       ...(answeredBy.trim() ? { answeredBy: answeredBy.trim() } : {}),
     })
   }
@@ -697,9 +799,14 @@ function VisitIntake({ info, session, busy, onStart, onProblem }: { info: VisitI
         stop and tell the front desk.
       </p>
       <Notice text={session.notice} />
-      <p className="status">
-        Your answers are saved at this clinic. To choose the next question they are also sent to: {info.destination || 'the clinic’s configured model'}.
-      </p>
+      <section aria-labelledby="consent-heading">
+        <h2 id="consent-heading">How this clinic uses your answers</h2>
+        <ul>
+          {info.consent.lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
       <label>
         What is the main reason for today’s visit?
         <textarea autoComplete="off" required maxLength={4000} rows={3} value={concern} onChange={(e) => setConcern(e.target.value)} placeholder="Describe it in your own words, in English." />
@@ -728,7 +835,7 @@ function VisitIntake({ info, session, busy, onStart, onProblem }: { info: VisitI
       )}
       <label className="check">
         <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} required />
-        I have read the notice above and want to continue.
+        I have read both notices above and agree to continue.
       </label>
       <button className="primary" disabled={busy || !ack}>
         Start my history

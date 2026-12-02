@@ -27,16 +27,23 @@ Before switching it on:
 
 1. Run it only behind HTTPS with `CLINICAL_PUBLIC_ORIGIN` set, on a network the hospital controls. Patients open visit links from their own phones.
 2. Choose the model provider in **Model settings**. Every visit uses the owner's default provider, and visits cannot be started until one is chosen. Patients' words are sent to it.
-3. Get the legal and clinical sign-offs listed in [the gap analysis](history-gap-analysis.md#handoff-what-needs-the-hospital-or-a-person).
+3. Set `CLINICAL_CLINIC_NAME` and `CLINICAL_CLINIC_CONTACT`. Both appear in the notice a patient agrees to before starting, and the contact is who a patient asks to see, correct or delete their record.
+4. Decide how long to keep records and set `CLINICAL_PATIENT_RETENTION_DAYS`. Left empty, records are kept until the owner deletes them.
+5. Get the legal and clinical sign-offs listed in [the gap analysis](history-gap-analysis.md#handoff-what-needs-the-hospital-or-a-person). The patient notice is development wording until the hospital's counsel has approved it.
 
 Then, signed in as the owner, open **Clinic**:
 
 - **Staff and clinician accounts.** Add a front desk account for each person who registers patients, and a clinician account for each person who reads histories. Removing an account ends its sessions at once.
-- **Front desk.** Staff register a patient (name, optional record number and year of birth) and start a visit. The app shows a link once. Give it to the patient, or choose **Start on this device**, which signs the staff member out on that device before the patient uses it. A link lasts 12 hours and opens only that visit's history. **New link** cancels the old one.
+- **Front desk.** Staff register a patient (name, optional record number, year of birth and ABHA number or address) and start a visit. The ABHA is kept as typed and is not checked with ABDM. The app shows a link once. Give it to the patient, or choose **Start on this device**, which signs the staff member out on that device before the patient uses it. A link lasts 12 hours and opens only that visit's history. **New link** cancels the old one.
 - **Histories for the day.** Clinicians see each visit's status, urgent warnings and completeness count, and open a read-only history. Downloads ask for their password again after ten minutes.
-- **Access log.** Lists sign-ins, visits started and every history opened, with who did it.
+- **Patient records.** The owner finds a record by name, record number or ABHA and deletes it. This removes the patient's details, every visit and every history taken for them, ends any open patient session, and asks for the owner's password if it was not entered recently. It cannot be undone except by restoring a backup made before it.
+- **Access log.** Lists sign-ins, visits started, every history opened and every record deleted, with who did it.
 
-What each kind of sign-in can reach is enforced by the server: a front desk account cannot open a history, a clinician cannot change one, and a patient session reaches only its own visit. Patient records are encrypted at rest and are covered by backup, restore and key rotation like every other record. Deleting a patient record or its visits is not built yet; ask before you need it.
+Before a patient can start, they see the clinic's notice: who keeps their answers and for how long, who can read them, where they are sent to choose the next question, that any question can be skipped, and who to ask about their record. The visit stores which version of the notice they agreed to and when. If the notice changes (a new clinic name, contact, retention period or model provider), patients who have not started yet are shown the new one.
+
+With a retention period set, the app deletes a patient's record, visits and histories that many days after their last visit. It checks at startup and every hour, and each deletion is written to the access log as `patient_expired` by `system`. Backups made earlier still hold the deleted records until those backups are themselves removed; set backup retention to match.
+
+What each kind of sign-in can reach is enforced by the server: a front desk account cannot open a history, a clinician cannot change one, and a patient session reaches only its own visit. Patient records are encrypted at rest and are covered by backup, restore and key rotation like every other record.
 
 ## Backups, keys and upgrades
 

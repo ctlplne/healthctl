@@ -81,6 +81,19 @@ func visitIntake() object {
 	return object{"requestId": token(12), "pregnancyRelated": false, "urgentNow": false, "age": 41, "noticeVersion": clinical.NoticeVersion, "concern": clinical.DemoConcern}
 }
 
+// agreedIntake is an intake that agrees to the notice the visit shows now.
+func agreedIntake(t *testing.T, patient caller) object {
+	t.Helper()
+	var info struct{ Consent VisitConsent }
+	check(t, patient.call("GET", "/api/visit", nil), 200, &info)
+	if len(info.Consent.Lines) == 0 || info.Consent.Version == "" {
+		t.Fatalf("a visit must show its notice: %+v", info.Consent)
+	}
+	in := visitIntake()
+	in["consentVersion"] = info.Consent.Version
+	return in
+}
+
 // With clinic mode off nothing new is reachable, and accounts and links
 // created while it was on stop working.
 func TestClinicModeOffChangesNothingPostgres(t *testing.T) {
@@ -155,13 +168,13 @@ func TestClinicRolesPostgres(t *testing.T) {
 		t.Fatalf("visit info: %+v", info)
 	}
 	var e clinical.Encounter
-	check(t, patient.call("POST", "/api/visit/start", visitIntake()), 200, &e)
+	check(t, patient.call("POST", "/api/visit/start", agreedIntake(t, patient)), 200, &e)
 	if e.ID == "" || !e.GuidedHistory || e.Provider.Kind != "demo" {
 		t.Fatalf("visit history: %+v", e.EncounterIdentity)
 	}
 	// Starting again returns the same history.
 	var again clinical.Encounter
-	check(t, patient.call("POST", "/api/visit/start", visitIntake()), 200, &again)
+	check(t, patient.call("POST", "/api/visit/start", agreedIntake(t, patient)), 200, &again)
 	if again.ID != e.ID {
 		t.Fatal("a visit must have one history")
 	}
@@ -331,5 +344,137 @@ func TestPatientRecordsAreEncryptedAndRotatedPostgres(t *testing.T) {
 	}
 	if got, err := reopened.Patient(ctx, 1, p.ID); err != nil || got != p {
 		t.Fatalf("the rotated installation can't read its patient records: %+v %v", got, err)
+	}
+}
+
+// A history can't start until the patient agrees to the notice as it reads
+// now, and the visit records which notice that was.
+func TestVisitConsentPostgres(t *testing.T) {
+	s, db, _, staff, _ := clinic(t)
+	h := s.Handler()
+	link := startVisit(t, staff, "Synthetic Patient")
+	patient := openVisit(t, h, link.Token, nil)
+	check(t, patient.call("POST", "/api/visit/start", visitIntake()), 409, nil)
+	stale := agreedIntake(t, patient)
+	// The clinic changes what the notice says: the earlier agreement is void.
+	s.ClinicName, s.RetentionDays = "Synthetic Hospital", 90
+	check(t, patient.call("POST", "/api/visit/start", stale), 409, nil)
+	var info struct{ Consent VisitConsent }
+	check(t, patient.call("GET", "/api/visit", nil), 200, &info)
+	if text := strings.Join(info.Consent.Lines, " "); !strings.Contains(text, "Synthetic Hospital") || !strings.Contains(text, "90 days") || info.Consent.Version == stale["consentVersion"] {
+		t.Fatalf("the notice must name the clinic and its retention period under a new version: %+v", info.Consent)
+	}
+	var none int
+	if err := db.DB.QueryRow("SELECT count(*) FROM visits WHERE consent_version IS NOT NULL OR encounter_id IS NOT NULL").Scan(&none); err != nil || none != 0 {
+		t.Fatalf("a refused start must leave no history and no consent: %d %v", none, err)
+	}
+	check(t, patient.call("POST", "/api/visit/start", agreedIntake(t, patient)), 200, nil)
+	var version string
+	var recent bool
+	if err := db.DB.QueryRow("SELECT consent_version, consent_at > now() - interval '1 minute' FROM visits WHERE id=$1", link.VisitID).Scan(&version, &recent); err != nil || version != info.Consent.Version || !recent {
+		t.Fatalf("recorded consent: %q %t %v", version, recent, err)
+	}
+}
+
+// Only the owner can delete a patient record. Deleting it removes the visits,
+// the histories and the patient's session, and leaves an audit row.
+func TestPatientDeletionPostgres(t *testing.T) {
+	s, db, owner, staff, clinician := clinic(t)
+	h := s.Handler()
+	link := startVisit(t, staff, "Synthetic Patient")
+	other := startVisit(t, staff, "Synthetic Other")
+	patient := openVisit(t, h, link.Token, nil)
+	var e struct{ ID string }
+	check(t, patient.call("POST", "/api/visit/start", agreedIntake(t, patient)), 200, &e)
+	check(t, clinician.call("GET", "/api/encounters/"+e.ID, nil), 200, nil)
+
+	path := "/api/clinic/patients/" + link.PatientID
+	check(t, staff.call("DELETE", path, nil), 403, nil)
+	check(t, clinician.call("DELETE", path, nil), 403, nil)
+	check(t, patient.call("DELETE", path, nil), 403, nil)
+	check(t, owner.call("DELETE", "/api/clinic/patients/no-such-patient", nil), 404, nil)
+	var out struct {
+		Deleted   bool
+		Histories int
+	}
+	check(t, owner.call("DELETE", path, nil), 200, &out)
+	if !out.Deleted || out.Histories != 1 {
+		t.Fatalf("deletion result: %+v", out)
+	}
+	check(t, clinician.call("GET", "/api/encounters/"+e.ID, nil), 404, nil)
+	check(t, patient.call("GET", "/api/visit", nil), 401, nil)
+	check(t, caller{h: h}.call("POST", "/api/visit/open", object{"token": link.Token}), 401, nil)
+	var patients, visits, encounters, sessions, audit int
+	if err := db.DB.QueryRow(`SELECT (SELECT count(*) FROM patients WHERE id=$1), (SELECT count(*) FROM visits WHERE patient_id=$1),
+		(SELECT count(*) FROM encounters WHERE id=$2), (SELECT count(*) FROM sessions WHERE visit_id=$3),
+		(SELECT count(*) FROM audit_events WHERE event='patient_deleted' AND actor='owner' AND patient_id=$1)`, link.PatientID, e.ID, link.VisitID).Scan(&patients, &visits, &encounters, &sessions, &audit); err != nil {
+		t.Fatal(err)
+	}
+	if patients+visits+encounters+sessions != 0 || audit != 1 {
+		t.Fatalf("after deletion: patients=%d visits=%d encounters=%d sessions=%d audit=%d", patients, visits, encounters, sessions, audit)
+	}
+	// The other patient is untouched.
+	if _, err := db.Patient(context.Background(), 1, other.PatientID); err != nil {
+		t.Fatalf("deleting one patient removed another: %v", err)
+	}
+}
+
+// With a retention period set, records are removed that many days after the
+// patient's last visit, and not before. With none set, nothing is removed.
+func TestPatientRetentionPostgres(t *testing.T) {
+	s, db, _, staff, _ := clinic(t)
+	ctx := context.Background()
+	old, recent := startVisit(t, staff, "Synthetic Old"), startVisit(t, staff, "Synthetic Recent")
+	age := func(days int, patient string) {
+		t.Helper()
+		if _, err := db.DB.Exec("UPDATE visits SET visit_day=current_date-$1::int WHERE patient_id=$2", days, patient); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := db.DB.Exec("UPDATE patients SET created_at=now()-make_interval(days => $1::int) WHERE id=$2", days, patient); err != nil {
+			t.Fatal(err)
+		}
+	}
+	age(31, old.PatientID)
+	age(30, recent.PatientID)
+	if n, err := s.SweepRetention(ctx); err != nil || n != 0 {
+		t.Fatalf("no retention period must keep everything: %d %v", n, err)
+	}
+	s.RetentionDays = 30
+	if n, err := s.SweepRetention(ctx); err != nil || n != 1 {
+		t.Fatalf("one record is past 30 days: %d %v", n, err)
+	}
+	if _, err := db.Patient(ctx, 1, old.PatientID); err == nil {
+		t.Fatal("the record past retention is still there")
+	}
+	if _, err := db.Patient(ctx, 1, recent.PatientID); err != nil {
+		t.Fatalf("a record exactly at the period must be kept: %v", err)
+	}
+	var logged int
+	if err := db.DB.QueryRow("SELECT count(*) FROM audit_events WHERE event='patient_expired' AND actor='system' AND patient_id=$1", old.PatientID).Scan(&logged); err != nil || logged != 1 {
+		t.Fatalf("retention audit: %d %v", logged, err)
+	}
+	// A new visit today restarts the clock for an old record.
+	age(400, recent.PatientID)
+	check(t, staff.call("POST", "/api/clinic/visits", object{"patientId": recent.PatientID}), 200, nil)
+	if n, err := s.SweepRetention(ctx); err != nil || n != 0 {
+		t.Fatalf("a patient seen today must be kept: %d %v", n, err)
+	}
+}
+
+// An ABHA number or address is kept as typed in a normal form; anything else
+// is refused. Nothing is checked with ABDM.
+func TestPatientABHAPostgres(t *testing.T) {
+	_, _, _, staff, _ := clinic(t)
+	var p struct{ Patient store.Patient }
+	check(t, staff.call("POST", "/api/clinic/patients", object{"name": "Synthetic A", "abha": "91 7171 1611 7181"}), 200, &p)
+	if p.Patient.ABHA != "91-7171-1611-7181" {
+		t.Fatalf("ABHA number: %q", p.Patient.ABHA)
+	}
+	check(t, staff.call("POST", "/api/clinic/patients", object{"name": "Synthetic B", "abha": "Synthetic.Name@abdm"}), 200, &p)
+	if p.Patient.ABHA != "synthetic.name@abdm" {
+		t.Fatalf("ABHA address: %q", p.Patient.ABHA)
+	}
+	for _, bad := range []string{"1234", "123456789012345", "name@", "@abdm", "two words@abdm"} {
+		check(t, staff.call("POST", "/api/clinic/patients", object{"name": "Synthetic C", "abha": bad}), 400, nil)
 	}
 }

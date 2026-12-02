@@ -16,6 +16,9 @@ type Patient struct {
 	Name         string `json:"name"`
 	RecordNumber string `json:"recordNumber,omitempty"`
 	BirthYear    int    `json:"birthYear,omitempty"`
+	// ABHA is the patient's Ayushman Bharat Health Account number or address,
+	// as staff typed it. The app does not verify it with ABDM.
+	ABHA string `json:"abha,omitempty"`
 }
 
 func patientAAD(owner int, id string) []byte {
@@ -82,6 +85,9 @@ type Visit struct {
 	Day         string
 	LinkExpires time.Time
 	CreatedAt   time.Time
+	// ConsentVersion and ConsentAt record the notice the patient agreed to.
+	ConsentVersion string
+	ConsentAt      time.Time
 }
 
 func scanVisit(row interface{ Scan(...any) error }) (Visit, error) {
@@ -89,12 +95,15 @@ func scanVisit(row interface{ Scan(...any) error }) (Visit, error) {
 	var encounter sql.NullString
 	var expires sql.NullTime
 	var day time.Time
-	err := row.Scan(&v.ID, &v.PatientID, &encounter, &day, &expires, &v.CreatedAt)
+	var consent sql.NullString
+	var consentAt sql.NullTime
+	err := row.Scan(&v.ID, &v.PatientID, &encounter, &day, &expires, &v.CreatedAt, &consent, &consentAt)
 	v.EncounterID, v.LinkExpires, v.Day = encounter.String, expires.Time, day.Format(time.DateOnly)
+	v.ConsentVersion, v.ConsentAt = consent.String, consentAt.Time
 	return v, err
 }
 
-const visitColumns = "id,patient_id,encounter_id,visit_day,link_expires_at,created_at"
+const visitColumns = "id,patient_id,encounter_id,visit_day,link_expires_at,created_at,consent_version,consent_at"
 
 func (s *Store) Visit(ctx context.Context, owner int, id string) (Visit, error) {
 	return scanVisit(s.DB.QueryRowContext(ctx, "SELECT "+visitColumns+" FROM visits WHERE owner_id=$1 AND id=$2", owner, id))
@@ -126,4 +135,70 @@ func (s *Store) VisitForEncounter(ctx context.Context, owner int, encounter stri
 		return "", "", nil
 	}
 	return visit, patient, err
+}
+
+// DeletePatient removes a patient record, its visits and every history taken
+// for those visits, and leaves one audit row naming who did it. It returns the
+// removed histories so the caller can stop any model call still running.
+func (s *Store) DeletePatient(ctx context.Context, owner int, id, actor, event string) ([]string, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	var found string
+	if err = tx.QueryRowContext(ctx, "SELECT id FROM patients WHERE owner_id=$1 AND id=$2 FOR UPDATE", owner, id).Scan(&found); err != nil {
+		return nil, err
+	}
+	rows, err := tx.QueryContext(ctx, "DELETE FROM encounters WHERE owner_id=$1 AND id IN (SELECT encounter_id FROM visits WHERE owner_id=$1 AND patient_id=$2 AND encounter_id IS NOT NULL) RETURNING id", owner, id)
+	if err != nil {
+		return nil, err
+	}
+	var removed []string
+	for rows.Next() {
+		var e string
+		if err = rows.Scan(&e); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		removed = append(removed, e)
+	}
+	if err = rows.Close(); err != nil {
+		return nil, err
+	}
+	// Visits and patient sessions go with the patient through foreign keys.
+	if _, err = tx.ExecContext(ctx, "DELETE FROM patients WHERE owner_id=$1 AND id=$2", owner, id); err != nil {
+		return nil, err
+	}
+	if _, err = tx.ExecContext(ctx, "INSERT INTO audit_events(owner_id,event,actor,patient_id) VALUES($1,$2,$3,$4)", owner, event, actor, id); err != nil {
+		return nil, err
+	}
+	return removed, tx.Commit()
+}
+
+// PatientRef names one patient record of one owner.
+type PatientRef struct {
+	Owner int
+	ID    string
+}
+
+// PatientsPastRetention lists patient records whose newest visit day (or, with
+// no visit, whose registration) is more than days old.
+func (s *Store) PatientsPastRetention(ctx context.Context, days int) ([]PatientRef, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT p.owner_id,p.id FROM patients p
+		WHERE GREATEST(p.created_at::date, COALESCE((SELECT max(v.visit_day) FROM visits v WHERE v.patient_id=p.id), p.created_at::date)) < current_date - $1::int
+		ORDER BY p.id`, days)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []PatientRef
+	for rows.Next() {
+		var r PatientRef
+		if err = rows.Scan(&r.Owner, &r.ID); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }

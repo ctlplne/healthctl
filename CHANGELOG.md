@@ -23,6 +23,18 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - Every access by staff, a clinician or a patient session is recorded with who made it. Patient records are encrypted and included in key rotation.
 - Database migration `013_clinic.sql` adds the tables. It applies on first start and leaves a single-user installation's data as it was.
 
+### Patient notice, record deletion and retention (clinic mode)
+- Before starting, a patient sees and agrees to the clinic's notice: who keeps their answers and for how long, who can read them, where they are sent, and who to ask about their record. The visit records the version agreed to. The wording is development text for the hospital's counsel to replace.
+- The owner can delete a patient's record with its visits and histories. The access log keeps who deleted it and when.
+- `CLINICAL_PATIENT_RETENTION_DAYS` deletes records that many days after a patient's last visit. Off by default.
+- A patient record can hold an ABHA number or address, kept as typed and not checked with ABDM.
+- `CLINICAL_CLINIC_NAME` and `CLINICAL_CLINIC_CONTACT` set the clinic's name and records contact.
+- Database migration `014_visit_consent.sql` adds two columns to visits.
+
+### The app finishes its own questions
+- When the model answered "not enough information" during an interview, the app went to the review with its own remaining questions unasked. It now asks them first.
+- The release evaluation has a fourth arm, a full interview answered to the end: 28 more runs, and a run fails if the app leaves one of its expected items unasked.
+
 ### Background, structured entries, carers and scope settings (development content)
 - A full interview also asks about adult vaccinations, diet and sleep, and, only if the user says they apply, periods and pregnancy.
 - Medicines and allergies are entered with separate fields (name, dose, how often, since when, missed doses; substance and reaction). Each entry is recorded as a finding. Answering in your own words is still possible.

@@ -1438,6 +1438,7 @@ test('Clinic mode: the front desk starts a visit, the patient fills it in on the
   await front.getByLabel('Patient’s name').fill(patientName)
   await front.getByLabel('Hospital record number (optional)').fill('SYN-' + tag)
   await front.getByLabel('Year of birth (optional)').fill('1984')
+  await front.getByLabel('ABHA number or address (optional)').fill('91 7171 1611 7181')
   await front.getByRole('button', { name: 'Register and start visit' }).click()
   await expect(front.getByText('Visit link for ' + patientName)).toBeVisible()
   const link = (await front.locator('.visit-link').textContent())!
@@ -1457,7 +1458,13 @@ test('Clinic mode: the front desk starts a visit, the patient fills it in on the
   await page.getByLabel('What is the main reason for today’s visit?').fill(concern)
   await page.getByRole('group', { name: 'Is the concern related to pregnancy?' }).getByLabel('No', { exact: true }).check()
   await page.getByRole('group', { name: 'Are you reporting a possible emergency right now?' }).getByLabel('No', { exact: true }).check()
-  await page.getByLabel('I have read the notice above and want to continue.').check()
+  // The clinic's own notice says who can read the answers and where they go.
+  const uses = page.getByRole('region', { name: 'How this clinic uses your answers' })
+  await expect(uses.getByRole('listitem')).toHaveCount(6)
+  await expect(uses).toContainText('Clinicians at this clinic can read your answers.')
+  await expect(uses).toContainText('To see, correct or delete what is kept')
+  await expect(page.getByRole('button', { name: 'Start my history' })).toBeDisabled()
+  await page.getByLabel('I have read both notices above and agree to continue.').check()
   await layoutFits(page)
   await page.getByRole('button', { name: 'Start my history' }).click()
   await expect(page.getByRole('heading', { name: 'Encounter record' })).toBeVisible()
@@ -1514,6 +1521,22 @@ test('Clinic mode: the front desk starts a visit, the patient fills it in on the
   await log.getByRole('button', { name: 'Show the log' }).click()
   await expect(log.getByRole('row', { name: /clinician:\d+ access GET \/api\/encounters\/\{id\}\/brief/ }).first()).toBeVisible()
   await expect(log.getByRole('row', { name: /patient:\w+ visit_history_started/ }).first()).toBeVisible()
+
+  // The owner deletes the patient's record: the visit and its history go with it.
+  const records = admin.getByRole('region', { name: 'Patient records' })
+  await records.getByLabel('Find a record by name, record number or ABHA').fill('91-7171-1611-7181')
+  await records.getByRole('button', { name: 'Find records' }).click()
+  await records.getByRole('button', { name: 'Delete record for ' + patientName }).click()
+  await expect(admin.getByRole('row', { name: new RegExp(patientName) })).toBeVisible()
+  await layoutFits(admin)
+  await records.getByRole('button', { name: 'Yes, delete everything for ' + patientName }).click()
+  await expect(records.getByRole('status')).toHaveText('Deleted the record for ' + patientName + ', with 1 history.')
+  await expect(admin.getByRole('row', { name: new RegExp(patientName) })).toHaveCount(0)
+  expect((await admin.request.get('/api/encounters/' + id)).status()).toBe(404)
+  // The patient's device no longer has a session for the deleted visit.
+  expect((await page.request.get('/api/visit')).status()).toBe(401)
+  await log.getByRole('button', { name: 'Refresh the log' }).click()
+  await expect(log.getByRole('row', { name: /owner patient_deleted/ }).first()).toBeVisible()
   await third.close()
 })
 test('A slow model leaves intake immediately and completes the same saved encounter after reopening', async ({

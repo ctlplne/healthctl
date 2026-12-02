@@ -6,6 +6,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"math"
 	"net/http"
 	"regexp"
 	"slices"
@@ -168,6 +170,7 @@ func (s *Server) clinicRoutes(m *http.ServeMux) {
 	s.route(m, "GET /api/clinic/audit", true, s.clinicAudit)
 	s.route(m, "GET /api/clinic/patients", true, s.clinicPatients)
 	s.route(m, "POST /api/clinic/patients", true, s.clinicPatients)
+	s.route(m, "DELETE /api/clinic/patients/{id}", true, s.sensitive(s.clinicPatientDelete))
 	s.route(m, "POST /api/clinic/visits", true, s.clinicVisit)
 	s.route(m, "POST /api/clinic/visits/{id}/link", true, s.clinicVisit)
 	s.route(m, "GET /api/clinic/day", true, s.clinicDay)
@@ -291,6 +294,7 @@ func (s *Server) clinicPatients(w http.ResponseWriter, r *http.Request, owner in
 			Name         string `json:"name"`
 			RecordNumber string `json:"recordNumber"`
 			BirthYear    int    `json:"birthYear"`
+			ABHA         string `json:"abha"`
 		}
 		if err := decode(w, r, &in); err != nil {
 			return err
@@ -301,6 +305,10 @@ func (s *Server) clinicPatients(w http.ResponseWriter, r *http.Request, owner in
 		}
 		if p.BirthYear != 0 && (p.BirthYear < 1900 || p.BirthYear > time.Now().Year()) {
 			return bad("Enter a year of birth, or leave it empty.")
+		}
+		var ok bool
+		if p.ABHA, ok = normalizeABHA(in.ABHA); !ok {
+			return bad("Enter a 14-digit ABHA number or an ABHA address such as name@abdm, or leave it empty.")
 		}
 		if err := s.Store.SavePatient(ctx, owner, p); err != nil {
 			return err
@@ -318,7 +326,7 @@ func (s *Server) clinicPatients(w http.ResponseWriter, r *http.Request, owner in
 	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
 	out := []store.Patient{}
 	for _, p := range all {
-		if q == "" || strings.Contains(strings.ToLower(p.Name), q) || strings.Contains(strings.ToLower(p.RecordNumber), q) {
+		if q == "" || strings.Contains(strings.ToLower(p.Name), q) || strings.Contains(strings.ToLower(p.RecordNumber), q) || p.ABHA != "" && strings.Contains(p.ABHA, q) {
 			out = append(out, p)
 		}
 		if len(out) == 100 {
@@ -327,6 +335,99 @@ func (s *Server) clinicPatients(w http.ResponseWriter, r *http.Request, owner in
 	}
 	emit(w, 200, object{"patients": out})
 	return nil
+}
+
+var abhaNumber, abhaAddress = regexp.MustCompile(`^\d{14}$`), regexp.MustCompile(`^[a-z0-9][a-z0-9._]{2,62}@[a-z]{2,20}$`)
+
+// normalizeABHA accepts an ABHA number with or without hyphens, or an ABHA
+// address. It checks the shape only; nothing is verified with ABDM.
+func normalizeABHA(raw string) (string, bool) {
+	v := strings.ToLower(strings.TrimSpace(raw))
+	if v == "" {
+		return "", true
+	}
+	if digits := strings.NewReplacer("-", "", " ", "").Replace(v); abhaNumber.MatchString(digits) {
+		return digits[:2] + "-" + digits[2:6] + "-" + digits[6:10] + "-" + digits[10:], true
+	}
+	return v, abhaAddress.MatchString(v)
+}
+
+// clinicPatientDelete removes a patient record with its visits and histories.
+// Only the owner may do it, with a recent password. The audit log keeps who
+// deleted which record identifier and when, and nothing about the patient.
+func (s *Server) clinicPatientDelete(w http.ResponseWriter, r *http.Request, owner int) error {
+	ctx := r.Context()
+	removed, err := s.Store.DeletePatient(ctx, owner, r.PathValue("id"), callerOf(ctx).actor(), "patient_deleted")
+	if err != nil {
+		return err
+	}
+	for _, id := range removed {
+		s.supersede(ctx, id, math.MaxInt)
+	}
+	emit(w, 200, object{"deleted": true, "histories": len(removed)})
+	return nil
+}
+
+// SweepRetention deletes patient records older than the installation's
+// retention period. It does nothing when no period is set.
+func (s *Server) SweepRetention(ctx context.Context) (int, error) {
+	if !s.ClinicMode || s.RetentionDays <= 0 {
+		return 0, nil
+	}
+	due, err := s.Store.PatientsPastRetention(ctx, s.RetentionDays)
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, p := range due {
+		removed, err := s.Store.DeletePatient(ctx, p.Owner, p.ID, "system", "patient_expired")
+		if errors.Is(err, sql.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return n, err
+		}
+		for _, id := range removed {
+			s.supersede(ctx, id, math.MaxInt)
+		}
+		n++
+	}
+	return n, nil
+}
+
+// VisitConsent is the notice a patient agrees to before a visit's history.
+// The wording is development text for the clinic's counsel to replace; its
+// version changes whenever the words shown change.
+type VisitConsent struct {
+	Version string   `json:"version"`
+	Lines   []string `json:"lines"`
+}
+
+func (s *Server) visitConsent(destination string) VisitConsent {
+	clinic, contact := s.ClinicName, s.ClinicContact
+	if clinic == "" {
+		clinic = "This clinic"
+	}
+	if contact == "" {
+		contact = "the front desk"
+	}
+	keep := "The clinic decides how long to keep them."
+	if s.RetentionDays > 0 {
+		keep = fmt.Sprintf("They are deleted %d days after your last visit.", s.RetentionDays)
+	}
+	if destination == "" {
+		destination = "the model service the clinic has chosen"
+	}
+	lines := []string{
+		clinic + " will keep the answers you give here with your record for this visit, so that the doctor can read them. " + keep,
+		"Front desk staff can see your name and whether you have finished. Clinicians at this clinic can read your answers.",
+		"To choose the next question, your answers are also sent to: " + destination + ".",
+		"You can skip any question, and you can stop at any time and tell the doctor in person instead.",
+		"To see, correct or delete what is kept, ask " + contact + ".",
+		"If you are answering for a child or for someone who cannot answer, you confirm that you are their parent, guardian or carer.",
+	}
+	sum := sha256.Sum256([]byte(strings.Join(lines, "\n")))
+	return VisitConsent{Version: fmt.Sprintf("visit-consent-development-1-%x", sum[:4]), Lines: lines}
 }
 
 const visitLinkLife = 12 * time.Hour
@@ -530,8 +631,9 @@ func (s *Server) visitInfo(w http.ResponseWriter, r *http.Request, owner int) er
 	if p.BirthYear != 0 {
 		age = time.Now().Year() - p.BirthYear
 	}
+	destination := provider.Config(ref).Destination()
 	emit(w, 200, object{"visitId": v.ID, "patientName": p.Name, "suggestedAge": age, "encounterId": v.EncounterID, "provider": ref,
-		"destination": provider.Config(ref).Destination(), "linkExpiresAt": v.LinkExpires})
+		"destination": destination, "linkExpiresAt": v.LinkExpires, "consent": s.visitConsent(destination)})
 	return nil
 }
 
@@ -546,6 +648,7 @@ func (s *Server) visitStart(w http.ResponseWriter, r *http.Request, owner int) e
 		UrgentNow        *bool  `json:"urgentNow"`
 		AnsweredBy       string `json:"answeredBy"`
 		NoticeVersion    string `json:"noticeVersion"`
+		ConsentVersion   string `json:"consentVersion"`
 		RequestID        string `json:"requestId"`
 	}
 	if err := decode(w, r, &in); err != nil {
@@ -575,6 +678,11 @@ func (s *Server) visitStart(w http.ResponseWriter, r *http.Request, owner int) e
 	if err := s.Models.Validate(provider.Config(ref)); err != nil {
 		return problem{409, "The clinic's model provider is not ready. Tell the front desk."}
 	}
+	// The patient must have agreed to the notice as it reads now.
+	consent := s.visitConsent(provider.Config(ref).Destination())
+	if in.ConsentVersion != consent.Version {
+		return problem{409, "The clinic's notice has changed. Reload the page and read it again."}
+	}
 	intake := clinical.Intake{GuidedHistory: true, NarrativeFirst: true, Concern: in.Concern, Age: in.Age, PregnancyRelated: *in.PregnancyRelated,
 		UrgentNow: *in.UrgentNow, AnsweredBy: in.AnsweredBy, NoticeVersion: in.NoticeVersion, Scope: s.Scope}
 	e, err := clinical.New(token(16), intake, ref, s.Emergency)
@@ -591,7 +699,7 @@ func (s *Server) visitStart(w http.ResponseWriter, r *http.Request, owner int) e
 	}
 	// Bind the history to the visit. If two starts raced, the first one wins
 	// and this history is removed.
-	res, err := s.Store.DB.ExecContext(ctx, "UPDATE visits SET encounter_id=$1 WHERE owner_id=$2 AND id=$3 AND encounter_id IS NULL", e.ID, owner, c.Visit)
+	res, err := s.Store.DB.ExecContext(ctx, "UPDATE visits SET encounter_id=$1, consent_version=$4, consent_at=now() WHERE owner_id=$2 AND id=$3 AND encounter_id IS NULL", e.ID, owner, c.Visit, consent.Version)
 	if err != nil {
 		return err
 	}

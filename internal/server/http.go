@@ -37,6 +37,11 @@ type Server struct {
 	Secure                                bool
 	// ClinicMode opens staff and clinician accounts, patients and visit links.
 	ClinicMode bool
+	// ClinicName and ClinicContact appear in the notice a patient agrees to
+	// and in exports. RetentionDays, when above zero, deletes patient records
+	// that many days after their last visit.
+	ClinicName, ClinicContact string
+	RetentionDays             int
 	// Scope is which optional interview paths this installation has switched on.
 	Scope  clinical.ScopeSettings
 	Logger *log.Logger
