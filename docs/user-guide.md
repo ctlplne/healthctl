@@ -19,6 +19,10 @@ Some questions come from the app and some from the model you connected.
 
 Answer in your own words or pick a choice. Outside the **Other symptoms** tick boxes, choices never name a symptom you haven't mentioned. You can stop at any time with **Review my history**; anything the app still expected is listed under **Not yet asked**, and goes into your brief.
 
+## If your clinic sent you a link
+
+A clinic that runs healthctl can give you a link, or hand you a device, to fill in your history before you are seen. You do not need an account. The link opens only this visit and stops working after 12 hours. First you see the clinic's notice: who keeps your answers and for how long, who can read them, and who to ask about your record. Tick the box to agree, then describe what brought you in. The interview, warnings and review work as described here, any question can be skipped, and your clinician reads the result. To see, correct or delete your record, ask the contact named in the notice.
+
 ## Warnings
 
 - **Seek emergency care** interrupts the interview. It stays until you correct the words it came from. Several urgent phrases share one warning that lists each of them.

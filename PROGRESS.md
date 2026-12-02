@@ -2,6 +2,10 @@
 
 The [product brief](PRD.md) defines the original MVP. The current build adds report-guided and return visits, focused interviews, diary and dictation, and a macOS launcher. The November 21, 2026 verification covered 46 browser tests across desktop and mobile, 11 PDF exports, and 23 release and recovery checkpoints. The scripted adaptive interview still missed one positional dizziness finding. [Installation](README.md#install-healthctl) · [Current verification and open checks](docs/combined-verification.md)
 
+## December 2026: fuller histories and clinic mode
+
+The sections below are milestone records from November 2026 and are kept as written. Since then, on `main` and not yet in a release: the app asks its own required and safety questions from sixteen adult checklists plus child and pregnancy checklists that are off by default, counts how complete each history is, and presents the optional model output as topics to raise at a visit. An optional clinic mode adds staff, clinician and patient access, a patient notice, record deletion, retention and an ABDM record. The [gap analysis](docs/history-gap-analysis.md) records what was built, how it was checked and what still needs a clinician, counsel or the hospital; the [changelog](CHANGELOG.md) lists what an upgrade changes. Prompt `clinical-v10` has not been run against a live model.
+
 ## Original MVP
 
 The scoped MVP is implemented. The original check used the default Compose loopback address. QA used a separate synthetic database. The final application binary, frontend assets and shipped license files matched the tested QA runtime byte for byte.

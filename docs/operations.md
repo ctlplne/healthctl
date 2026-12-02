@@ -1,12 +1,14 @@
 # Operating a personal installation
 
+This page describes the default single-owner installation. Running healthctl for a clinic's patients adds staff accounts, a patient notice, record deletion and a retention period, covered in the [operator guide](operator-guide.md#clinic-mode); the backup, restore, key and upgrade procedures below apply to it unchanged.
+
 These commands operate on a Docker Compose checkout. For a workspace created by the macOS launcher, use the launcher’s encrypted backup and restore controls. [macOS backup and recovery](desktop.md#backup-and-recovery)
 
 ## Access and secrets
 
 The default display name is `healthctl`. The Compose project still uses `clinical-history` so existing installations open the same PostgreSQL volume after an upgrade. Owners can override the display name with `CLINICAL_DISPLAY_NAME`.
 
-One owner account controls one installation. Choose a unique password and store it in a password manager. Passwords use bcrypt at cost 12. Session cookies are HTTP-only, same-site strict, expiring after 12 hours. The database stores session token hashes. Authenticated writes require a session-bound CSRF value and the HTTP server checks request origin and hostname. Sessions, exports and UI responses use no-store cache controls. Login attempts share a persistent budget of ten per ten-minute window on this single-owner installation.
+One owner account controls one installation. Choose a unique password and store it in a password manager. Passwords use bcrypt at cost 12. Session cookies are HTTP-only and same-site strict. A session ends after an hour without activity and after 12 hours at most, and downloads, sharing, deletion and destination changes ask for the password again if it was entered more than ten minutes ago. The database stores session token hashes. Authenticated writes require a session-bound CSRF value and the HTTP server checks request origin and hostname. Sessions, exports and UI responses use no-store cache controls. Failed sign-ins are counted per client and kept in the database: a remote client is locked out after ten failures, and a connection from the machine itself is slowed instead, so the owner can always sign in locally.
 
 The app encrypts each clinical document with AES-256-GCM and a fresh, library-generated nonce, under a data key. The installation key in `.env` wraps the data key and a separate, random key for submission receipts. An installation created before this key hierarchy keeps its original key as its data key until the first rotation. Rotating the installation key also issues a fresh data key and re-encrypts every record, so neither the old key nor an older backup's wrapped data key reads the records afterwards. Associated data binds the owner and encounter IDs. A key verifier detects incorrect restore keys before the service starts. Metadata such as row IDs, timestamps, dataset size, owner username, password hash and nonclinical provider configuration remains visible to the database operator. Use an encrypted host volume and encrypted backups for this metadata, the private environment file, and downloaded reports. Access to the host, its Docker daemon, or both the data and its key gives access to the history. The key also encrypts uploaded originals using owner, encounter and document identifiers as associated data. Use the offline rotation command below to change keys while preserving the database and retry receipts.
 
@@ -16,7 +18,7 @@ Secrets reside on the server. A local `.env` is created with mode 0600 and exclu
 
 ## Locale and TLS
 
-The installation defaults to generic local-emergency wording. To supply verified local contact details, set `CLINICAL_EMERGENCY_CONTACT`. Set `CLINICAL_DISPLAY_NAME` for a personal display name. Recreate the app to apply environment changes. Standard setup supports English-speaking adults. The operator chooses locale information independently of their own travel location.
+The installation defaults to generic local-emergency wording. To supply verified local contact details, set `CLINICAL_EMERGENCY_CONTACT`. Set `CLINICAL_DISPLAY_NAME` for a personal display name. Recreate the app to apply environment changes. Standard setup supports English-speaking adults; the [operator guide](operator-guide.md#who-the-interview-covers) lists the two settings that widen this. The operator chooses locale information independently of their own travel location.
 
 For an intentional HTTPS deployment, finish owner setup on loopback first. Keep the app bound to loopback, terminate TLS at a reverse proxy on the host, preserve the request Host header, and forward to the configured loopback port (default `127.0.0.1:8437`). Set `CLINICAL_PUBLIC_ORIGIN=https://your-actual-host` and `CLINICAL_SECURE_COOKIE=true`, then recreate the app and log in over HTTPS. Keep PostgreSQL on the private network. Configure the proxy to avoid logging bodies, query strings, cookies and authorization headers; disable its response caching. Proxies, system crash dumps, host snapshots and browser extensions are outside application control.
 
@@ -55,7 +57,7 @@ Scheduled backups run by default with `docker compose up`. `scripts/init.py` wri
 docker compose logs --tail 10 backup
 ```
 
-The worker writes a PostgreSQL custom-format snapshot immediately, verifies its archive listing and repeats every `CLINICAL_BACKUP_INTERVAL_HOURS` (default 24). It retains `CLINICAL_BACKUP_KEEP` snapshots (default seven) and limits cleanup to its own dated filenames. Session tokens, brief access grants and the ChatGPT subscription vault are excluded. Each run records its time and outcome, never any clinical content, so the journal can show when the last backup finished or that one failed. A failed run logs `backup: FAILED` and leaves earlier snapshots unchanged. To pause scheduled backups, run `docker compose stop backup`.
+The worker writes a PostgreSQL custom-format snapshot immediately, verifies its archive listing and repeats every `CLINICAL_BACKUP_INTERVAL_HOURS` (default 24). It keeps snapshots for `CLINICAL_BACKUP_KEEP_DAYS` days (default 30), never fewer than the newest `CLINICAL_BACKUP_KEEP` (default seven), and limits cleanup to its own dated filenames. Session tokens, brief access grants and the ChatGPT subscription vault are excluded. Each run records its time and outcome, never any clinical content, so the journal can show when the last backup finished or that one failed. A failed run logs `backup: FAILED` and leaves earlier snapshots unchanged. To pause scheduled backups, run `docker compose stop backup`.
 
 The snapshots don't contain the installation key. Save a recovery kit so a backup can be opened after this computer is lost:
 

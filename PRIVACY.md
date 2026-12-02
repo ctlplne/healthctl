@@ -1,6 +1,6 @@
 # Where your healthctl data goes
 
-Your healthctl installation stores your journal. When you use AI, your installation sends relevant parts of your history directly to the model you choose. That model reads your answers, identifies findings for you to review, suggests follow-up questions and, if you ask, generates possible explanations. The results come back to your installation. ctlplne studio does not receive your encounter or relay these requests. A default installation also sends no analytics or crash reports to the studio.
+Your healthctl installation stores your journal. When you use AI, your installation sends relevant parts of your history directly to the model you choose. That model reads your answers, identifies findings for you to review, suggests follow-up questions and, if you ask, suggests topics to raise at your visit. The results come back to your installation. ctlplne studio does not receive your encounter or relay these requests. A default installation also sends no analytics or crash reports to the studio.
 
 ## Who can read the journal?
 
@@ -27,6 +27,12 @@ A witness or clinician can fill out a downloaded offline form and return it dire
 ## Removing information
 
 Deleting an encounter removes its primary records from the installation. Check separately for journal or diary entries, downloaded reports, shared copies, backups, snapshots, database recovery history and provider-held records. Manage those copies with the person or service that holds them. Restoring an older backup can restore a deleted visit.
+
+## When a clinic runs healthctl for its patients
+
+In clinic mode the clinic, not you, runs the installation and decides where it sends your answers. Before you start, the app shows the clinic's notice: who keeps your answers and for how long, who can read them, which service they are sent to so the next question can be chosen, and who to ask to see, correct or delete your record. You agree to that notice before the first question, and the visit records which version you agreed to.
+
+Front desk staff see your name, record number, year of birth and, if you gave one, your ABHA number. They cannot open your history. Clinicians can read your history and cannot change it. The clinic's owner account can delete your record with every visit and history taken for you, and the clinic can set a period after which records are deleted automatically. Each sign-in, each history opened and each deletion is logged with who did it. Backups made before a deletion still hold the record until the clinic removes those backups. The wording of the notice has not been reviewed by a lawyer.
 
 ## Getting help
 

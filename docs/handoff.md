@@ -21,11 +21,14 @@ Use the address shown by your launcher or your configured Compose port for `--ba
 | GET /api/encounters/{id}/brief | Current handoff in clinical-history/brief-1 format |
 | GET /api/encounters/{id}/export | Complete versioned encounter JSON |
 | GET /api/encounters/{id}/fhir | FHIR R4 document |
+| GET /api/encounters/{id}/abdm | ABDM outpatient consultation record, for an encounter taken for a clinic visit (clinic mode; owner or clinician) |
 | GET, POST, DELETE /api/encounters/{id}/access | Inspect, issue or revoke the encounter grant |
 | POST /api/encounters/{id}/documents | Local multipart upload with revision and requestId |
 | GET /api/encounters/{id}/documents/{doc}/page/{number} | Local PNG rendering of an original PDF or photograph page |
 | GET /api/encounters/{id}/documents/{doc}/original | Authenticated download of an original file |
 | POST /api/encounters/{id}/documents/{doc}/preview | View the selected reviewed extracts for the pinned destination |
+
+In clinic mode a clinician reaches the brief, the export, the FHIR document and the ABDM record for the histories on their day list, read-only. The ABDM record is a separate mapping with the patient's record number and ABHA; it is valid FHIR R4 and has not been validated against the ABDM profiles. [ABDM record](abdm.md)
 
 ## FHIR R4 mapping
 

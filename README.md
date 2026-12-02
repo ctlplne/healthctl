@@ -4,9 +4,9 @@
 
 healthctl is a self-hosted tool for taking a medical history before a visit. Start with a symptom in your own words or bring a lab report. The interview asks one question at a time. You can see the words or report entries behind a finding, correct what was misunderstood, and take a concise history to your clinician.
 
-Use healthctl to organize your own account, spot misunderstandings and prepare questions for a medical visit. The symptom interview is designed for English-speaking adults. If you request possible explanations, the model can suggest them before a clinician reviews your history. Suggestions and urgency warnings can be wrong or miss serious illness. Take the findings to a qualified healthcare professional for verification. Do not use the tool to diagnose yourself, change treatment or decide it is safe to wait. If you may be having a medical emergency, seek local emergency care immediately.
+Use healthctl to organize your own account, spot misunderstandings and prepare questions for a medical visit. The symptom interview is designed for English-speaking adults. If you ask for topics to raise at your visit, the model suggests them before a clinician reviews your history. They are not a diagnosis. Suggestions and urgency warnings can be wrong or miss serious illness. None of the app's questions, checklists or warning rules has been clinically reviewed. Take the findings to a qualified healthcare professional for verification. Do not use the tool to diagnose yourself, change treatment or decide it is safe to wait. If you may be having a medical emergency, seek local emergency care immediately.
 
-healthctl stores your journal on your installation. The model you choose reads relevant parts of your history, suggests follow-up questions and generates possible explanations if you ask. With a cloud model, your installation sends that information directly to the provider for processing. ctlplne studio does not receive it. Cloud model and transcription providers may charge separately. [Public preview and limitations](docs/use-notice.md) · [Where your data goes](PRIVACY.md) · [Report a software or safety problem using fictional details](SECURITY.md)
+healthctl stores your journal on your installation. The model you choose reads relevant parts of your history, suggests follow-up questions and, if you ask, topics to raise at your visit. With a cloud model, your installation sends that information directly to the provider for processing. ctlplne studio does not receive it. Cloud model and transcription providers may charge separately. [Public preview and limitations](docs/use-notice.md) · [Where your data goes](PRIVACY.md) · [Report a software or safety problem using fictional details](SECURITY.md)
 
 [![Watch a user describe a concern in their own words](docs/media/history-interview-cover.jpg?v=choir)](https://healthctl.com/#walkthrough)
 
@@ -26,6 +26,7 @@ The setup film starts in the local journal and shows the plan permission, model 
 
 - [User guide](docs/user-guide.md) for using the app
 - [Operator guide](docs/operator-guide.md) for installing and running it
+- [Hospital onboarding](docs/hospital-onboarding.md) for a clinic preparing to use it with patients
 - [Verification log](docs/verification-log.md), generated from the release scorecard and the safety corpus
 - [Changelog](CHANGELOG.md) and [decision records](docs/decisions/README.md)
 
@@ -58,7 +59,7 @@ python3 scripts/init.py
 docker compose up -d --build --wait
 ```
 
-To build the exact beta 6 desktop revision, check out `v0.2.0-beta.6` before building. To use the prebuilt image on a fresh checkout, run `python3 scripts/init.py`, then:
+`main` carries changes made since beta 6, listed under Unreleased in the [changelog](CHANGELOG.md); the desktop launchers and the prebuilt image are beta 6 and do not have them yet. To build the exact beta 6 desktop revision, check out `v0.2.0-beta.6` before building. To use the prebuilt image on a fresh checkout, run `python3 scripts/init.py`, then:
 
 ```bash
 docker pull ghcr.io/ctlplne/healthctl:v0.2.0-beta.6
@@ -123,6 +124,17 @@ Choose **Start with a report** to add a PDF, Word document (.docx), image (JPEG 
 
 You can revisit encounters on a timeline, record what happened after a visit, and export a clinician brief or a FHIR R4 document. A configured SMART on FHIR portal can also import lab results you select. [Visit briefs and exports](docs/handoff.md) · [Health portal setup](docs/ehr.md)
 
+## For clinics
+
+Clinic mode is optional, off by default, and on `main` only (not in beta 6). With `CLINICAL_CLINIC_MODE=on`, front desk staff register a patient and start a visit, the patient fills in their history from a link on their own phone, and a clinician reads it before the consultation. Without it, healthctl is the single-user app described above.
+
+- Front desk accounts cannot open a history, clinician accounts cannot change one, and a patient link reaches only that visit and expires after 12 hours.
+- Before starting, the patient reads the clinic's notice and agrees to it. The visit records which version they agreed to.
+- The owner can delete a patient's record, set how long records are kept, and read a log of who opened what.
+- A clinician can download a visit as an ABDM outpatient consultation record. It is valid FHIR R4 and has not been checked against the ABDM profiles.
+
+Nothing here has had clinical or legal review. The checklists, warning rules and patient notice are development content until a named clinician and the clinic's counsel sign them off. [Operator guide: clinic mode](docs/operator-guide.md#clinic-mode) · [Hospital onboarding](docs/hospital-onboarding.md) · [Clinical review form](docs/clinical-review-form.md) · [Questions for counsel in India](docs/legal-brief-india.md) · [ABDM record](docs/abdm.md) · [What is built and what still needs people](docs/history-gap-analysis.md)
+
 ## Models and privacy
 
 Your installation stores the encounter and original uploads. You choose where inference runs.
@@ -137,7 +149,7 @@ Use the best model you have access to. healthctl sets the reasoning effort for e
 
 ## Verification and releases
 
-After running the setup script, run `python3 scripts/verify.py` from the checkout to exercise the Go and PostgreSQL tests, desktop and mobile browser journeys, and PDF exports. Run `python3 scripts/verify_restore.py` to check a backup against a fresh installation. GitHub Actions runs the software and synthetic case checks on every push to `main` and pull request targeting it. Weekly and tagged builds also exercise recovery, accessibility and both installer image architectures. Version tags prepare a draft release for maintainer review. [CI and release workflow](docs/ci.md) · [Verification results](docs/combined-verification.md) · [GitHub Actions](https://github.com/ctlplne/healthctl/actions)
+After running the setup script, run `python3 scripts/verify.py` from the checkout to exercise the Go and PostgreSQL tests, desktop and mobile browser journeys, and PDF exports. Run `python3 scripts/verify_restore.py` to check a backup against a fresh installation. `python3 scripts/check_hardening.py` runs everything the maintainer runs before a push: those suites plus the safety corpus, the synthetic interviews and a mutation check. GitHub Actions runs the software, safety, dependency and synthetic case checks on every push to `main` and pull request targeting it. Weekly and tagged builds also exercise recovery, accessibility and both installer image architectures. Version tags prepare a draft release for maintainer review. [CI and release workflow](docs/ci.md) · [Verification results](docs/combined-verification.md) · [GitHub Actions](https://github.com/ctlplne/healthctl/actions)
 
 ## Project and license
 
