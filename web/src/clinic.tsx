@@ -409,6 +409,9 @@ function VisitHistory({ visit, name, onBack }: { visit: DayVisit; name: string; 
         <button type="button" className="secondary" disabled={busy} onClick={() => void run(() => download('/encounters/' + id + '/fhir', 'healthctl-r4.json'))}>
           Download FHIR
         </button>
+        <button type="button" className="secondary" disabled={busy} onClick={() => void run(() => download('/encounters/' + id + '/abdm', 'healthctl-abdm-opconsult.json'))}>
+          Download ABDM record
+        </button>
       </div>
     </section>
   )

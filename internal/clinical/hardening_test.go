@@ -271,3 +271,68 @@ func TestNegationReachesOnlyAFewWords(t *testing.T) {
 		}
 	}
 }
+
+// The urgent signs are English. An answer in another script is kept, and the
+// app says plainly that it was not checked, without stopping the interview.
+func TestAnswerInAnotherScriptIsFlaggedAsUnchecked(t *testing.T) {
+	for _, tc := range []struct{ text, quote string }{
+		{"मुझे सीने में दर्द है", "मुझे सीने में दर्द है"},
+		{"I have had a cough. எனக்கு நெஞ்சு வலி since morning", "எனக்கு நெஞ்சு வலி"},
+		{"সকাল থেকে শ্বাসকষ্ট", "সকাল থেকে শ্বাসকষ্ট"},
+		{"عندي ألم في الصدر", "عندي ألم في الصدر"},
+	} {
+		e := guided(t, "I have had a cough since Monday.")
+		apply(t, e, Command{Action: "answer", Text: tc.text})
+		var found *Warning
+		for i, w := range e.Warnings {
+			if w.Rule == unreadLanguage {
+				found = &e.Warnings[i]
+			}
+		}
+		if found == nil || !found.Active || found.Level != warningCheck || found.Quote != tc.quote || found.PolicyVersion != PolicyVersion ||
+			!strings.Contains(found.Message, "not in English") || !strings.Contains(found.Message, "could not check") {
+			t.Fatalf("%q: %+v", tc.text, found)
+		}
+		if e.State == "interrupted_for_safety" || e.hasWarning() || !e.hasAnyWarning() {
+			t.Fatalf("%q: a check warning must stay visible without stopping the interview (state %s)", tc.text, e.State)
+		}
+		if !strings.Contains(e.Answers[len(e.Answers)-1].Text, tc.quote) {
+			t.Fatalf("%q: the answer was not kept as written", tc.text)
+		}
+		shown := e.ForDisplay()
+		handoff := shown.HandoffWarnings()
+		if len(handoff) == 0 || handoff[len(handoff)-1].Rule != unreadLanguage {
+			t.Fatalf("%q: the clinician's copy must show that part was not checked", tc.text)
+		}
+	}
+	// The opening concern is screened the same way.
+	e := guided(t, "पेट में दर्द")
+	if !e.hasAnyWarning() || e.Warnings[0].Rule != unreadLanguage {
+		t.Fatalf("a concern in another script: %+v", e.Warnings)
+	}
+	// English, accented Latin names, numbers and symbols raise nothing, and
+	// neither does a stray letter or two.
+	for _, text := range []string{"I take 5 mg of Example A twice a day.", "My doctor is Dr José Muñoz in São Paulo.", "Temperature 38.5 °C, BP 120/80 — fine", "It costs ₹500", "The label says μg and Ω", "ok 👍"} {
+		e := guided(t, "I have had a cough since Monday.")
+		apply(t, e, Command{Action: "answer", Text: text})
+		if e.hasAnyWarning() {
+			t.Fatalf("%q raised %+v", text, e.Warnings)
+		}
+	}
+	// A dictated draft or diary entry gets the same notice before it is saved.
+	if res, ok := ScreenText("मुझे सीने में दर्द है", ""); !ok || res.Level != warningCheck || !strings.Contains(res.Message, "not in English") {
+		t.Fatalf("draft screen: %+v %t", res, ok)
+	}
+	if res, ok := ScreenText("I have crushing chest pain right now. बहुत दर्द है", ""); !ok || res.Level != warningEmergency {
+		t.Fatalf("an English urgent sign must outrank the language notice: %+v", res)
+	}
+	if _, ok := ScreenText("I slept well.", ""); ok {
+		t.Fatal("plain English raised a draft warning")
+	}
+	// An English urgent sign beside other-script words still interrupts.
+	e = guided(t, "I have had a cough since Monday.")
+	apply(t, e, Command{Action: "answer", Text: "I have crushing chest pain right now. बहुत दर्द है"})
+	if !e.hasWarning() {
+		t.Fatal("an English urgent sign was lost beside words in another script")
+	}
+}

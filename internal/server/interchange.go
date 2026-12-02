@@ -15,6 +15,7 @@ import (
 func (s *Server) interchangeRoutes(m *http.ServeMux) {
 	s.route(m, "GET /api/encounters/{id}/brief", true, s.brief)
 	s.route(m, "GET /api/encounters/{id}/fhir", true, s.sensitive(s.fhir))
+	s.route(m, "GET /api/encounters/{id}/abdm", true, s.sensitive(s.abdm))
 	s.route(m, "GET /api/encounters/{id}/access", true, s.access)
 	s.route(m, "POST /api/encounters/{id}/access", true, s.sensitive(s.access))
 	s.route(m, "DELETE /api/encounters/{id}/access", true, s.access)
@@ -38,6 +39,37 @@ func (s *Server) fhir(w http.ResponseWriter, r *http.Request, owner int) error {
 	w.Header().Set("Content-Type", "application/fhir+json")
 	w.Header().Set("Content-Disposition", `attachment; filename="healthctl-r4.json"`)
 	return json.NewEncoder(w).Encode(interchange.FHIR(interchange.FromEncounter(e)))
+}
+
+// abdm exports a visit's history as an ABDM outpatient consultation record.
+// It needs the patient record a visit has, so it exists only for histories
+// taken in clinic mode.
+func (s *Server) abdm(w http.ResponseWriter, r *http.Request, owner int) error {
+	ctx, id := r.Context(), r.PathValue("id")
+	e, err := s.Store.Get(ctx, owner, id)
+	if err != nil {
+		return err
+	}
+	visit, patient, err := s.Store.VisitForEncounter(ctx, owner, id)
+	if err != nil {
+		return err
+	}
+	if visit == "" {
+		return problem{409, "An ABDM record needs a patient record. It is available for histories taken for a clinic visit."}
+	}
+	p, err := s.Store.Patient(ctx, owner, patient)
+	if err != nil {
+		return err
+	}
+	v, err := s.Store.Visit(ctx, owner, visit)
+	if err != nil {
+		return err
+	}
+	s.refreshEvidence(ctx, owner, e)
+	w.Header().Set("Content-Type", "application/fhir+json")
+	w.Header().Set("Content-Disposition", `attachment; filename="healthctl-abdm-opconsult.json"`)
+	return json.NewEncoder(w).Encode(interchange.ABDM(interchange.FromEncounter(e), interchange.ABDMSubject{
+		PatientID: p.ID, Name: p.Name, RecordNumber: p.RecordNumber, ABHA: p.ABHA, BirthYear: p.BirthYear, Clinic: s.ClinicName, VisitDay: v.Day}))
 }
 func (s *Server) access(w http.ResponseWriter, r *http.Request, owner int) error {
 	ctx, id := r.Context(), r.PathValue("id")

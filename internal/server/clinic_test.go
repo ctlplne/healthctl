@@ -226,6 +226,13 @@ func TestClinicRolesPostgres(t *testing.T) {
 	check(t, clinician.call("POST", "/api/reauth", object{"password": "A synthetic owner password!"}), 401, nil)
 	check(t, clinician.call("POST", "/api/reauth", object{"password": clinicianPassword}), 200, nil)
 	check(t, clinician.call("GET", "/api/encounters/"+e.ID+"/fhir", nil), 200, nil)
+	// The ABDM record names the registered patient; the history alone does not.
+	record := clinician.call("GET", "/api/encounters/"+e.ID+"/abdm", nil)
+	if body := record.Body.String(); record.Code != 200 || !strings.Contains(body, "OPConsultRecord") || !strings.Contains(body, "SYN-001") || !strings.Contains(body, "Synthetic Patient") {
+		t.Fatalf("ABDM record: %d %.200s", record.Code, body)
+	}
+	check(t, staff.call("GET", "/api/encounters/"+e.ID+"/abdm", nil), 403, nil)
+	check(t, patient.call("GET", "/api/encounters/"+e.ID+"/abdm", nil), 403, nil)
 
 	// Every one of those reads is in the audit log with who made it.
 	var audit struct {

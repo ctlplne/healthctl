@@ -33,6 +33,8 @@ type contentReview struct {
 	Status     string `json:"status"`
 	Reviewer   string `json:"reviewer"`
 	ReviewedOn string `json:"reviewedOn"`
+	// ContentDigest ties a review to the exact content reviewed. See review.go.
+	ContentDigest string `json:"contentDigest,omitempty"`
 }
 
 type contentPathway struct {
@@ -412,7 +414,7 @@ func ReviewSheet() string {
 	var b strings.Builder
 	b.WriteString("# Clinical content review sheet\n\n")
 	b.WriteString("Generated from `internal/clinical/content/pathways/`. Do not edit this page: change the content file and regenerate it with `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.\n\n")
-	b.WriteString("Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. To record a review, set `review.status` to `reviewed` and fill in `reviewer` and `reviewedOn` in the file.\n\n")
+	b.WriteString("Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. A clinician records their decision on [the sign-off form](clinical-review-form.md). The maintainer then records it in the file with `go run ./cmd/contentreview sign`, which also stores a digest of the content reviewed; if the content is edited later, the app refuses to start until it is reviewed again or set back to development.\n\n")
 	fmt.Fprintf(&b, "Pathway version: `%s`.\n", PathwayVersion)
 	for _, p := range content {
 		fmt.Fprintf(&b, "\n## %s\n\n", p.Label)

@@ -31,6 +31,12 @@ The optional "assessment" is now presented as **Topics to raise at your visit**.
 - `CLINICAL_CLINIC_NAME` and `CLINICAL_CLINIC_CONTACT` set the clinic's name and records contact.
 - Database migration `014_visit_consent.sql` adds two columns to visits.
 
+### Hospital handoff: review sign-off, ABDM record, language notice
+- A clinician's review is recorded with `go run ./cmd/contentreview sign`, which stores a digest of the content reviewed. The app refuses to start if reviewed content has been edited since. `docs/clinical-review-form.md` is the form the clinician signs. Nothing is marked reviewed.
+- A clinician can download a visit's history as an ABDM outpatient consultation record. It is valid FHIR R4; it has not been validated against the ABDM profile package. See `docs/abdm.md`.
+- Warning policy `development-7`: an answer containing words in a script other than Latin is kept, and the patient and clinician are told it was not checked for urgent signs. Another language typed in English letters is not detected.
+- New documents: a brief for Indian healthcare counsel, and what the hospital provides before a pilot.
+
 ### The app finishes its own questions
 - When the model answered "not enough information" during an interview, the app went to the review with its own remaining questions unasked. It now asks them first.
 - The release evaluation has a fourth arm, a full interview answered to the end: 28 more runs, and a run fails if the app leaves one of its expected items unasked.

@@ -1501,6 +1501,12 @@ test('Clinic mode: the front desk starts a visit, the patient fills it in on the
   const day = await (await clinic.request.get('/api/clinic/day')).json()
   const id = day.visits.find((v: { patient: { name: string } }) => v.patient.name === patientName).encounterId
   const history = await (await clinic.request.get('/api/encounters/' + id)).json()
+  // The ABDM record carries the registered patient's identifiers with the history.
+  await expect(clinic.getByRole('button', { name: 'Download ABDM record' })).toBeVisible()
+  const abdm = await (await clinic.request.get('/api/encounters/' + id + '/abdm')).json()
+  expect(abdm.type).toBe('document')
+  expect(abdm.entry[0].resource.meta.profile[0]).toContain('OPConsultRecord')
+  expect(JSON.stringify(abdm.entry[1].resource.identifier)).toContain('91-7171-1611-7181')
   const change = await clinic.request.post('/api/encounters/' + id + '/actions', {
     headers: { 'X-CSRF-Token': session.csrf },
     data: { action: 'review', revision: history.revision, requestId: randomUUID() },

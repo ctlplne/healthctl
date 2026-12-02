@@ -24,7 +24,7 @@ const (
 	NoticeVersion = "2026-11-v2"
 	Notice        = "Free public preview (beta). Use healthctl to organize your history and questions for a visit. AI suggestions are experimental and not reviewed by a healthcare professional. They can be wrong or miss serious illness. Ask a qualified healthcare professional to verify the findings before making care decisions. Do not use healthctl to diagnose yourself, change treatment, or decide it is safe to wait. For a possible emergency, seek local emergency care immediately."
 	ReviewStatus  = "not_clinician_reviewed"
-	PolicyVersion = "development-6"
+	PolicyVersion = "development-7"
 	DemoConcern   = "My nose is runny and I keep sneezing."
 )
 

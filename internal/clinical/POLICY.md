@@ -110,3 +110,9 @@ Warnings stored under earlier versions keep their original policy identifier. Th
 ## The app finishes its own questions (December 2, 2026)
 
 During an interview a model may answer "ask", "review" or "insufficient". Until now only "review" let the app go on to its own remaining questions; "insufficient" ended the interview with those questions unasked. Now anything other than a question from the model hands over to the app's own list: opening details, background, safety questions, required details, related symptoms and the review of systems. The model's open items are kept as before. No content, wording or warning rule changed, so no version changed.
+
+## Development policy v7: answers the urgent screen cannot read
+
+The urgent signs are English wording. Version `development-7` adds one rule, `unread_language`: when an answer contains three or more letters in a script other than Latin (for example Devanagari, Tamil, Bengali or Arabic), the app keeps the answer and shows a **check** warning saying that part was not checked for urgent signs, that the user should tell clinic staff or seek emergency care if it may be urgent, and that answers should be in English. The interview continues, and the clinician's copy shows the warning, so nobody reads the history as screened when part of it was not.
+
+The rule cannot detect another language written in Latin letters, such as Hindi typed in English letters. Those words are still not screened and nothing says so. No urgent sign was added or removed. Warnings stored under earlier versions keep their original policy identifier. This rule has not undergone clinical review.

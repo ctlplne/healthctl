@@ -120,6 +120,10 @@ func screenText(text string, src textSource) []urgentSignal {
 func ScreenText(text, emergency string) (ScreenResult, bool) {
 	signals := screenText(text, fromUser)
 	if len(signals) == 0 {
+		// Drafts and diary entries in another script were not screened either.
+		if quote := otherScript(text); quote != "" {
+			return ScreenResult{Level: warningCheck, Quote: quote, Message: warningMessage(unreadLanguage, warningCheck, emergency), PolicyVersion: PolicyVersion}, true
+		}
 		return ScreenResult{}, false
 	}
 	best := signals[0]
@@ -143,6 +147,8 @@ func warningMessage(rule, level, emergency string) string {
 	switch {
 	case rule == "reported_yellow_eyes" && level != warningCheck:
 		message = "If the whites of your eyes or your skin look newly yellow, seek urgent medical advice today. Do not wait to finish the interview or take a photo. If you may be having an emergency, seek local emergency care immediately."
+	case rule == unreadLanguage:
+		message = "Part of what you wrote is not in English, so the app could not check it for signs that need urgent care. If you think this may be urgent, tell the clinic staff or seek local emergency care now. Please write your answers in English, or ask someone to help you."
 	case level == warningCheck:
 		message = "Get this checked promptly by a doctor, nurse or urgent care service. If it gets worse, or you think it may be an emergency, seek local emergency care immediately."
 	}
@@ -197,6 +203,43 @@ func (e *Encounter) screen(a Answer, emergency string) {
 	if len(signals) == 0 && a.Kind == "reply" && affirmative.MatchString(a.Text) {
 		e.screenAffirmative(a, emergency)
 	}
+	// The urgent signs are English wording. Words in another script were not
+	// screened at all, and the user and the clinician need to know that.
+	if quote := otherScript(a.Text); quote != "" {
+		e.addWarning(Evidence{a.ID, quote}, unreadLanguage, warningCheck, emergency)
+	}
+}
+
+// unreadLanguage is the rule for an answer the urgent screen could not read.
+const unreadLanguage = "unread_language"
+
+// otherScript returns the first run of three or more letters written in a
+// script other than Latin, such as Devanagari, Tamil or Arabic. It cannot see
+// another language written in Latin letters.
+func otherScript(text string) string {
+	start, letters := -1, 0
+	for i, r := range text {
+		foreign := unicode.IsLetter(r) && !unicode.Is(unicode.Latin, r)
+		// Combining marks and spaces continue a run; anything else ends it.
+		if foreign {
+			if start < 0 {
+				start = i
+			}
+			letters++
+			continue
+		}
+		if start >= 0 && (unicode.Is(unicode.M, r) || r == ' ' || r == '\u200c' || r == '\u200d') {
+			continue
+		}
+		if letters >= 3 {
+			return strings.TrimSpace(text[start:i])
+		}
+		start, letters = -1, 0
+	}
+	if letters >= 3 {
+		return strings.TrimSpace(text[start:])
+	}
+	return ""
 }
 
 // screenAffirmative handles "Yes, this morning" in reply to "Have you fainted?".

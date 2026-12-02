@@ -2,7 +2,7 @@
 
 Generated from `internal/clinical/content/pathways/`. Do not edit this page: change the content file and regenerate it with `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.
 
-Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. To record a review, set `review.status` to `reviewed` and fill in `reviewer` and `reviewedOn` in the file.
+Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. A clinician records their decision on [the sign-off form](clinical-review-form.md). The maintainer then records it in the file with `go run ./cmd/contentreview sign`, which also stores a digest of the content reviewed; if the content is edited later, the app refuses to start until it is reviewed again or set back to development.
 
 Pathway version: `development-v7`.
 
@@ -1213,7 +1213,7 @@ The app treats the words on each line as the same finding.
 
 ## Urgent signs
 
-File: `urgent-signs.json`, policy `development-6`. Review: **development, not clinically reviewed**.
+File: `urgent-signs.json`, policy `development-7`. Review: **development, not clinically reviewed**.
 
 The urgent screen matches these wording patterns in everything the user writes or ticks, then checks negation, timing and who is described. An **emergency** sign interrupts the interview; a **check** sign stays visible and the interview continues. The patterns are technical; each group below needs a clinician to judge what is missing.
 

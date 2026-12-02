@@ -88,6 +88,25 @@ func TestReviewSheet(t *testing.T) {
 	if err != nil || string(got) != want {
 		t.Fatal("docs/clinical-content.md is out of date: run UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet")
 	}
+	const formPath = "../../docs/clinical-review-form.md"
+	form := ReviewForm()
+	if os.Getenv("UPDATE_REVIEW_SHEET") != "" {
+		if err := os.WriteFile(formPath, []byte(form), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := os.ReadFile(formPath); err != nil || string(got) != form {
+		t.Fatal("docs/clinical-review-form.md is out of date: run UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet")
+	}
+	files, err := ContentFiles()
+	if err != nil || len(files) != len(content)+5 {
+		t.Fatalf("content files: %d %v", len(files), err)
+	}
+	for _, f := range files {
+		if !strings.Contains(form, "`"+f.Path+"`") || !strings.Contains(form, f.Digest[7:19]) {
+			t.Fatalf("the sign-off form is missing %s", f.Path)
+		}
+	}
 	for _, p := range content {
 		if !strings.Contains(want, "## "+p.Label) {
 			t.Fatalf("review sheet is missing %s", p.Label)
@@ -240,6 +259,52 @@ func TestOtherContentFileChecks(t *testing.T) {
 	for _, want := range []string{"## Question wordings", "## Condition list", "## Symptom vocabulary", "## Urgent signs", "**Chest**"} {
 		if !strings.Contains(sheet, want) {
 			t.Errorf("review sheet is missing %q", want)
+		}
+	}
+}
+
+// A review covers the content as it read on the day. A reviewed file must
+// carry the digest of what was reviewed, and any later edit to its content
+// stops it counting as reviewed.
+func TestReviewIsTiedToTheContentReviewed(t *testing.T) {
+	const development = `{"version":"x","review":{"status":"development","reviewer":"","reviewedOn":""},"items":["a","b"]}`
+	if err := CheckReview([]byte(development)); err != nil {
+		t.Fatal(err)
+	}
+	digest, err := ContentDigest([]byte(development))
+	if err != nil || !strings.HasPrefix(digest, "sha256:") || len(digest) != 71 {
+		t.Fatalf("digest %q %v", digest, err)
+	}
+	signed := func(d string) string {
+		return strings.Replace(development, `"status":"development","reviewer":"","reviewedOn":""`, `"status":"reviewed","reviewer":"Dr Example","reviewedOn":"2026-12-01"`+d, 1)
+	}
+	good := signed(`,"contentDigest":"` + digest + `"`)
+	if err := CheckReview([]byte(good)); err != nil {
+		t.Fatalf("a review of unchanged content was refused: %v", err)
+	}
+	// The digest ignores the review block and formatting, and nothing else.
+	if spaced, _ := ContentDigest([]byte(strings.ReplaceAll(good, `,"items"`, `, "items"`))); spaced != digest {
+		t.Fatal("recording a review, or reformatting, changed the content digest")
+	}
+	for name, raw := range map[string]string{
+		"reviewed with no digest":           signed(""),
+		"content edited after review":       strings.Replace(good, `"b"`, `"c"`, 1),
+		"content added after review":        strings.Replace(good, `["a","b"]`, `["a","b","c"]`, 1),
+		"version changed after review":      strings.Replace(good, `"version":"x"`, `"version":"y"`, 1),
+		"development content with a digest": strings.Replace(development, `"reviewedOn":""`, `"reviewedOn":"","contentDigest":"`+digest+`"`, 1),
+	} {
+		if CheckReview([]byte(raw)) == nil {
+			t.Errorf("%s was accepted", name)
+		}
+	}
+	// Nothing shipped is marked reviewed until a clinician has signed for it.
+	files, err := ContentFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if f.Status != contentDevelopment || f.Reviewer != "" {
+			t.Errorf("%s is marked %s by %q: a signed form must exist for it", f.Path, f.Status, f.Reviewer)
 		}
 	}
 }

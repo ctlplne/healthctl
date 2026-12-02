@@ -35,7 +35,7 @@ Then, signed in as the owner, open **Clinic**:
 
 - **Staff and clinician accounts.** Add a front desk account for each person who registers patients, and a clinician account for each person who reads histories. Removing an account ends its sessions at once.
 - **Front desk.** Staff register a patient (name, optional record number, year of birth and ABHA number or address) and start a visit. The ABHA is kept as typed and is not checked with ABDM. The app shows a link once. Give it to the patient, or choose **Start on this device**, which signs the staff member out on that device before the patient uses it. A link lasts 12 hours and opens only that visit's history. **New link** cancels the old one.
-- **Histories for the day.** Clinicians see each visit's status, urgent warnings and completeness count, and open a read-only history. Downloads ask for their password again after ten minutes.
+- **Histories for the day.** Clinicians see each visit's status, urgent warnings and completeness count, and open a read-only history. Downloads ask for their password again after ten minutes. **Download ABDM record** gives the history as an ABDM outpatient consultation record with the patient's record number and ABHA; [what it contains and what is unverified](abdm.md).
 - **Patient records.** The owner finds a record by name, record number or ABHA and deletes it. This removes the patient's details, every visit and every history taken for them, ends any open patient session, and asks for the owner's password if it was not entered recently. It cannot be undone except by restoring a backup made before it.
 - **Access log.** Lists sign-ins, visits started, every history opened and every record deleted, with who did it.
 

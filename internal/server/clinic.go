@@ -113,6 +113,7 @@ var clinicRoutes = map[string]routeRule{
 	"GET /api/encounters/{id}/report":   {roles: []string{roleClinician, rolePatient}, encounter: true},
 	"GET /api/encounters/{id}/brief":    {roles: []string{roleClinician}, encounter: true},
 	"GET /api/encounters/{id}/fhir":     {roles: []string{roleClinician}, encounter: true},
+	"GET /api/encounters/{id}/abdm":     {roles: []string{roleClinician}, encounter: true},
 	"GET /api/encounters/{id}/export":   {roles: []string{roleClinician}, encounter: true},
 	"GET /api/clinic/day":               {roles: []string{roleStaff, roleClinician}},
 	"GET /api/clinic/patients":          {roles: []string{roleStaff}},
