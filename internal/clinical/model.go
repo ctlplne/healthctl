@@ -166,7 +166,7 @@ func (e *Encounter) Accept(task string, p Proposal, meta ModelMeta, emergency st
 					}
 				}
 			}
-		case (p.Action == "review" || overBudget) && !e.Focused && e.ReturnSource == "" && len(e.Answers) < answerLimit && (e.askOpeningDetail(in) || e.askNextBackground() || e.askNextRedFlag() || e.askNextGap() || e.askNextRelated() || e.askNextSystem()):
+		case (p.Action != "ask" || overBudget) && !e.Focused && e.ReturnSource == "" && len(e.Answers) < answerLimit && (e.askOpeningDetail(in) || e.askNextBackground() || e.askNextRedFlag() || e.askNextGap() || e.askNextRelated() || e.askNextSystem()):
 		default:
 			e.State = "history_review"
 		}

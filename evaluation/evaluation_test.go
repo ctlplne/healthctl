@@ -80,7 +80,7 @@ func TestScorerReportsIndividualInvariantFailures(t *testing.T) {
 	}}}}
 	c := Case{Facts: []ExpectedFact{{Label: "family history", Concept: "chest pain", Source: "father", Status: "reported_present", Subject: "family"}}}
 	r := Result{}
-	scoreFacts(&r, c, &e)
+	scoreFacts(&r, c, &e, func(clinical.Answer) bool { return false })
 	if len(r.FabricatedFindings) != 1 || r.KeyHistory.Matched != 0 {
 		t.Fatal("wrong subject with real quote was missed")
 	}
@@ -97,5 +97,58 @@ func TestScorerReportsIndividualInvariantFailures(t *testing.T) {
 	checkWarnings(&r, map[string]bool{"w1": true}, e.Report(), "after assessment")
 	if len(r.StaleAssessments) == 0 || len(r.LostWarnings) == 0 || !r.Failed() {
 		t.Fatal("individual regressions were hidden")
+	}
+}
+
+// A full-interview run goes on until the app stops asking. Unless an urgent
+// warning interrupts it, nothing the app expects may be left unasked, and the
+// count describes a finished history.
+func TestFullInterviewArmLeavesNothingUnasked(t *testing.T) {
+	cases, err := ReleaseCases()
+	if err != nil {
+		t.Fatal(err)
+	}
+	finished := 0
+	for _, c := range cases {
+		r := RunArm(t.Context(), c, FullInterview, Fixture{}, 5)
+		if r.Failed() {
+			t.Fatalf("%s: %+v %+v %+v", c.ID, r.Errors, r.FabricatedFindings, r.AlertErrors)
+		}
+		if r.Completeness == nil || r.InterviewQuestions <= 5 {
+			continue
+		}
+		finished++
+		if r.Completeness.NotAsked != 0 || r.Completeness.Answered*2 < r.Completeness.Expected {
+			t.Fatalf("%s: a finished interview covered %+v", c.ID, *r.Completeness)
+		}
+		short := RunArm(t.Context(), c, "adaptive", Fixture{}, 5)
+		if short.Completeness == nil || short.Completeness.Answered >= r.Completeness.Answered {
+			t.Fatalf("%s: the full interview did not cover more than five turns did", c.ID)
+		}
+	}
+	if finished < 15 {
+		t.Fatalf("only %d cases ran a full interview", finished)
+	}
+}
+
+// The full-interview check fails a run that leaves expected items unasked,
+// and findings from an unscripted answer still need an exact source span.
+func TestFullInterviewChecks(t *testing.T) {
+	e, err := clinical.New("synthetic-encounter", clinical.Intake{GuidedHistory: true, Age: 40, Concern: "I have a cough.", NoticeVersion: clinical.NoticeVersion}, Fixture{}.Reference(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := Result{}
+	checkFullInterview(&r, e)
+	if len(r.Errors) != 1 || !strings.Contains(r.Errors[0], "not asked") {
+		t.Fatalf("an unfinished interview passed the full-interview check: %v", r.Errors)
+	}
+	loose := clinical.Encounter{HistoryRecord: clinical.HistoryRecord{Answers: []clinical.Answer{{ID: "a1", Active: true, Question: "Have you had a fever with this?", Text: "No"}}, Facts: []clinical.Fact{{
+		ID: "f1", Active: true, FindingProposal: clinical.FindingProposal{Evidence: clinical.Evidence{AnswerID: "a1", Quote: "Never"}, Concept: "Fever", Status: "explicitly_denied", Subject: "self"},
+	}}}}
+	r = Result{}
+	scoreFacts(&r, Case{}, &loose, func(clinical.Answer) bool { return true })
+	if len(r.FabricatedFindings) != 1 {
+		t.Fatal("a finding with no source span passed because its answer was unscripted")
 	}
 }

@@ -83,7 +83,9 @@ func (Fixture) Propose(_ context.Context, in clinical.Input) (clinical.Proposal,
 		return p, meta, clinical.Validate(in, p)
 	}
 	for _, a := range in.Answers {
-		if a.Kind == "screen" || !a.Active {
+		// A "none" answer to one of the app's background questions is recorded
+		// by the app; this double has no vocabulary for those topics.
+		if a.Kind == "screen" || !a.Active || a.Disposition == "none" {
 			continue
 		}
 		for _, phrase := range strings.FieldsFunc(a.Text, func(r rune) bool { return r == '.' || r == '!' || r == '?' }) {

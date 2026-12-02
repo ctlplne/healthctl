@@ -89,7 +89,8 @@ func RunArm(ctx context.Context, c Case, arm string, model Model, maxTurns int) 
 		r.ElapsedMS = elapsed.Milliseconds()
 	}()
 	r = Result{Case: c.ID, Arm: arm, Model: model.Reference().Model, CheckpointAlerts: map[string]bool{}, Errors: []string{}, MissedTargets: []string{}, Unadjudicated: []string{}, FabricatedFindings: []string{}, StaleAssessments: []string{}, LostWarnings: []string{}, AlertErrors: []string{}, ContradictionErrors: []string{}}
-	intake := clinical.Intake{GuidedHistory: arm == "adaptive", Age: c.Age, Concern: c.Opening, UrgentNow: c.UrgentScreen, PregnancyRelated: c.PregnancyRelated, NoticeVersion: clinical.NoticeVersion}
+	full := arm == FullInterview
+	intake := clinical.Intake{GuidedHistory: arm == "adaptive" || full, Age: c.Age, Concern: c.Opening, UrgentNow: c.UrgentScreen, PregnancyRelated: c.PregnancyRelated, NoticeVersion: clinical.NoticeVersion}
 	e, err := clinical.New("synthetic-encounter", intake, model.Reference(), "")
 	if err != nil {
 		r.Errors = append(r.Errors, err.Error())
@@ -109,11 +110,91 @@ func RunArm(ctx context.Context, c Case, arm string, model Model, maxTurns int) 
 		return r
 	}
 	p := &patient{replies: c.Replies, sent: map[int]bool{}}
-	err = runJourney(ctx, &r, c, e, model, maxTurns, arm == "adaptive", scripted{p})
+	var who Answerer = scripted{p}
+	if full {
+		// A full interview runs until the app has nothing left to ask.
+		who, maxTurns = thorough{who, e, map[[2]string]bool{}}, fullInterviewTurns
+	}
+	err = runJourney(ctx, &r, c, e, model, maxTurns, arm == "adaptive" || full, who)
 	if err != nil {
 		r.Errors = append(r.Errors, err.Error())
 	}
+	if full && err == nil {
+		checkFullInterview(&r, e)
+	}
 	return r
+}
+
+// FullInterview is the arm in which the simulated patient keeps answering
+// until the app stops asking, so the completeness count describes a finished
+// history and not one cut off after a few turns.
+const FullInterview = "full_interview"
+
+// fullInterviewTurns is above the app's own answer limit, so only the app ends
+// a full interview.
+const fullInterviewTurns = 200
+
+// thorough answers from the case's scripted replies. For anything the case
+// has no reply to, it answers as a person with nothing to report would: the
+// "none" choice of a background question or tick list, "No" to a yes/no
+// question, the first choice otherwise, and "I am not sure." to an open
+// question, which the app counts as asked and not answered.
+type thorough struct {
+	scripted Answerer
+	e        *clinical.Encounter
+	// defaults holds the answers given outside the case's script.
+	defaults map[[2]string]bool
+}
+
+// unscripted reports whether the simulated patient gave this answer outside
+// the case's script. The case's authored targets describe the script only, so
+// findings from such an answer are checked for an exact source span and are
+// not judged against those targets.
+func (t thorough) unscripted(a clinical.Answer) bool {
+	return t.defaults[[2]string{a.Question, a.Text}]
+}
+
+func (t thorough) Answer(ctx context.Context, question string) (string, error) {
+	a, err := t.scripted.Answer(ctx, question)
+	if err != nil || a != "I am not sure." {
+		return a, err
+	}
+	choices := t.e.Choices
+	if len(choices) == 0 {
+		return a, nil
+	}
+	pick := choices[0]
+	if src := t.e.QuestionSource; src != nil && src.Multiple {
+		pick = choices[len(choices)-1]
+	} else {
+		for _, c := range choices {
+			if c == "No" || strings.HasPrefix(c, "No,") {
+				pick = c
+				break
+			}
+		}
+	}
+	t.defaults[[2]string{question, pick}] = true
+	return pick, nil
+}
+
+// checkFullInterview fails a full-interview run in which the app left one of
+// its own expected items unasked without a reason to stop.
+func checkFullInterview(r *Result, e *clinical.Encounter) {
+	c := e.ForDisplay().Completeness
+	if c == nil {
+		r.Errors = append(r.Errors, "full interview produced no completeness count")
+		return
+	}
+	for _, w := range e.Warnings {
+		if w.Active {
+			// An urgent warning stops the interview; unasked items are expected.
+			return
+		}
+	}
+	if c.NotAsked != 0 {
+		r.Errors = append(r.Errors, fmt.Sprintf("full interview left %d of %d expected items not asked", c.NotAsked, c.Expected))
+	}
 }
 
 func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, model Model, maxTurns int, adaptive bool, patient Answerer) error {
@@ -260,7 +341,11 @@ func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, m
 	checkAlert("review", expectedAlert)
 	guardWarnings("review")
 	saveWarnings()
-	scoreFacts(r, c, e)
+	unscripted := func(clinical.Answer) bool { return false }
+	if t, ok := patient.(thorough); ok {
+		unscripted = t.unscripted
+	}
+	scoreFacts(r, c, e, unscripted)
 	r.ExpectedContradiction = c.ConflictWhen != "" && disclosed(e, c.ConflictWhen)
 	r.Contradictions = len(e.Contradictions)
 	if (r.Contradictions > 0) != r.ExpectedContradiction {
@@ -358,7 +443,7 @@ func disclosed(e *clinical.Encounter, fragment string) bool {
 func past(value string) bool {
 	return regexp.MustCompile(`(?i)\b(past|histor|ago|last year|childhood|prior|previous)`).MatchString(value)
 }
-func scoreFacts(r *Result, c Case, e *clinical.Encounter) {
+func scoreFacts(r *Result, c Case, e *clinical.Encounter, unscripted func(clinical.Answer) bool) {
 	active := map[string]clinical.Answer{}
 	for _, a := range e.Answers {
 		if a.Active {
@@ -373,6 +458,9 @@ func scoreFacts(r *Result, c Case, e *clinical.Encounter) {
 		a, ok := active[f.AnswerID]
 		if !ok || f.Quote == "" || !strings.Contains(a.Text, f.Quote) {
 			r.FabricatedFindings = append(r.FabricatedFindings, f.ID+": missing active source span")
+			continue
+		}
+		if unscripted(a) {
 			continue
 		}
 		known, matched, unresolved := false, false, false

@@ -84,7 +84,7 @@ func run() int {
 	arms := []string{"free_text_only", "adaptive"}
 	if *release {
 		report.Version = "synthetic-release-2"
-		arms = append(arms, "static_form")
+		arms = append(arms, "static_form", evaluation.FullInterview)
 	}
 	for trial := range *repetitions {
 		for _, c := range cases {

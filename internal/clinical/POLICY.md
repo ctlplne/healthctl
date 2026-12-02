@@ -106,3 +106,7 @@ Version `development-6` records two changes to who a warning is about, both desc
 
 Warnings stored under earlier versions keep their original policy identifier. These rules have not undergone clinical review.
 
+
+## The app finishes its own questions (December 2, 2026)
+
+During an interview a model may answer "ask", "review" or "insufficient". Until now only "review" let the app go on to its own remaining questions; "insufficient" ended the interview with those questions unasked. Now anything other than a question from the model hands over to the app's own list: opening details, background, safety questions, required details, related symptoms and the review of systems. The model's open items are kept as before. No content, wording or warning rule changed, so no version changed.

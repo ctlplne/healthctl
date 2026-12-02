@@ -104,3 +104,33 @@ func TestCompletenessSaysWhenThereIsNoChecklistOrAShortVisit(t *testing.T) {
 		t.Fatal("an out-of-scope encounter has no count")
 	}
 }
+
+// The app, not the model, decides when its own checklist is finished. A model
+// that says it has too little to go on must not end the interview while the
+// app still has questions of its own to ask.
+func TestInsufficientDoesNotSkipTheAppsQuestions(t *testing.T) {
+	for _, action := range []string{"review", "insufficient"} {
+		e := guided(t, "I have had a cough since Monday and it is getting worse.")
+		apply(t, e, Command{Action: "answer", Text: "It is hard to climb stairs."})
+		asked := 0
+		for e.State == "interviewing" && asked < 100 {
+			if e.PendingTask() == "interview" {
+				p := Proposal{Action: action}
+				if action == "insufficient" {
+					p.Outstanding = []string{"More detail is needed."}
+				}
+				turn(t, e, p)
+				continue
+			}
+			if e.Question == "" {
+				t.Fatalf("%s: interviewing with no question and no pending task", action)
+			}
+			apply(t, e, Command{Action: "answer", Text: "I am not sure."})
+			asked++
+		}
+		c := e.ForDisplay().Completeness
+		if e.State != "history_review" || c == nil || c.NotAsked != 0 || asked < 20 {
+			t.Fatalf("%s: the interview ended in %s after %d app questions with %+v", action, e.State, asked, c)
+		}
+	}
+}

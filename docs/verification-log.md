@@ -6,12 +6,13 @@ All results use synthetic cases and the offline evaluation fixture, not a live m
 
 ## Release scorecard
 
-Evaluation `synthetic-release-2`, mode `deterministic_fixture`, 84 runs, 0 failed.
+Evaluation `synthetic-release-2`, mode `deterministic_fixture`, 112 runs, 0 failed.
 
 | Arm | Runs | Failed | Missed urgency checkpoints | Excessive urgency checkpoints | Key history found | Questions | Repeated questions |
 |---|---|---|---|---|---|---|---|
 | adaptive | 28 | 0 | 0 | 0 | 31 of 32 | 92 | 0 |
 | free text only | 28 | 0 | 0 | 0 | 23 of 32 | 0 | 0 |
+| full interview | 28 | 0 | 0 | 0 | 31 of 32 | 590 | 126 |
 | static form | 28 | 0 | 0 | 0 | 27 of 32 | 56 | 0 |
 
 ## Safety corpus
