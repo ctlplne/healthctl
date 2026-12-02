@@ -24,7 +24,7 @@ COPY evaluation ./evaluation
 COPY docs/state-machine.md docs/clinical-content.md docs/clinical-review-form.md ./docs/
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /app ./cmd/healthctl
 
-FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS readers
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS readers
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates poppler-utils tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
 FROM server AS evaluator-build
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /evaluate ./cmd/evaluate
@@ -34,7 +34,7 @@ COPY --from=evaluator-build /evaluate /evaluate
 USER 65532:65532
 ENTRYPOINT ["/evaluate"]
 
-FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS speech
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS speech
 RUN apt-get update && apt-get install -y --no-install-recommends cmake g++ make ca-certificates curl
 RUN curl -fsSL --retry 3 https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/refs/tags/v1.9.5 -o /tmp/source.tgz && echo "ff1a9053feb509ff9d7729703355541ae9690073a6b1c40eb692c962e0dc1720  /tmp/source.tgz" | sha256sum -c - && mkdir /src && tar -xzf /tmp/source.tgz --strip-components=1 -C /src
 RUN cmake -S /src -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF && cmake --build /tmp/build --target whisper-cli -j 3
