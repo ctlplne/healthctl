@@ -75,7 +75,7 @@ The model contract is `clinical-v10`, which no longer asks for topics in plausib
 
 On December 2, 2026, at the tip of `pilot-ready`: `python3 scripts/check_hardening.py` passed every part (race-detector tests, 25 PostgreSQL tests, web build, lint and 53 unit tests, corpus and property tests, the evaluation scorecard without drift, 14 of 14 mutants killed, documentation checks, and the Docker backend and browser suites with 62 browser tests). `scripts/verify_release.py --baseline-image` passed all 24 stages of the upgrade, rollback and restore drill from tag `v0.2.0-beta.6`, and again from commit `32b5104`, the older baseline the qualification workflow uses. All of it used synthetic data and the test model fixture. No live model was called.
 
-The work after that, on branch `handoff-prep`, is described under HANDOFF below and was checked the same way; see the end of that section.
+The work after that, on branch `handoff-prep`, is described under HANDOFF below. At its tip the same full check passed again (29 PostgreSQL tests, 112 evaluation runs without drift, 14 of 14 mutants, the Docker backend and browser suites), and the drill from `v0.2.0-beta.6` passed every stage (exit 0, 23 recorded checkpoints) with migration `014_visit_consent.sql`. The drill from `32b5104` was not rerun after that migration was added.
 
 ## HANDOFF: what needs the hospital or a person
 
