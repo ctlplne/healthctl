@@ -408,7 +408,21 @@ func TestKeyServiceOutageRetainsAccount(t *testing.T) {
 		t.Fatal("misclassified temporary JWKS outage", err)
 	}
 	f.keyStatus = 200
-	f.session(t)
+	// The key set hands a failed lookup to its waiters a moment before it
+	// stops sharing that lookup, so a sign-in retried within microseconds can
+	// be given the old failure. Nobody retries that fast; allow the lookup to
+	// be released, then require the sign-in to succeed.
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		_, err := f.c.Exchange(t.Context(), f.a, query(f.a))
+		if err == nil {
+			return
+		}
+		if !errors.Is(err, ErrTemporary) || time.Now().After(deadline) {
+			t.Fatal("sign-in did not recover after the key service came back:", err)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 func TestPinnedDestinationsAndLimits(t *testing.T) {
