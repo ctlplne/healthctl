@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: topics to raise at your visit
+## 0.2.0-beta.7: topics to raise at your visit, fuller histories and clinic mode
 
 The optional "assessment" is now presented as **Topics to raise at your visit**. Wording only: the history, safety screen and stored data are unchanged. The legal and regulatory position of this feature has not been reviewed.
 - A fixed notice sits beside the list: it is not a diagnosis, the topics are software-generated from what the user reported, and only a healthcare professional who examines them can diagnose or rule out a condition.

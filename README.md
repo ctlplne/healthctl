@@ -59,7 +59,7 @@ python3 scripts/init.py
 docker compose up -d --build --wait
 ```
 
-`main` carries changes made since beta 6, listed under Unreleased in the [changelog](CHANGELOG.md); the desktop launchers and the prebuilt image are beta 6 and do not have them yet. To build the exact beta 6 desktop revision, check out `v0.2.0-beta.6` before building. To use the prebuilt image on a fresh checkout, run `python3 scripts/init.py`, then:
+`main` carries changes made since beta 6, listed under 0.2.0-beta.7 in the [changelog](CHANGELOG.md); the desktop launchers and the prebuilt image are beta 6 and do not have them yet. To build the exact beta 6 desktop revision, check out `v0.2.0-beta.6` before building. To use the prebuilt image on a fresh checkout, run `python3 scripts/init.py`, then:
 
 ```bash
 docker pull ghcr.io/ctlplne/healthctl:v0.2.0-beta.6
