@@ -45,8 +45,8 @@ Choose the Windows launcher, the Apple silicon launcher, or Docker Compose. Each
 | Path | What you need | How to start |
 | --- | --- | --- |
 | Docker Compose | Git, Python 3 and a running Docker engine with Compose v2 | Build from source or load the verified image for your architecture. [Docker instructions](#docker-compose) |
-| Windows desktop launcher | An Intel or AMD x64 Windows PC with Docker Desktop using WSL 2 and Linux containers. SmartScreen may block this unsigned beta. | [Download the Windows EXE](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.6/healthctl-windows-x64.exe), double-click it, and select **Open journal or try the demo**. [Windows installation](docs/windows.md) |
-| macOS desktop launcher | An Apple silicon Mac and Docker Desktop. The beta download is unnotarized and macOS may block it. | [Download the beta DMG](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.6/healthctl-0.2.0-beta.6-macos-arm64.dmg), drag healthctl to Applications, then choose **Open journal or try the demo**. The first launch uses the internet to build the services. [Desktop installation](docs/desktop.md) |
+| Windows desktop launcher | An Intel or AMD x64 Windows PC with Docker Desktop using WSL 2 and Linux containers. SmartScreen may block this unsigned beta. | [Download the Windows EXE](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.7/healthctl-windows-x64.exe), double-click it, and select **Open journal or try the demo**. [Windows installation](docs/windows.md) |
+| macOS desktop launcher | An Apple silicon Mac and Docker Desktop. The beta download is unnotarized and macOS may block it. | [Download the beta DMG](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.7/healthctl-0.2.0-beta.7-macos-arm64.dmg), drag healthctl to Applications, then choose **Open journal or try the demo**. The first launch uses the internet to build the services. [Desktop installation](docs/desktop.md) |
 
 ### Docker Compose
 
@@ -59,15 +59,15 @@ python3 scripts/init.py
 docker compose up -d --build --wait
 ```
 
-`main` carries changes made since beta 6, listed under 0.2.0-beta.7 in the [changelog](CHANGELOG.md); the desktop launchers and the prebuilt image are beta 6 and do not have them yet. To build the exact beta 6 desktop revision, check out `v0.2.0-beta.6` before building. To use the prebuilt image on a fresh checkout, run `python3 scripts/init.py`, then:
+The desktop launchers and the prebuilt image are beta 7; the [changelog](CHANGELOG.md) lists what it changed. To build the exact beta 7 desktop revision, check out `v0.2.0-beta.7` before building. To use the prebuilt image on a fresh checkout, run `python3 scripts/init.py`, then:
 
 ```bash
-docker pull ghcr.io/ctlplne/healthctl:v0.2.0-beta.6
-docker tag ghcr.io/ctlplne/healthctl:v0.2.0-beta.6 clinical-history-app
+docker pull ghcr.io/ctlplne/healthctl:v0.2.0-beta.7
+docker tag ghcr.io/ctlplne/healthctl:v0.2.0-beta.7 clinical-history-app
 docker compose up -d --no-build --wait
 ```
 
-The public image supports AMD64 and ARM64. To transfer it as a file, download the archive for your Docker engine’s architecture ([AMD64](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.6/healthctl-linux-amd64.tar.gz) or [ARM64](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.6/healthctl-linux-arm64.tar.gz)) and [verify its checksum](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.6/SHA256SUMS). From the initialized checkout, run the following, replacing `arm64` with `amd64` on Intel or AMD machines.
+The public image supports AMD64 and ARM64. To transfer it as a file, download the archive for your Docker engine’s architecture ([AMD64](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.7/healthctl-linux-amd64.tar.gz) or [ARM64](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.7/healthctl-linux-arm64.tar.gz)) and [verify its checksum](https://github.com/ctlplne/healthctl/releases/download/v0.2.0-beta.7/SHA256SUMS). From the initialized checkout, run the following, replacing `arm64` with `amd64` on Intel or AMD machines.
 
 ```bash
 docker load -i healthctl-linux-arm64.tar.gz
@@ -126,7 +126,7 @@ You can revisit encounters on a timeline, record what happened after a visit, an
 
 ## For clinics
 
-Clinic mode is optional, off by default, and on `main` only (not in beta 6). With `CLINICAL_CLINIC_MODE=on`, front desk staff register a patient and start a visit, the patient fills in their history from a link on their own phone, and a clinician reads it before the consultation. Without it, healthctl is the single-user app described above.
+Clinic mode is optional and off by default. It first shipped in beta 7. With `CLINICAL_CLINIC_MODE=on`, front desk staff register a patient and start a visit, the patient fills in their history from a link on their own phone, and a clinician reads it before the consultation. Without it, healthctl is the single-user app described above.
 
 - Front desk accounts cannot open a history, clinician accounts cannot change one, and a patient link reaches only that visit and expires after 12 hours.
 - Before starting, the patient reads the clinic's notice and agrees to it. The visit records which version they agreed to.
