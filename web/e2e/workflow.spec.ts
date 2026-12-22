@@ -968,6 +968,7 @@ test('Local evidence lookup supplies reference metadata and abstains without a m
   await question.fill('common cold')
   await page.getByRole('button', { name: 'Search evidence' }).click()
   await page.getByRole('button', { name: 'Inspect citation' }).first().click()
+  await expect(page.locator('.citation h3')).toHaveText('Common Cold')
   // Replacing the collection between an answer and inspection must also
   // remove the original excerpt. Never re-run the question automatically.
   await page.route('**/evidence/revision', async route => {

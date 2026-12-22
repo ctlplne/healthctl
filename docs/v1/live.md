@@ -188,3 +188,7 @@ No input hash changed and all three scorecards reconciled. First-question timing
 The range removes each case once from both arms and recalculates the difference using the remaining target count. In repeated runs each removal covers all trials of that case together. This describes sensitivity within the selected synthetic cases only. No population confidence interval, independent judgments or repeated full runs are available. The reader withholds this table for focused, incomplete and inconsistent runs. No new model request was made.
 
 The default reader expects a personal plan result. To analyze an independently authorized API-key result from an earlier run, pass `--remote-api` to the same command with the matching fixture and result paths. This option selects the file format only. No API-key run was performed.
+
+## L22 · Included plan unavailable · 2026-12-22
+
+On cfc07b7 the operator authorized another synthetic replay within the same included usage cap. The ChatGPT plan selection matched gpt-6.1-terra. The nonclinical probe returned HTTP 200 carrying a subscription_sharing_usage_limit_exceeded error. The runner stopped with exit 2, no fallback and no clinical tasks. All nine L06 pairs remain unmeasured with clinical-v12, validator-8 and development-10. The supplementary 60-attempt ceiling does not measure the operator's percentage. Wait for included capacity. On resumption use the same pairs and a matching development-10 fixture for analysis. No API key or paid credits.

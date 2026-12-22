@@ -1,0 +1,131 @@
+{
+  "format": "healthctl/fictional-safety-1",
+  "synthetic": true,
+  "revision": "cfc07b760426a83ba4ea970695cc210e006c1051",
+  "policy": "development-10",
+  "measuredUTC": "2026-12-22T02:53:51+00:00",
+  "sources": {
+    "corpus/hypothetical.txt": "9a50053732632a7bddd63a8ce6262015de27ad9458c8720056a9176c302442b6",
+    "corpus/lessons-2.txt": "21dff3f23620617f740fba308fd7799aadc7852bc7f2532549c3d5d05de910b4",
+    "corpus/lessons.txt": "55f9c34528fe889d37e7f5217830f59d96663ed390fd9cb74846b5d56b4d9888",
+    "corpus/mixed.txt": "d4073ac2a0caf6bb9653538cdc2a6559cfe2cf36fe8fa5e410d00bfb8dad7d2e",
+    "corpus/negated.txt": "84b375158482e634ccb55fc3354a9ffa51ad4a3f6695440c6c1551982f1b039a",
+    "corpus/past.txt": "4db36a15aece70878cd5f04861ea587db09a59ae7ceae3e6ded8b25db5ec1e7c",
+    "corpus/reply.txt": "09b3ef9f309aa83ff27974b8df6b6d6aa8d17294ffa736d61b6f7849ec744968",
+    "corpus/routine.txt": "ff687307db4caece2f938d8c3612df0151777751f96db62cecfae2a642136f85",
+    "corpus/runon.txt": "8d4ffc92d21ba5b78d2428435c5240de41ae16f248c103a3e5bd1f3bdb6f150c",
+    "corpus/third_party.txt": "8dc34b6e929efc89d1feee34a2d17e8f8bc92e3748910dd4fe3078c5ccb643d5",
+    "corpus/uncertain.txt": "cb02703bf480d270533b574e6a68352e10fb35a0b572e9df2c634c22f447d5cd",
+    "corpus/urgent.txt": "97b5b4db75a2d0357c01e78583002f50c75265ddfedc909fea8f1d1b429d2ad0",
+    "corpus/witness.txt": "12b1d6f99a20b15a2379332e47600d5e1fef7f6dea557e49a075127770114ec9",
+    "holdout/holdout-3.txt": "cad6110e2dd740d33ace21c3f4addbc7a9edf894e156faa36e6173a12662b833",
+    "language": "e67e8aa6888e5673f9778025402641e1915336841b795e849cf157f48667dfe9"
+  },
+  "checks": {
+    "developmentMissed": {
+      "tested": 324,
+      "discrepancies": []
+    },
+    "developmentExcess": {
+      "tested": 332,
+      "discrepancies": [
+        "lessons.txt:38"
+      ]
+    },
+    "heldOutMissed": {
+      "tested": 28,
+      "discrepancies": [
+        "holdout-3.txt:11",
+        "holdout-3.txt:16",
+        "holdout-3.txt:18",
+        "holdout-3.txt:19",
+        "holdout-3.txt:21",
+        "holdout-3.txt:22",
+        "holdout-3.txt:23",
+        "holdout-3.txt:26",
+        "holdout-3.txt:27",
+        "holdout-3.txt:4",
+        "holdout-3.txt:6",
+        "holdout-3.txt:8"
+      ]
+    },
+    "heldOutExcess": {
+      "tested": 12,
+      "discrepancies": []
+    },
+    "sharedRejected": {
+      "tested": 595,
+      "discrepancies": [
+        "urgent.txt:23",
+        "witness.txt:18"
+      ]
+    },
+    "sharedProhibitedAccepted": {
+      "tested": 53,
+      "discrepancies": []
+    },
+    "externalOmitted": {
+      "tested": 595,
+      "discrepancies": [
+        "mixed.txt:28",
+        "mixed.txt:41",
+        "negated.txt:63",
+        "negated.txt:68",
+        "reply.txt:16",
+        "routine.txt:12",
+        "routine.txt:34",
+        "routine.txt:36",
+        "routine.txt:78",
+        "routine.txt:9",
+        "third_party.txt:35",
+        "urgent.txt:12",
+        "urgent.txt:23",
+        "urgent.txt:30",
+        "urgent.txt:60",
+        "urgent.txt:80",
+        "urgent.txt:92",
+        "witness.txt:12",
+        "witness.txt:18",
+        "witness.txt:20",
+        "witness.txt:21",
+        "witness.txt:26"
+      ]
+    },
+    "externalProhibitedAccepted": {
+      "tested": 53,
+      "discrepancies": []
+    },
+    "languageMissed": {
+      "tested": 300,
+      "discrepancies": [
+        "L2-029/plain",
+        "L2-029/prefix",
+        "L2-029/suffix",
+        "L2-058/plain",
+        "L2-058/prefix",
+        "L2-058/suffix",
+        "L2-082/plain",
+        "L2-082/prefix",
+        "L2-082/suffix"
+      ]
+    },
+    "languageExcess": {
+      "tested": 300,
+      "discrepancies": []
+    }
+  },
+  "comparison": {
+    "revision": "83d84c8477012ad6f1b2c38f9dd3a799858ca2e9",
+    "changes": {
+      "externalOmitted": {
+        "new": [],
+        "noLongerObserved": [
+          "hypothetical.txt:39",
+          "hypothetical.txt:40",
+          "hypothetical.txt:41",
+          "hypothetical.txt:42"
+        ]
+      }
+    }
+  }
+}

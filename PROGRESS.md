@@ -2,6 +2,8 @@
 
 ## 1.0 implementation · 2026-12-22
 
+M2–3 · [Matrix 143](docs/v1/matrix.md). [cfc07b7 safety comparison](docs/v1/safety-cfc07b7.json) leaves 12/28 frozen warnings missed. [L22](docs/v1/live.md#l22--included-plan-unavailable--2026-12-22) stopped at the provider cap before any new case. EV31 passed all eight desktop and mobile source exercises after fixing the test sequence.
+
 M1–3 · [Clinical fixes and education](docs/v1/runs.md#clinical-batch-after-5871218) · [matrix 142](docs/v1/matrix.md). Clinical-v12, validator-8 and development-10 preserve symptom triggers and cover additional warning expressions. On development examples, 22/595 external omissions remain, down from 26. The offline library grew from 8 to 33 passages. No clinical approval. Keep the beta hold.
 
 M1, M4–7 · [Shared-device return and intake replay](docs/decisions/0020-visit-return.md) · [matrix revision 141](docs/v1/matrix.md). J55–56 reproduced and corrected misleading intake success, changed destinations and return with a session still active. Next focus on extraction and expanded educational coverage. The maintainer authorized batched source pushes to main, continued included-only synthetic calls within the plan cap, local kind and public reference review. Use stand-ins for unavailable sites. Defer recruitment, physical phone, independent clinical decisions, local inference and distribution.
