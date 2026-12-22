@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document xmlns="urn:hl7-org:v3">
+  <id root="fictional-document"/>
+  <setId root="fictional-set"/>
+  <versionNumber value="2"/>
+  <component><structuredBody>
+    <component><section>
+      <id root="box-id"/>
+      <code code="34066-1" codeSystem="2.16.840.1.113883.6.1"/>
+      <text><paragraph>Fictional only. Example amber and example indigo trigger the test box.</paragraph></text>
+    </section></component>
+    <component><section>
+      <id root="contra-id"/>
+      <code code="34070-3" codeSystem="2.16.840.1.113883.6.1"/>
+      <text><paragraph>Example coral and example lime appear in this fictional exclusion.</paragraph></text>
+    </section></component>
+    <component><section>
+      <id root="pair-id"/>
+      <code code="34073-7" codeSystem="2.16.840.1.113883.6.1"/>
+      <text><paragraph>Fixture Δ.</paragraph><paragraph>Example <content>pearl</content> and example jade trigger a fictional pair.</paragraph></text>
+    </section></component>
+  </structuredBody></component>
+</document>

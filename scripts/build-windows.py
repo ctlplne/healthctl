@@ -17,7 +17,7 @@ revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 inputs = ['Dockerfile', '.dockerignore', 'LICENSE', 'PRIVACY.md', 'THIRD_PARTY_NOTICES.md',
           'go.mod', 'go.sum', 'cmd', 'internal', 'evaluation', 'web', 'docs/use-notice.md', 'docs/release.md', 'docs/state-machine.md', 'docs/clinical-content.md', 'docs/clinical-review-form.md',
-          'docs/licenses/whisper-model.txt', 'scripts/go-notices.sh', 'scripts/sbom-assets.mjs']
+          'docs/licenses/whisper-model.txt', 'scripts/backup.sh', 'scripts/go-notices.sh', 'scripts/sbom-assets.mjs']
 name = 'healthctl-windows-x64'
 with tempfile.TemporaryDirectory() as temp:
     work = Path(temp)
@@ -48,7 +48,8 @@ with tempfile.TemporaryDirectory() as temp:
     resources = ['source.tar.gz', 'compose.yaml', 'desktop.yaml', 'release.txt', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'use-notice.md', 'preview.txt', inventory]
     compiler = Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     executable = out / (name+'.exe')
-    subprocess.run([str(compiler), '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
+    flags = ['/define:HEALTHCTL_QA_CORE'] if os.environ.get('HEALTHCTL_MODEL_FREE') == '1' else []
+    subprocess.run([str(compiler), *flags, '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
                     '/reference:System.Windows.Forms.dll', '/reference:System.Drawing.dll', '/out:'+str(executable),
                     *['/resource:'+path+','+path for path in resources], 'Launcher.cs'], cwd=work, check=True)
     shutil.copyfile(work/inventory, out/inventory)

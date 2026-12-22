@@ -1,0 +1,110 @@
+{
+  "revision": "fc765f4cd0a1be73456889eee59d6ec662324aaa",
+  "buildHost": [
+    "Darwin",
+    "arm64"
+  ],
+  "go": "go version go1.26.3 darwin/arm64",
+  "files": [
+    {
+      "file": "darwin-arm64/healthctl",
+      "bytes": 15741218,
+      "sha256": "a99adcca3bed5154168be8e8519d8e60c0f166d323df1d318a7cbe5fb336e4bf"
+    },
+    {
+      "file": "darwin-arm64/healthctl-local",
+      "bytes": 6272610,
+      "sha256": "2b22e0dd41c29b0f673bc446f29b6eb9e0b6203558321ffe674df36c8b7a3500"
+    },
+    {
+      "file": "darwin-arm64/healthctl-bundle",
+      "bytes": 2789154,
+      "sha256": "d1c87a5fb01f845a4ccf5abb68e4a18651d7c0f657e1ea61063f2fc34862dee8"
+    },
+    {
+      "file": "darwin-arm64/healthctl-archive",
+      "bytes": 1875682,
+      "sha256": "02dccf1cc08bcdb9fe72d0fdca26d3a40a408f884208ec85ff1d552165f63b5d"
+    },
+    {
+      "file": "darwin-arm64/healthctl-fetch",
+      "bytes": 6154498,
+      "sha256": "9d89ebfc494070efcbecf951746e8e8482d9e844f64d51fbb37b13091f6df709"
+    },
+    {
+      "file": "windows-amd64/healthctl.exe",
+      "bytes": 17005056,
+      "sha256": "c5504daa3e6c8ec52c1472af251d94a151ed370e8a1f963b85cb3671e8bcd904"
+    },
+    {
+      "file": "windows-amd64/healthctl-local.exe",
+      "bytes": 6855680,
+      "sha256": "a1c28eb66335e8f509a563d771a60410c6a734f1162df5f9b8a7c40523c793d2"
+    },
+    {
+      "file": "windows-amd64/healthctl-bundle.exe",
+      "bytes": 3059200,
+      "sha256": "7e5e188262be0f70ff4cafe78f65015f7bd1d0a7f728937b0f7ae22451230a91"
+    },
+    {
+      "file": "windows-amd64/healthctl-archive.exe",
+      "bytes": 1942528,
+      "sha256": "ea12b4354042549b672b072c2988b1678edb8aff8147c0505cf4e66d2c53e8b5"
+    },
+    {
+      "file": "windows-amd64/healthctl-fetch.exe",
+      "bytes": 6695936,
+      "sha256": "6c19456c68bea3b0cadfb52284a2cfd4672a3623be72e479172f40f35d07a2c6"
+    },
+    {
+      "file": "linux-arm64/healthctl",
+      "bytes": 15335586,
+      "sha256": "fa98fe13d9cf7c442d7984f27b817769675a610b362a1e3937183d530687554b"
+    },
+    {
+      "file": "linux-arm64/healthctl-local",
+      "bytes": 6160546,
+      "sha256": "5ec0f8e224c33f2f097207828da7e5caf57c986d0620ecbad5451215daf171e5"
+    },
+    {
+      "file": "linux-arm64/healthctl-bundle",
+      "bytes": 2818210,
+      "sha256": "8657db24d1b8ffa031d21b6ce73fc33087dfddbdcc41bc9202f135f8288b224a"
+    },
+    {
+      "file": "linux-arm64/healthctl-archive",
+      "bytes": 1769634,
+      "sha256": "9a586ff769795ab6d81abfd95df3d484c67e6a2adb2601b549da614564a45d00"
+    },
+    {
+      "file": "linux-arm64/healthctl-fetch",
+      "bytes": 6029474,
+      "sha256": "efb49fc5ce56be7681854dcd213346c56317a8af1890440c839a14e7d6586d25"
+    },
+    {
+      "file": "linux-amd64/healthctl",
+      "bytes": 16568482,
+      "sha256": "64cf13d1cbde9206f287f9662697b592fbe5f6f59f767f574a8d406068c4482b"
+    },
+    {
+      "file": "linux-amd64/healthctl-local",
+      "bytes": 6635682,
+      "sha256": "97a76cdc58d02212cb49fe41ff6304ad28a2a05bc94ff08a6c1650f6f877a77c"
+    },
+    {
+      "file": "linux-amd64/healthctl-bundle",
+      "bytes": 2936994,
+      "sha256": "215aa7a1cfe6fd68646577fdea28b2a0afbefbcb77847022af1775a175686c40"
+    },
+    {
+      "file": "linux-amd64/healthctl-archive",
+      "bytes": 1863842,
+      "sha256": "4d3b99ab69d2bbef991aa49486a7c9f96d9cc9b4b37a3104e021cdedd11ca160"
+    },
+    {
+      "file": "linux-amd64/healthctl-fetch",
+      "bytes": 6488226,
+      "sha256": "0b338a492b470623c31882cd5b87796c4f9c5dcf7fb6777336d36007eb06381e"
+    }
+  ]
+}

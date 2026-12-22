@@ -16,6 +16,13 @@ export type Provider = {
   reasoning?: '' | 'effort'
 }
 export type Settings = {
+  routing?: {
+    state: 'blocked' | 'restricted'
+    region?: string
+    expires?: string
+    digest?: string
+    tasks: string[]
+  } | null
   provider: Provider | null
   allowlist: string[]
   credentialStatus: Record<string, boolean | string>
@@ -27,21 +34,28 @@ export type AssessmentNotice = {
   choice: string
 }
 export type Session = {
+  restoreReview?: boolean
+  orgLogin?: boolean
   assessmentNotice: AssessmentNotice
   setupRequired: boolean
   setupCodeRequired?: boolean
   authenticated: boolean
   csrf: string
+  actorScope?: string
+  profileId?: number
   displayName: string
   notice: string
   noticeVersion: string
   emergency: string
   // Clinic mode: who is signed in. A single-user installation is the owner.
-  role?: 'owner' | 'staff' | 'clinician' | 'patient' | ''
+  role?: 'owner' | 'staff' | 'clinician' | 'patient' | 'vitals' | 'operator' | 'auditor' | 'clinical_lead' | ''
+  registration?: boolean
   accountName?: string
   clinicMode?: boolean
+  evaluation?: boolean
 }
 export type VisitDetail = {
+  diaryId?: string
   feedbackFrom?: string
   feedbackText?: string
   speaker?: string
@@ -61,6 +75,8 @@ export type Feedback = {
   at: string
 }
 export type Answer = {
+  by?: string
+  questionSource?: QuestionsSource
   detail?: VisitDetail
   eventDate?: string
   reviewIds?: string[]
@@ -75,6 +91,7 @@ export type Answer = {
   createdAt: string
 }
 export type Fact = {
+  medicine?: { description: string; status: string; productId?: string }
   sourceOutdated?: boolean
   sourceType?: string
   documentId?: string
@@ -100,6 +117,12 @@ export type Fact = {
   corrected: boolean
 }
 export type Warning = {
+  documentId?: string
+  rowId?: string
+  fromDiary?: boolean
+  languageQuote?: string
+  policyVersion?: string
+  contentEdition?: string
   id: string
   // factId links the finding the warning came from; rule says how it arose.
   factId?: string
@@ -109,7 +132,7 @@ export type Warning = {
   answerId: string
   active: boolean
   createdAt: string
-  level?: 'check'
+  level?: 'check' | 'emergency'
 }
 export type Item = {
   name: string
@@ -124,6 +147,8 @@ export type Item = {
   unstable?: boolean
 }
 export type Assessment = {
+  policyVersion?: string
+  contentEdition?: string
   dontMiss?: string[]
   stabilityChecked?: boolean
   stabilityFailed?: boolean
@@ -133,7 +158,7 @@ export type Assessment = {
   historyRevision: number
   createdAt: string
   outcome: string
-  provider: { provider: string; requestedModel: string; returnedModel: string }
+  provider: { provider: string; requestedModel: string; returnedModel: string; appVersion?: string; validatorVersion?: string; promptVersion?: string }
   destination: Provider
   items: Item[]
   outstanding: string[]
@@ -149,7 +174,7 @@ export type EncounterRow = {
   updatedAt: string
   provider: Provider
   demo?: boolean
-  warning?: 'emergency' | 'check'
+  warning?: 'emergency' | 'check' | 'language'
 }
 export type SafetyCheck = {
   historyRevision: number
@@ -158,6 +183,8 @@ export type SafetyCheck = {
   at: string
 }
 export type Encounter = EncounterRow & {
+  runningContent?: string
+  attributionCheck?: { answerIds: string[]; message: string }
   safetyChecks?: SafetyCheck[]
   redFlagsDue?: import('./records').RedFlagQuestion[]
   gaps?: import('./records').Gap[]
@@ -180,6 +207,7 @@ export type Encounter = EncounterRow & {
   questionSource?: QuestionsSource
   summaries?: Summary[]
   turns?: {
+    meta?: { settings?: { rejectedItems?: Record<string, number> } | null }
     question?: string
     reason: string
     task: string

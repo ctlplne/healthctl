@@ -41,6 +41,12 @@ func CheckReview(raw []byte) error {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		return err
 	}
+	if err := doc.Review.check(); err != nil {
+		return err
+	}
+	if doc.Review.DecisionDigest != "" && (doc.Review.Status != contentReviewed || !ValidContentFingerprint(doc.Review.DecisionDigest)) {
+		return fmt.Errorf("invalid decision reference")
+	}
 	if doc.Review.Status != contentReviewed {
 		if doc.Review.ContentDigest != "" {
 			return fmt.Errorf("development content must not carry a review digest")
@@ -71,7 +77,12 @@ type ContentFile struct {
 }
 
 var contentTitles = map[string]string{
-	"background.json": "Background questions and review of systems", "questions.json": "Question wordings",
+	"report-aliases.json":  "Report comparison labels",
+	"in-guidance.json":     "Indian publisher links and checklist mapping",
+	"calculators.json":     "Arithmetic exercises",
+	"medicine-checks.json": "Fictional medicine checks",
+	"language.json":        "Language limitations and Romanized Hindi",
+	"background.json":      "Background questions and review of systems", "questions.json": "Question wordings",
 	"conditions.json": "Condition list", "vocabulary.json": "Symptom vocabulary", "urgent-signs.json": "Urgent signs",
 }
 
@@ -96,6 +107,9 @@ func ContentFiles() ([]ContentFile, error) {
 		if err = json.Unmarshal(raw, &doc); err != nil {
 			return err
 		}
+		if doc.Review.Status == contentReviewed && !ValidContentFingerprint(doc.Review.DecisionDigest) {
+			return fmt.Errorf("%s: missing scoped decision reference", path)
+		}
 		digest, err := ContentDigest(raw)
 		if err != nil {
 			return err
@@ -115,7 +129,7 @@ func ContentFiles() ([]ContentFile, error) {
 }
 
 func init() {
-	if _, err := ContentFiles(); err != nil {
+	if err := compiledContent().Validate(); err != nil {
 		panic("clinical content: " + err.Error())
 	}
 }
@@ -130,29 +144,30 @@ func ReviewForm() string {
 	var b strings.Builder
 	b.WriteString("# Clinical review sign-off form\n\n")
 	b.WriteString("Generated from the content files. Do not edit by hand: run `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.\n\n")
-	b.WriteString("For the reviewing clinician. Read each part in [the review sheet](clinical-content.md), then mark one decision per row. \"Approve\" means the content may be shown to patients at this hospital without the \"development, not clinically reviewed\" label. Write changes on the review sheet itself. A row left blank stays development content.\n\n")
-	b.WriteString("The reference in the last column identifies the exact content you read. If the content changes after you sign, the app stops treating it as reviewed until it is reviewed again.\n\n")
-	b.WriteString("| Content | File | Now | Decision (approve / approve with changes / not approved) | Reference |\n| --- | --- | --- | --- | --- |\n")
+	b.WriteString("Read [the review sheet](clinical-content.md) and retain a separate signed copy of this form with the exact inventory and software revision. Mark one decision per row. Blank, conditional and declined rows stay in development. Record withdrawals separately. Never replace the previous decision. A file review cannot authorize clinical use, change the blocked deployment state or remove product warnings.\n\n")
+	fmt.Fprintf(&b, "Policy `%s` · compiled inventory `%s`. Each reference below is the full content digest before review.\n\n", PolicyVersion, ContentFingerprint())
+	b.WriteString("## Scope of this decision\n\n| Required detail | Reviewer entry |\n| --- | --- |\n| Site, jurisdiction and intended use | |\n| Software revision, roles and permitted workflows | |\n| Population, exclusions, language and region | |\n| Sources, rights, safety cases and unresolved errors | |\n| Accountable owner and incident contact | |\n| Effective date, expiry and triggers for earlier review | |\n| Prior decision, reason for change or withdrawal | |\n\n")
+	b.WriteString("## File decisions\n\n| Content | File | Now | Decision (approve / changes required / decline / withdraw) | Reference |\n| --- | --- | --- | --- | --- |\n")
 	for _, f := range files {
 		now := "development"
 		if f.Status == contentReviewed {
 			now = "reviewed by " + f.Reviewer + " on " + f.ReviewedOn
 		}
-		fmt.Fprintf(&b, "| %s | `%s` | %s |  | `%s` |\n", f.Title, f.Path, now, f.Digest[7:19])
+		fmt.Fprintf(&b, "| %s | `%s` | %s |  | `%s` |\n", f.Title, f.Path, now, f.Digest)
 	}
 	b.WriteString("\n## Questions for the reviewer\n\n")
 	for i, q := range []string{
 		"Which of the 8 to 10 most common reasons for a visit at this clinic have no checklist here, and which checklists here are not needed?",
-		"Which words do your patients use for these concerns that the \"recognised by\" patterns miss?",
+		"Which words do people in your clinic use for these concerns that the \"recognised by\" patterns miss?",
 		"Is any urgent sign missing, and does any sign interrupt an interview that should continue?",
 		"A ticked or related symptom does not start that symptom's own checklist. Should it, for any symptom?",
 		"Are the child and pregnancy checklists and urgent signs safe to switch on at this clinic? (Paediatrician and obstetrician.)",
-		"Which background questions should be dropped or reworded for your patients?",
+		"Which background questions should be dropped or reworded for people in your clinic?",
 	} {
 		fmt.Fprintf(&b, "%d. %s\n", i+1, q)
 	}
 	b.WriteString("\n## Signature\n\n")
 	b.WriteString("| | |\n| --- | --- |\n| Reviewer's name | |\n| Qualification and registration number | |\n| Speciality | |\n| Date of review | |\n| Signature | |\n")
-	b.WriteString("\nTo record a signed row, the maintainer runs `go run ./cmd/contentreview sign -file <file> -reviewer \"<name, registration>\" -date <YYYY-MM-DD>` for that file, bumps the content version in POLICY.md, regenerates this form and the review sheet, and keeps the signed form with the hospital's records.\n")
+	b.WriteString("\nThe maintainer must verify the signature, scope, dates and each digest. Follow the [decision and withdrawal procedure](v1/content.md) for a signed row. A change to content or scope requires fresh review. Keep every original and a protected inventory outside the application.\n")
 	return b.String()
 }

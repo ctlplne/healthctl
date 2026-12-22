@@ -47,7 +47,7 @@ func (s *Store) Original(ctx context.Context, owner int, id, doc string) ([]byte
 }
 
 func (s *Store) Timeline(ctx context.Context, owner int) ([]*clinical.Encounter, error) {
-	rows, err := s.DB.QueryContext(ctx, "SELECT id,payload FROM encounters WHERE owner_id=$1 ORDER BY updated_at DESC,id", owner)
+	rows, err := s.DB.QueryContext(ctx, "SELECT id,payload FROM encounters WHERE owner_id=$1 AND NOT EXISTS (SELECT 1 FROM visits WHERE encounter_id=encounters.id) ORDER BY updated_at DESC,id", owner)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +67,7 @@ func (s *Store) Timeline(ctx context.Context, owner int) ([]*clinical.Encounter,
 		// Keep full documents, earlier assessments and transcripts in their own encounter.
 		compact := &clinical.Encounter{
 			EncounterIdentity: clinical.EncounterIdentity{ID: e.ID, Concern: e.Concern, EpisodeID: e.EpisodeID, EpisodeTitle: e.EpisodeTitle, CreatedAt: e.CreatedAt, UpdatedAt: e.UpdatedAt, Demo: e.Demo},
-			SourceRecords:     clinical.SourceRecords{Outcomes: e.Outcomes},
+			SourceRecords:     clinical.SourceRecords{Outcomes: e.Outcomes, ReportReviews: e.ComparisonReviews()},
 			HistoryRecord:     clinical.HistoryRecord{Facts: []clinical.Fact{}},
 		}
 		for _, d := range e.Documents {

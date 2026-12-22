@@ -19,22 +19,42 @@ type SourceDocument struct {
 	CreatedAt       time.Time   `json:"createdAt"`
 }
 
+// PageRegion is a local navigation hint on the original raster. It is
+// deliberately absent from ReportExtract and provider requests.
+type PageRegion struct {
+	X          int `json:"x"`
+	Y          int `json:"y"`
+	Width      int `json:"width"`
+	Height     int `json:"height"`
+	PageWidth  int `json:"pageWidth"`
+	PageHeight int `json:"pageHeight"`
+}
+
+func (b *PageRegion) valid() bool {
+	return b == nil || b.X >= 0 && b.Y >= 0 && b.Width > 0 && b.Height > 0 &&
+		b.PageWidth >= b.Width && b.PageHeight >= b.Height &&
+		b.PageWidth <= 24000000 && b.PageHeight <= 24000000 &&
+		int64(b.PageWidth)*int64(b.PageHeight) <= 24000000 &&
+		b.X <= b.PageWidth-b.Width && b.Y <= b.PageHeight-b.Height
+}
+
 type ReportRow struct {
-	ID             string `json:"id"`
-	Original       string `json:"original"`
-	Locator        string `json:"locator"`
-	Excerpt        string `json:"excerpt,omitempty"`
-	Name           string `json:"name"`
-	Value          string `json:"value"`
-	Units          string `json:"units"`
-	ReferenceRange string `json:"referenceRange"`
-	Flag           string `json:"flag"`
-	CollectionDate string `json:"collectionDate"`
-	IssueDate      string `json:"issueDate"`
-	Subject        string `json:"subject"`
-	Note           string `json:"note"`
-	Uncertain      bool   `json:"uncertain"`
-	Manual         bool   `json:"manual,omitempty"`
+	Region         *PageRegion `json:"region,omitempty"`
+	ID             string      `json:"id"`
+	Original       string      `json:"original"`
+	Locator        string      `json:"locator"`
+	Excerpt        string      `json:"excerpt,omitempty"`
+	Name           string      `json:"name"`
+	Value          string      `json:"value"`
+	Units          string      `json:"units"`
+	ReferenceRange string      `json:"referenceRange"`
+	Flag           string      `json:"flag"`
+	CollectionDate string      `json:"collectionDate"`
+	IssueDate      string      `json:"issueDate"`
+	Subject        string      `json:"subject"`
+	Note           string      `json:"note"`
+	Uncertain      bool        `json:"uncertain"`
+	Manual         bool        `json:"manual,omitempty"`
 }
 
 type ReportReview struct {
@@ -98,9 +118,9 @@ type FactOrigin struct {
 	ReconciliationStatus string `json:"reconciliationStatus,omitempty"`
 	OriginalStatus       string `json:"originalStatus,omitempty"`
 	OriginalTimeContext  string `json:"originalTimeContext,omitempty"`
-	EncounterID          string `json:"encounterId"`
-	FactID               string `json:"factId"`
-	HistoryRevision      int    `json:"historyRevision"`
+	EncounterID          string `json:"encounterId,omitempty"`
+	FactID               string `json:"factId,omitempty"`
+	HistoryRevision      int    `json:"historyRevision,omitempty"`
 	Date                 string `json:"date"`
 	Note                 string `json:"note"`
 	SourceType           string `json:"sourceType"`

@@ -33,6 +33,7 @@ var ErrUnreadable = errors.New("No readable writing was found. Try a clearer cop
 type page struct {
 	text, location string
 	uncertain      bool
+	regions        map[string]*clinical.PageRegion
 }
 
 func Read(ctx context.Context, filename string, b []byte) (string, []clinical.ReportRow, error) {
@@ -47,7 +48,7 @@ func Read(ctx context.Context, filename string, b []byte) (string, []clinical.Re
 		if !utf8.Valid(b) || bytes.ContainsRune(b, 0) {
 			return "", nil, errors.New("Text files must contain UTF-8 text.")
 		}
-		pages = []page{{string(b), "Text", false}}
+		pages = []page{{text: string(b), location: "Text"}}
 	case ".docx":
 		pages, err = word(b)
 	case ".pdf", ".jpg", ".jpeg", ".png":
@@ -70,7 +71,7 @@ func Read(ctx context.Context, filename string, b []byte) (string, []clinical.Re
 			if len(original) > maxLine || len(rows) >= maxRows {
 				return "", nil, errors.New("This document exceeds the review limit. Upload a shorter excerpt.")
 			}
-			row := clinical.ReportRow{ID: fmt.Sprintf("r%d", len(rows)+1), Original: original, Locator: fmt.Sprintf("%s, line %d", p.location, n+1), Uncertain: p.uncertain}
+			row := clinical.ReportRow{ID: fmt.Sprintf("r%d", len(rows)+1), Original: original, Locator: fmt.Sprintf("%s, line %d", p.location, n+1), Uncertain: p.uncertain, Region: p.regions[lineKey(original)]}
 			if ext == ".docx" {
 				line = strings.TrimSuffix(line, "\t")
 			}
@@ -250,7 +251,7 @@ func word(b []byte) ([]page, error) {
 				}
 			}
 		}
-		return []page{{out.String(), "Word document", false}}, nil
+		return []page{{text: out.String(), location: "Word document"}}, nil
 	}
 	return nil, ErrUnreadable
 }
@@ -269,7 +270,14 @@ func (b *bounded) Write(p []byte) (int, error) {
 func run(ctx context.Context, name string, args ...string) (string, error) {
 	// Native readers receive no environment secrets, URLs, or caller-controlled
 	// switches, and no network where the system allows that.
+	name, args, err := readerCommand(name, args)
+	if err != nil {
+		return "", err
+	}
 	cmd, cancel := sandbox.Command(ctx, sandbox.DocumentLimits, name, args...)
+	if bundledReader == "windows" {
+		cmd.Dir = filepath.Dir(name)
+	}
 	defer cancel()
 	var out bounded
 	out.limit = 1 << 20
@@ -294,13 +302,16 @@ func readPages(ctx context.Context, ext string, b []byte) ([]page, error) {
 		if err != nil || (format != "png" && format != "jpeg") || int64(info.Width)*int64(info.Height) > 24000000 {
 			return nil, errors.New("Choose a readable JPEG or PNG of up to 24 megapixels.")
 		}
-		line, err := run(ctx, "tesseract", src, "stdout", "-l", "eng", "--psm", "6")
-		return []page{{line, "Image (OCR)", true}}, err
+		line, regions, err := recognizePage(ctx, src)
+		if err != nil {
+			return nil, err
+		}
+		return []page{{text: line, location: "Image (OCR)", uncertain: true, regions: regions}}, nil
 	}
 	if !bytes.HasPrefix(b, []byte("%PDF-")) {
 		return nil, ErrUnreadable
 	}
-	info, err := run(ctx, "pdfinfo", src)
+	info, err := pdfInfo(ctx, src)
 	if err != nil {
 		return nil, err
 	}
@@ -312,44 +323,31 @@ func readPages(ctx context.Context, ext string, b []byte) ([]page, error) {
 	if count < 1 || count > maxPages {
 		return nil, errors.New("Choose a PDF of 1–24 pages.")
 	}
-	listed, err := run(ctx, "pdfimages", "-list", src)
+	visual, err := imagePages(ctx, src, count)
 	if err != nil {
 		return nil, err
-	}
-	visual := map[int]bool{}
-	for _, line := range strings.Split(listed, "\n") {
-		fields := strings.Fields(line)
-		if len(fields) < 5 || fields[2] != "image" {
-			continue
-		}
-		pn, _ := strconv.Atoi(fields[0])
-		width, _ := strconv.Atoi(fields[3])
-		height, _ := strconv.Atoi(fields[4])
-		if width >= 500 && height >= 300 || width >= 300 && height >= 500 {
-			visual[pn] = true
-		}
 	}
 	var pages []page
 	for i := 1; i <= count; i++ {
 		n := strconv.Itoa(i)
 		label := "Page " + n
-		t, err := run(ctx, "pdftotext", "-f", n, "-l", n, "-layout", "-enc", "UTF-8", src, "-")
+		t, err := pdfText(ctx, src, n)
 		if err != nil {
 			return nil, err
 		}
 		// OCR a scanned page even in a document that also contains digital pages.
 		if strings.TrimSpace(t) != "" {
-			pages = append(pages, page{t, label, false})
+			pages = append(pages, page{text: t, location: label})
 			if !visual[i] {
 				continue
 			}
 		}
 		rendered := filepath.Join(dir, "page")
-		if _, err = run(ctx, "pdftoppm", "-f", n, "-l", n, "-singlefile", "-scale-to", "2200", "-png", src, rendered); err != nil {
+		if err = render(ctx, src, n, "2200", rendered); err != nil {
 			return nil, err
 		}
 		digital := t
-		t, err = run(ctx, "tesseract", rendered+".png", "stdout", "-l", "eng", "--psm", "6")
+		t, regions, err := recognizePage(ctx, rendered+".png")
 		if err != nil {
 			return nil, err
 		}
@@ -364,7 +362,7 @@ func readPages(ctx context.Context, ext string, b []byte) ([]page, error) {
 				extra = append(extra, line)
 			}
 		}
-		pages = append(pages, page{strings.Join(extra, "\n"), label + " (OCR)", true})
+		pages = append(pages, page{text: strings.Join(extra, "\n"), location: label + " (OCR)", uncertain: true, regions: regions})
 	}
 	return pages, nil
 }
@@ -387,7 +385,7 @@ func Preview(ctx context.Context, kind string, data []byte, number int) ([]byte,
 		}
 		n := strconv.Itoa(number)
 		out := filepath.Join(dir, "page")
-		if _, err = run(ctx, "pdftoppm", "-f", n, "-l", n, "-singlefile", "-scale-to", "1650", "-png", src, out); err != nil {
+		if err = render(ctx, src, n, "1650", out); err != nil {
 			return nil, err
 		}
 		return os.ReadFile(out + ".png")

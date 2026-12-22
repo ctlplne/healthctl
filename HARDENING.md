@@ -2,6 +2,8 @@
 
 This file tracks the `hardening` branch. It is the source of truth for what is done, what proves it, and what still needs a person. Each item lists its ID, the change, the main files, and the test or command that proves it.
 
+This checklist records the historical `hardening` branch. For 1.0 use the [release decision](docs/v1/decision.md), [failed cases](docs/v1/safety.md) and [requirements matrix](docs/v1/matrix.md). Older policy versions, counts, approvals still needed and test output below describe the build at the time. The seven handoffs remain open. Use fictional data only.
+
 ## Rules for every change
 
 1. The app decides state, safety, completeness, provenance, and any wording that isn't the user's own words or a labeled model suggestion.
@@ -104,30 +106,30 @@ Status: `[x]` done with proof · `[ ]` open · `[h]` handoff, prepared with next
 
 ## HANDOFF (needs a person)
 
-Each item is prepared; the next steps are exact.
+The following actions require the named people and applicable authorization. This local engineering exercise excludes distribution, uploads, licensing changes, production data and paid usage. Use a new disposable installation for any removal check. Never erase an existing workspace to test recovery.
 
 - [h] **H1** Clinical review of the urgent rules, pathways, red flags, completeness elements, condition list, descriptions and "don't miss" lines.
-  1. Name a clinical lead and a backup reviewer.
-  2. Review, in this order: `internal/clinical/safety.go` (urgent signs and levels), `intents.go` (red-flag questions, completeness elements, intent wording), `conditions.go` (condition list, descriptions, "don't miss" lines), `vocabulary.go` (terms and ICD-10-CM codes), `pathways.go`, and the corpus labels in `testdata/corpus`.
-  3. Record the sign-off in `internal/clinical/policy_review.go` as a `PolicyRecord` for `development-5` with reviewer, date and scope, and set `DescriptionStatus` for reviewed descriptions; `TestPolicyReviewRecord` refuses a "reviewed" status without that record.
+  1. Name a clinical lead and backup reviewer. Freeze the intended scope, software version and inventory. Compare `go run ./cmd/contentreview status` with the [review sheet](docs/clinical-content.md) and [decision form](docs/clinical-review-form.md). Stop on a mismatch.
+  2. Review the safety logic, intent wording, completeness, conditions, vocabulary, mappings, pathways, medicine checks, calculations, evidence, templates and corpus labels. Review [individual failures](docs/v1/safety.md) independently. Keep new blinded labels separate from development work.
+  3. Retain a signed decision and the complete inventory for that exact version. Only after explicit approval for the applicable scope may a maintainer record the corresponding `PolicyRecord` in `internal/clinical/policy_review.go` with reviewer, date and scope. Update `DescriptionStatus` only for descriptions actually approved. Preserve previous decisions. Check `TestPolicyReviewRecord` and `TestReviewSheet`. No single file approval clears the product for clinical use.
   4. Repeat for every policy version, and at least every three months.
 - [h] **H2** Clinician-graded holdout as a release gate.
-  1. A clinician writes at least 100 synthetic sentences without seeing the rules, labeled `warn` or `none` in the corpus format, into `internal/clinical/testdata/holdout/`.
-  2. Run `CORPUS_DETAILS=1 go test -run TestCorpusHoldout -v ./internal/clinical` once and record the result here without tuning on it.
-  3. Agree the release threshold (for example, no missed `emergency` sentence) and make `holdout()` in `scripts/check_hardening.py` fail below it.
-- [h] **H3** Live-model baseline (needs your credentials and approval; it spends money).
-  1. For each of two or three models: `MODEL_LIVE_KIND=openai MODEL_LIVE_MODEL=<model> OPENAI_API_KEY=<key> go run ./cmd/evaluate -live -release -repeat 3 -out build/live-<model>.json` (or `anthropic` with `ANTHROPIC_API_KEY`; set the provider's reasoning setting for reasoning models).
-  2. Optionally `-simulate model` with `MODEL_SIMULATOR_ENDPOINT`, `MODEL_SIMULATOR_MODEL` and `MODEL_SIMULATOR_KEY`.
-  3. Record pass rate, rejection reason codes, wait times and tokens in `docs/verification-log.md` (extend `scripts/verification_log.py` to read the live files).
+  1. Before seeing new results, independent clinicians must agree on per-use thresholds, review procedures and stop criteria. The current [engineering stop](docs/v1/safety.md#compare-individual-cases) flags discrepancies in 40 existing cases. This set has known failures.
+  2. Have a clinician who has not seen the rules create at least 100 new synthetic sentences with independent `warn` or `none` labels. Freeze and isolate this set from the existing fixtures. Keep it out of routine CI.
+  3. Under the approved protocol, run the blinded comparison once on the frozen build, retain every result, review disagreements and enforce the agreed thresholds. Do not tune on those cases.
+- [h] **H3** Authorized live-model baseline.
+  1. Retain [the failed personal plan series](docs/v1/live.md) and its usage record. The current exercise has no API key or paid credit authorization. Do not automatically retry or copy credentials into commands.
+  2. Freeze the candidate and comparator, destination, exact model and settings. Obtain verified remaining allowance and authorization before any new live run. Reconcile each saved result using the [offline check](docs/v1/live.md#reconcile-a-saved-run).
+  3. Preserve individual results, request counts, delays, omissions and rejections. Record unsupported variants explicitly. Keep the [generated verification log](docs/verification-log.md) separate from the live results.
 - [h] **H4** Code signing and notarization for macOS and Windows.
   1. macOS: a Developer ID Application certificate; sign the app with `codesign --options runtime --timestamp`, submit with `xcrun notarytool submit --wait`, and staple; add these steps to `.github/workflows/release.yml` with the certificate in a protected secret.
   2. Windows: an Authenticode certificate; sign the EXE with `signtool sign /tr <timestamp URL> /td sha256 /fd sha256`.
-  3. Publish signed, digest-pinned images to GHCR so the Windows launcher can load images instead of building from source (completes R1 for Windows).
+  3. Any release of signed, digest-pinned images for the Windows launcher requires separate maintainer approval. Keep the test artifacts local.
 - [h] **H5** Regulatory and license review.
   1. Ask a regulatory adviser whether the app is a medical device in each target market (for example FDA software-as-a-medical-device guidance, EU MDR rule 11) given the urgent warnings and assessments.
-  2. Resolve the conflict between the license, which permits clinic use, and the beta notice, which says the app is not clinically reviewed; change the license or the notice before inviting any clinical use.
+  2. Have counsel and the maintainer review license rights and the beta notice for each intended use. Keep clinical use on hold. No license or notice change is authorized here.
 - [h] **H6** Backup and restore test on real Windows.
-  1. On Windows 11 with Docker Desktop (WSL 2 engine), open the journal from the EXE and add a synthetic encounter.
+  1. Exercise the [native Windows build](docs/v1/desktop.md#windows-native-engineering-build--pending) on a clean Windows machine. Separately exercise the Windows 11 Docker Desktop route with WSL 2. Open the journal from the EXE and add a synthetic encounter in each. The next command applies only to the Docker route.
   2. Back up with `docker compose -p <workspace> exec -T db pg_dump -Fc ...` as in `docs/operations.md`, then **Delete this workspace**, open the journal again, restore the dump with the same key, and compare the export.
   3. Check **Stop the workspace**, **Save logs** and **Remove all healthctl data**, and record the result in `docs/release.md`.
 - [h] **H7** Local dependency scan (this session's permission check blocked it).

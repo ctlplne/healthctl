@@ -47,7 +47,7 @@ func signIn(t *testing.T, h http.Handler, username, password, role string) calle
 	return c
 }
 
-type visitLink struct{ VisitID, PatientID, Token string }
+type visitLink struct{ VisitID, PatientID, Token, LinkVersion string }
 
 func startVisit(t *testing.T, staff caller, name string) visitLink {
 	t.Helper()
@@ -233,6 +233,25 @@ func TestClinicRolesPostgres(t *testing.T) {
 	}
 	check(t, staff.call("GET", "/api/encounters/"+e.ID+"/abdm", nil), 403, nil)
 	check(t, patient.call("GET", "/api/encounters/"+e.ID+"/abdm", nil), 403, nil)
+
+	// Legacy clients above still work. Web exports bind to the reviewed
+	// revision. Refuse a mismatch or ambiguous request before writing a file.
+	current, err := db.Get(t.Context(), 1, e.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, format := range []string{"brief", "report", "fhir", "export", "abdm"} {
+		path := "/api/encounters/" + e.ID + "/" + format + "?revision="
+		rev := strconv.Itoa(current.Revision)
+		check(t, clinician.call("GET", path+rev, nil), 200, nil)
+		for _, badRev := range []string{"", "0", rev + "&revision=0"} {
+			w := clinician.call("GET", path+badRev, nil)
+			check(t, w, 409, nil)
+			if w.Header().Get("Content-Disposition") != "" || bytes.Contains(w.Body.Bytes(), []byte("SYN-001")) {
+				t.Fatal("stale revision disclosed a file")
+			}
+		}
+	}
 
 	// Every one of those reads is in the audit log with who made it.
 	var audit struct {

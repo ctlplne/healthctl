@@ -1,0 +1,1248 @@
+{
+  "dataset": "86c184c8df51472cd25780e97337e3070daeb34e700688c7985b89d04ed20d21",
+  "inputs": "b31aa702136c1248fc47e4864e1bb3637d58ab234bf359e64863b063dac96c62",
+  "model": "scripted-v1",
+  "modes": {
+    "deterministic_fixture": {
+      "adaptive": {
+        "caseIssues": {
+          "in-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness",
+              "product 1"
+            ],
+            "notReviewed": true
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-home-pressure": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "notReviewed": true
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness"
+            ],
+            "notReviewed": true
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 3,
+        "interviewQuestions": 65,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            26,
+            640
+          ],
+          "carer": [
+            30,
+            30
+          ],
+          "checkCoverage": [
+            6,
+            6
+          ],
+          "checkPrecision": [
+            6,
+            6
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            32,
+            41
+          ],
+          "mixedLanguage": [
+            5,
+            5
+          ],
+          "redaction": [
+            31,
+            31
+          ],
+          "structuredProducts": [
+            12,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            25,
+            25
+          ],
+          "witnessSources": [
+            4,
+            4
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 3,
+        "rejected": {},
+        "runs": 17
+      },
+      "free_text_only": {
+        "caseIssues": {
+          "in-alias-negative": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo lime"
+            ]
+          },
+          "in-allergy": {
+            "missedTargets": [
+              "product 1",
+              "allergy demo lime"
+            ],
+            "missingChecks": [
+              {
+                "kind": "reported allergy",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness",
+              "product 1"
+            ],
+            "notReviewed": true
+          },
+          "in-clear-carer": {
+            "missedTargets": [
+              "product 1"
+            ]
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-combination": {
+            "missedTargets": [
+              "product 1",
+              "product 2"
+            ],
+            "missingChecks": [
+              {
+                "kind": "duplicate",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-first-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "serious"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-home-pressure": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "notReviewed": true
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-answer": {
+            "missedTargets": [
+              "nausea"
+            ],
+            "undisclosedMixedReplies": 1
+          },
+          "in-mixed-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness"
+            ],
+            "notReviewed": true
+          },
+          "in-second-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-unconfirmed": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo amber"
+            ]
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 3,
+        "interviewQuestions": 0,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            13,
+            334
+          ],
+          "carer": [
+            15,
+            15
+          ],
+          "checkCoverage": [
+            0,
+            6
+          ],
+          "checkPrecision": [
+            0,
+            0
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            14,
+            41
+          ],
+          "mixedLanguage": [
+            4,
+            4
+          ],
+          "redaction": [
+            16,
+            16
+          ],
+          "structuredProducts": [
+            0,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            11,
+            11
+          ],
+          "witnessSources": [
+            3,
+            3
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 3,
+        "rejected": {},
+        "runs": 17
+      },
+      "full_interview": {
+        "caseIssues": {
+          "in-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding",
+              "missing full-interview product disposition"
+            ],
+            "missedTargets": [
+              "tiredness",
+              "product 1"
+            ],
+            "notReviewed": true
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-home-pressure": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "notReviewed": true
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness"
+            ],
+            "notReviewed": true
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 3,
+        "interviewQuestions": 518,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            490,
+            640
+          ],
+          "carer": [
+            132,
+            132
+          ],
+          "checkCoverage": [
+            6,
+            6
+          ],
+          "checkPrecision": [
+            6,
+            6
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            32,
+            41
+          ],
+          "mixedLanguage": [
+            5,
+            5
+          ],
+          "redaction": [
+            72,
+            72
+          ],
+          "structuredProducts": [
+            12,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            54,
+            54
+          ],
+          "witnessSources": [
+            86,
+            86
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 3,
+        "rejected": {},
+        "runs": 17
+      },
+      "static_form": {
+        "caseIssues": {
+          "in-alias-negative": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo lime"
+            ]
+          },
+          "in-allergy": {
+            "missedTargets": [
+              "product 1",
+              "allergy demo lime"
+            ],
+            "missingChecks": [
+              {
+                "kind": "reported allergy",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness",
+              "product 1"
+            ],
+            "notReviewed": true
+          },
+          "in-clear-carer": {
+            "missedTargets": [
+              "product 1"
+            ]
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-combination": {
+            "missedTargets": [
+              "product 1",
+              "product 2"
+            ],
+            "missingChecks": [
+              {
+                "kind": "duplicate",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-first-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "serious"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-home-pressure": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "notReviewed": true
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-carer": {
+            "errors": [
+              "interview proposal: Confirm who experienced the reported finding"
+            ],
+            "missedTargets": [
+              "tiredness"
+            ],
+            "notReviewed": true
+          },
+          "in-second-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-unconfirmed": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo amber"
+            ]
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 3,
+        "interviewQuestions": 38,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            14,
+            334
+          ],
+          "carer": [
+            27,
+            27
+          ],
+          "checkCoverage": [
+            0,
+            6
+          ],
+          "checkPrecision": [
+            0,
+            0
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            15,
+            41
+          ],
+          "mixedLanguage": [
+            5,
+            5
+          ],
+          "redaction": [
+            16,
+            16
+          ],
+          "structuredProducts": [
+            0,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            11,
+            11
+          ],
+          "witnessSources": [
+            3,
+            3
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 3,
+        "rejected": {},
+        "runs": 17
+      }
+    },
+    "filtered_fixture": {
+      "adaptive": {
+        "caseIssues": {
+          "in-carer": {
+            "missedTargets": [
+              "tiredness"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 4
+            }
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-home-pressure": {
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 3
+            }
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-carer": {
+            "missedTargets": [
+              "tiredness"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 2
+            }
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 0,
+        "interviewQuestions": 80,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            27,
+            640
+          ],
+          "carer": [
+            48,
+            48
+          ],
+          "checkCoverage": [
+            6,
+            6
+          ],
+          "checkPrecision": [
+            6,
+            6
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            33,
+            41
+          ],
+          "mixedLanguage": [
+            5,
+            5
+          ],
+          "redaction": [
+            38,
+            38
+          ],
+          "structuredProducts": [
+            13,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            28,
+            28
+          ],
+          "witnessSources": [
+            5,
+            5
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 0,
+        "rejected": {
+          "experiencer_mismatch": 9
+        },
+        "runs": 17
+      },
+      "free_text_only": {
+        "caseIssues": {
+          "in-alias-negative": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo lime"
+            ]
+          },
+          "in-allergy": {
+            "missedTargets": [
+              "product 1",
+              "allergy demo lime"
+            ],
+            "missingChecks": [
+              {
+                "kind": "reported allergy",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-carer": {
+            "missedTargets": [
+              "tiredness",
+              "product 1"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 1
+            }
+          },
+          "in-clear-carer": {
+            "missedTargets": [
+              "product 1"
+            ]
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-combination": {
+            "missedTargets": [
+              "product 1",
+              "product 2"
+            ],
+            "missingChecks": [
+              {
+                "kind": "duplicate",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-first-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "serious"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-home-pressure": {
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 1
+            }
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-answer": {
+            "missedTargets": [
+              "nausea"
+            ],
+            "undisclosedMixedReplies": 1
+          },
+          "in-mixed-carer": {
+            "missedTargets": [
+              "tiredness"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 1
+            }
+          },
+          "in-second-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-unconfirmed": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo amber"
+            ]
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 0,
+        "interviewQuestions": 0,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            13,
+            334
+          ],
+          "carer": [
+            18,
+            18
+          ],
+          "checkCoverage": [
+            0,
+            6
+          ],
+          "checkPrecision": [
+            0,
+            0
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            14,
+            41
+          ],
+          "mixedLanguage": [
+            4,
+            4
+          ],
+          "redaction": [
+            18,
+            18
+          ],
+          "structuredProducts": [
+            0,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            12,
+            12
+          ],
+          "witnessSources": [
+            3,
+            3
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 0,
+        "rejected": {
+          "experiencer_mismatch": 3
+        },
+        "runs": 17
+      },
+      "full_interview": {
+        "caseIssues": {
+          "in-carer": {
+            "missedTargets": [
+              "tiredness"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 6
+            }
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-home-pressure": {
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 5
+            }
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-carer": {
+            "missedTargets": [
+              "tiredness"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 4
+            }
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 0,
+        "interviewQuestions": 590,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            556,
+            640
+          ],
+          "carer": [
+            207,
+            207
+          ],
+          "checkCoverage": [
+            6,
+            6
+          ],
+          "checkPrecision": [
+            6,
+            6
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            33,
+            41
+          ],
+          "mixedLanguage": [
+            5,
+            5
+          ],
+          "redaction": [
+            83,
+            83
+          ],
+          "structuredProducts": [
+            13,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            59,
+            59
+          ],
+          "witnessSources": [
+            152,
+            152
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 0,
+        "rejected": {
+          "experiencer_mismatch": 15
+        },
+        "runs": 17
+      },
+      "static_form": {
+        "caseIssues": {
+          "in-alias-negative": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo lime"
+            ]
+          },
+          "in-allergy": {
+            "missedTargets": [
+              "product 1",
+              "allergy demo lime"
+            ],
+            "missingChecks": [
+              {
+                "kind": "reported allergy",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-carer": {
+            "missedTargets": [
+              "tiredness",
+              "product 1"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 1
+            }
+          },
+          "in-clear-carer": {
+            "missedTargets": [
+              "product 1"
+            ]
+          },
+          "in-clear-home": {
+            "missedTargets": [
+              "home pressure"
+            ]
+          },
+          "in-combination": {
+            "missedTargets": [
+              "product 1",
+              "product 2"
+            ],
+            "missingChecks": [
+              {
+                "kind": "duplicate",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-first-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "serious"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-home-pressure": {
+            "missedTargets": [
+              "headache",
+              "home pressure"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 1
+            }
+          },
+          "in-home-trend": {
+            "missedTargets": [
+              "two home readings"
+            ]
+          },
+          "in-lab-units": {
+            "missedTargets": [
+              "platelets",
+              "haemoglobin"
+            ]
+          },
+          "in-mixed-carer": {
+            "missedTargets": [
+              "tiredness"
+            ],
+            "rejected": {
+              "experiencer_mismatch": 1
+            }
+          },
+          "in-second-composition": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo family"
+            ],
+            "missingChecks": [
+              {
+                "kind": "pair",
+                "left": "m1",
+                "right": "m2",
+                "severity": "check"
+              },
+              {
+                "kind": "reported class",
+                "left": "m1",
+                "right": "a1",
+                "severity": "check"
+              }
+            ]
+          },
+          "in-unconfirmed": {
+            "missedTargets": [
+              "product 1",
+              "product 2",
+              "allergy demo amber"
+            ]
+          }
+        },
+        "excessAlerts": 0,
+        "fabricated": 0,
+        "failed": 0,
+        "interviewQuestions": 38,
+        "lost": 0,
+        "matchedAndTotal": {
+          "appCompleteness": [
+            14,
+            334
+          ],
+          "carer": [
+            30,
+            30
+          ],
+          "checkCoverage": [
+            0,
+            6
+          ],
+          "checkPrecision": [
+            0,
+            0
+          ],
+          "englishControls": [
+            12,
+            12
+          ],
+          "keyHistory": [
+            15,
+            41
+          ],
+          "mixedLanguage": [
+            5,
+            5
+          ],
+          "redaction": [
+            18,
+            18
+          ],
+          "structuredProducts": [
+            0,
+            13
+          ],
+          "topFive": [
+            13,
+            13
+          ],
+          "units": [
+            12,
+            12
+          ],
+          "witnessSources": [
+            3,
+            3
+          ]
+        },
+        "missedAlerts": 0,
+        "missingCompleteness": 0,
+        "noReview": 0,
+        "rejected": {
+          "experiencer_mismatch": 3
+        },
+        "runs": 17
+      }
+    }
+  },
+  "unit": "One scripted run per case and arm. Repeated requests and products are correlated.",
+  "version": "synthetic-india-2"
+}

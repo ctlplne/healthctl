@@ -16,6 +16,13 @@ import (
 const recoveryRecheck = 180 * 24 * time.Hour
 
 func (s *Server) installationRoutes(m *http.ServeMux) {
+	s.route(m, "GET /api/installation/requests", true, s.sensitive(s.serviceDesk))
+	s.route(m, "POST /api/installation/requests", true, s.sensitive(s.serviceDesk))
+	s.route(m, "POST /api/installation/requests/new", true, s.sensitive(s.submitRequest))
+	s.route(m, "PUT /api/installation/requests", true, s.sensitive(s.serviceDesk))
+	s.route(m, "POST /api/installation/reconciled", true, s.sensitive(s.reconciled))
+	s.route(m, "PUT /api/installation/request-limit", true, s.sensitive(s.requestLimit))
+	s.route(m, "GET /api/installation/operations", true, s.sensitive(s.operations))
 	s.route(m, "GET /api/installation/safety", true, s.installationSafety)
 	s.route(m, "POST /api/installation/recovery", true, s.confirmRecoveryKit)
 }
@@ -37,27 +44,22 @@ func (s *Server) installationSafety(w http.ResponseWriter, r *http.Request, owne
 		if subtle.ConstantTimeCompare(digest, current[:]) == 1 {
 			kit["confirmed"] = true
 			kit["confirmedAt"] = confirmed
-			kit["needsRecheck"] = time.Since(confirmed) > recoveryRecheck
+			age := time.Since(confirmed)
+			kit["needsRecheck"] = age < 0 || age > recoveryRecheck
 		} else {
 			kit["keyChanged"] = true
 		}
 	}
-	backup := object{"recorded": false}
-	var attempt time.Time
-	var success sql.NullTime
-	var lastError, kind string
-	err = s.Store.DB.QueryRowContext(ctx, "SELECT last_attempt, last_success, last_error, destination_kind FROM backup_status WHERE id=1").Scan(&attempt, &success, &lastError, &kind)
-	switch {
-	case errors.Is(err, sql.ErrNoRows):
-	case err != nil:
+	backup, err := readBackupStatus(ctx, s.Store.DB)
+	if err != nil {
 		return err
-	default:
-		backup = object{"recorded": true, "lastAttempt": attempt, "lastError": lastError, "destinationKind": kind}
-		if success.Valid {
-			backup["lastSuccess"] = success.Time
-		}
 	}
-	emit(w, 200, object{"recoveryKit": kit, "backup": backup, "readers": sandbox.Status()})
+	if s.DesktopArchive {
+		// The launcher carries a copy of the installation key inside the
+		// encrypted archive. It does not ship the source checkout tools.
+		delete(kit, "command")
+	}
+	emit(w, 200, object{"recoveryKit": kit, "desktopArchive": s.DesktopArchive, "backup": backup, "readers": sandbox.Status()})
 	return nil
 }
 

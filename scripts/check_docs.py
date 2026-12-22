@@ -1,4 +1,5 @@
 """Check repository-relative Markdown links and heading fragments in tracked documents."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -34,6 +35,45 @@ def required_docs(root, tracked):
     return errors
 
 
+# Check current product guidance. Preserve specifications, historical
+# decision and incident records, and third-party legal source wording.
+HISTORY = {
+    "docs/legal-brief-india.md", "docs/history-gap-analysis.md", "docs/release.md",
+    "docs/v1/runs.md", "docs/v1/live.md", "docs/v1/alignment.md", "docs/v1/safety.md",
+}
+STANDARD_NAMES = {
+    "docs/abdm.md": ("| Patient | Patient |", "parts of Patient, Encounter"),
+    "docs/ehr.md": ("launch/patient patient/Observation.rs", "/implementation-and-integration/patient-facing-apis"),
+}
+
+
+def wording_errors(name, source):
+    if name not in {"README.md", "PRIVACY.md", "evaluation/README.md", "internal/clinical/POLICY.md"}:
+        if not name.startswith("docs/") or name.startswith("docs/decisions/") or name in HISTORY:
+            return []
+    problems = []
+    for number, text in enumerate(source.splitlines(), 1):
+        for identifier in STANDARD_NAMES.get(name, ()):
+            text = text.replace(identifier, "")
+        if re.search(r"\bpatients?\b", text, re.IGNORECASE):
+            problems.append(f"{name}:{number}: describe the person or role in product wording")
+    return problems
+
+
+def notice_errors(name, source, links):
+    """The pre-login notices can only link to staged pages or HTTPS."""
+    if name not in {"PRIVACY.md", "docs/use-notice.md"}:
+        return []
+    problems = []
+    for match in re.finditer(r"\[[^]]+\]\(([^)]+)\)", source):
+        target = match[1]
+        href = links.get(target, target)
+        if not (re.match(r"^/(?![/\\])", href) or href.startswith("https://")):
+            number = 1 + source.count("\n", 0, match.start())
+            problems.append(f"{name}:{number}: unsupported notice link {target}")
+    return problems
+
+
 def main():
     root = Path.cwd()
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")[:-1])
@@ -41,7 +81,10 @@ def main():
     anchors = {path: headings(source) for path, source in docs.items()}
     errors = []
     count = 0
+    links = json.loads((root / "web/notice-links.json").read_text())
     for path, source in docs.items():
+        errors += notice_errors(path.relative_to(root).as_posix(), source, links)
+        errors += wording_errors(path.relative_to(root).as_posix(), source)
         for number, line in enumerate(source.splitlines(), 1):
             for link in re.findall(r"\]\(([^)]+)\)", line):
                 url = urlsplit(link.strip("<>"))

@@ -1,0 +1,19 @@
+{
+  "version": "arithmetic-development-1",
+  "review": {"status":"development", "reviewer":"", "reviewedOn":""},
+  "rights": "Review required before activation. No questionnaire text, thresholds, interpretation or clinical approval included.",
+  "owner":"Clinical lead unassigned",
+  "locale":"en",
+  "population":"Fictional non-pregnant adults in a software test",
+  "reassessment":"Before activation and on every scoring change",
+  "conversions":{"in":0.0254,"cm":0.01,"m":1,"kg":1,"lb":0.45359237,"creatinineDivisor":88.4},
+  "registry":[
+    {"id":"bmi","age":20,"role":"personal","inputs":["height","weight"],"unit":"kg/m²","source":"https://www.cdc.gov/bmi/about/"},
+    {"id":"egfr-2021","age":18,"role":"clinician","inputs":["creatinine","female"],"unit":"mL/min/1.73 m²","source":"https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021"},
+    {"id":"phq-9","age":18,"role":"clinician","inputs":["q1","q2","q3","q4","q5","q6","q7","q8","q9"],"unit":"points","source":"https://www.ncbi.nlm.nih.gov/books/NBK576399/table/article-131527.table24/"},
+    {"id":"gad-7","age":18,"role":"clinician","inputs":["q1","q2","q3","q4","q5","q6","q7"],"unit":"points","source":"https://www.ncbi.nlm.nih.gov/books/NBK576399/table/article-131527.table24/"},
+    {"id":"audit-c","age":18,"role":"clinician","inputs":["q1","q2","q3"],"unit":"points","source":"https://mirecc.va.gov/mirecc/visn19/tbi_toolkit/conditions/index.asp"},
+    {"id":"cha2ds2-vasc","age":18,"role":"clinician","inputs":["heartFailure","hypertension","diabetes","priorStrokeTiaEmbolism","vascularDisease","female"],"unit":"points","source":"https://tools.acc.org/manageanticoag/"},
+    {"id":"centor","age":18,"role":"clinician","inputs":["tonsillarExudate","tenderAnteriorNodes","feverOver38","absentCough"],"unit":"points","source":"https://www.nice.org.uk/guidance/ng84/chapter/terms-used-in-the-guideline"}
+  ]
+}

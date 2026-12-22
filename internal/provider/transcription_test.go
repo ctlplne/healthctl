@@ -41,3 +41,20 @@ func TestTranscriptionUsesSeparatePlatformAccount(t *testing.T) {
 		t.Fatal("transcription failed", err)
 	}
 }
+
+func TestTranscriptionAccounting(t *testing.T) {
+	c := New()
+	c.secrets["openai"] = "example-platform"
+	allowed := false
+	c.ConfigureRequestLimits(func(context.Context, string) (bool, error) { return allowed, nil })
+	c.httpClients["official"] = &http.Client{Transport: transportFunc(func(*http.Request) (*http.Response, error) {
+		return response(503, "unavailable"), nil
+	})}
+	for _, allowed = range []bool{false, true} {
+		text, meta, err := c.TranscribeWithMetadata(t.Context(), []byte("synthetic fixture"))
+		if text != "" || err == nil || meta.FailureReason == "" || meta.RequestedModel != TranscriptionModel ||
+			(meta.Usage.Requests == 1) != allowed || meta.Usage.Reported != 0 || meta.Usage.EstimatedUSD != nil {
+			t.Fatalf("unexpected transcription accounting, allowed=%v: %+v", allowed, meta)
+		}
+	}
+}

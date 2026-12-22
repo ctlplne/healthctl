@@ -116,7 +116,7 @@ func TestABDMBundleMeetsTheProfilesMandatoryElements(t *testing.T) {
 		}
 	}
 	if comp["status"] != "preliminary" {
-		t.Fatal("an unverified patient-reported history must not be exported as final")
+		t.Fatal("an unverified user-reported history must not be exported as final")
 	}
 	want := map[string]string{"422843007": "Condition", "722446000": "AllergyIntolerance", "371529009": "", "422432008": "FamilyMemberHistory", "721912009": "MedicationStatement"}
 	seen := map[string]bool{}
@@ -219,12 +219,60 @@ func TestABDMFallbackIdentifierAndCarer(t *testing.T) {
 	if !strings.Contains(text, `"value":"synthetic-patient"`) || !strings.Contains(text, "local to this installation") || strings.Contains(text, `"code":"ABHA"`) || strings.Contains(text, "birthDate") {
 		t.Fatalf("fallback identifier: %s", text)
 	}
-	if !strings.Contains(text, `"resourceType":"RelatedPerson"`) || !strings.Contains(text, "daughter, not by the patient") {
+	if !strings.Contains(text, `"resourceType":"RelatedPerson"`) || !strings.Contains(text, "daughter supplied these answers on their behalf") {
 		t.Fatal("a carer's account must name who answered")
 	}
 	// The same history exports to the same document identifiers.
 	again, _ := json.Marshal(ABDM(b, who))
 	if string(again) != text {
 		t.Fatal("the export is not deterministic")
+	}
+}
+
+func TestEarlierDiaryNoticeInExports(t *testing.T) {
+	b, who := syntheticABDM("")
+	when := time.Date(2025, 4, 5, 6, 7, 8, 0, time.UTC)
+	w := clinical.Warning{ID: "w1", FromDiary: true, CreatedAt: when,
+		PolicyVersion: "fictional-v1", Message: "Fictional notice from diary.", Rule: "explicit_screen",
+		Evidence: clinical.Evidence{AnswerID: "a1", Quote: "Earlier self-report"}}
+	b.Warnings = []clinical.Warning{w}
+	doc, err := HealthDocument(b, who)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, check := range []struct {
+		name string
+		doc  resource
+	}{
+		{"FHIR", FHIR(b)}, {"ABDM consultation", ABDM(b, who)}, {"ABDM history", doc},
+	} {
+		t.Run(check.name, func(t *testing.T) {
+			raw, err := json.Marshal(check.doc)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, word := range []string{w.Message, when.Format(time.RFC3339), w.PolicyVersion, "Earlier diary notice"} {
+				if !strings.Contains(string(raw), word) {
+					t.Fatal("missing", word)
+				}
+			}
+			if strings.Contains(string(raw), "ACTIVE") {
+				t.Fatal("presented an earlier event as active")
+			}
+		})
+	}
+	e := clinical.Encounter{EncounterIdentity: clinical.EncounterIdentity{ID: "fictional"},
+		HistoryRecord: clinical.HistoryRecord{HistoryRevision: 1, Answers: []clinical.Answer{{ID: "a1", Active: true, Text: "My walk."}}},
+		SafetyRecord:  clinical.SafetyRecord{Warnings: []clinical.Warning{w}}}
+	raw, err := json.Marshal(HistoryWithOrigins(e.Report()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := ReadHistory(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(h.Warnings) != 1 || h.Warnings[0] != w || len(h.Origins) == 0 || h.Origins[0].Current || h.Origins[0].Policy != w.PolicyVersion || len(h.Origins[0].DependsOn) != 1 || h.Origins[0].DependsOn[0] != "a1" {
+		t.Fatal("history lost time, warning attribution or state")
 	}
 }

@@ -8,6 +8,8 @@ import (
 )
 
 type Usage struct {
+	// Repairs counts dispatched second proposals, included in Retries.
+	Repairs      int      `json:"repairs,omitempty"`
 	Requests     int      `json:"requests"`
 	Reported     int      `json:"requestsWithTokenCounts"`
 	Retries      int      `json:"retries"`

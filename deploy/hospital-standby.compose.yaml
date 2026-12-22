@@ -1,0 +1,32 @@
+# Local, single-host failover rehearsal. No published database port.
+services:
+  db:
+    secrets: [standby_password]
+    volumes:
+      - ./prepare-replication.sh:/opt/prepare-replication.sh:ro
+  standby:
+    image: postgres:16.15-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    pull_policy: never
+    user: postgres
+    restart: "no"
+    entrypoint: ["/bin/sh","/opt/standby.sh"]
+    volumes:
+      - standby_data:/var/lib/postgresql/data
+      - ./standby.sh:/opt/standby.sh:ro
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777"]
+    secrets: [standby_password]
+    networks: [records]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      # Initialization opens a temporary Unix socket before the serving
+      # instance. A restore must wait for both the final listener and socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U clinicalhistory -d clinicalhistory && pg_isready -U clinicalhistory -d clinicalhistory"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+secrets:
+  standby_password:
+    file: ${HEALTHCTL_SITE_DIR}/standby_password
+volumes:
+  standby_data:

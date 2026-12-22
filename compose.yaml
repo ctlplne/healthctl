@@ -11,7 +11,9 @@ services:
     volumes:
       - clinical_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U clinicalhistory -d clinicalhistory"]
+      # Initialization opens a temporary Unix socket before the serving
+      # instance. A restore must wait for both the final listener and socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U clinicalhistory -d clinicalhistory && pg_isready -U clinicalhistory -d clinicalhistory"]
       interval: 3s
       timeout: 3s
       retries: 20

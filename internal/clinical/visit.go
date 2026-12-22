@@ -104,6 +104,13 @@ func (e *Encounter) StartReturn(prior *Encounter, v ReturnVisit, emergency strin
 		d.PriorEncounter = prior.ID
 		d.PriorAnswer = aid
 		e.answer(newAnswer.ID).Detail = &d
+		for _, notice := range prior.Warnings {
+			if notice.FromDiary && !notice.Active && notice.AnswerID == aid {
+				notice.AnswerID = newAnswer.ID
+				notice.ID = id("w", len(e.Warnings))
+				e.Warnings = append(e.Warnings, notice)
+			}
+		}
 	}
 	used := map[int]bool{}
 	for _, c := range v.Clarifications {
@@ -465,18 +472,8 @@ type DiaryEntry struct {
 // ScreenDiary runs the safety screen on a diary entry when it is saved. An
 // episode that started more than two days ago asks for a prompt check.
 func ScreenDiary(d DiaryEntry, emergency string) (ScreenResult, bool) {
-	if d.UrgentNow {
-		return ScreenResult{Level: warningEmergency, Quote: urgentYes, Message: warningMessage("explicit_screen", warningEmergency, emergency), PolicyVersion: PolicyVersion}, true
-	}
-	res, ok := ScreenText(d.Text, emergency)
-	if !ok {
-		return res, false
-	}
-	if start, err := time.Parse(time.RFC3339, d.Onset); err == nil && time.Since(start) > 48*time.Hour && res.Level == warningEmergency {
-		res.Level = warningCheck
-		res.Message = warningMessage("reported_warning", warningCheck, emergency)
-	}
-	return res, true
+	start, err := time.Parse(time.RFC3339, d.Onset)
+	return screenEntry(d.Text, emergency, d.UrgentNow, err == nil && time.Since(start) > 48*time.Hour)
 }
 
 func (d DiaryEntry) Valid() bool {
@@ -491,12 +488,31 @@ func (d DiaryEntry) Valid() bool {
 	return true
 }
 func (e *Encounter) IncludeDiary(d DiaryEntry, emergency string) error {
+	for _, existing := range e.Answers {
+		if existing.Active && existing.Detail != nil && d.ID != "" && existing.Detail.DiaryID == d.ID {
+			return errors.New("This diary entry is already included in the visit")
+		}
+	}
 	if err := e.visitEntry(Command{Action: "episode_log", Text: d.Text, Onset: d.Onset, End: d.End, Approximate: d.Approximate}, emergency); err != nil {
 		return err
 	}
 	a := &e.Answers[len(e.Answers)-1]
 	a.Detail.FirstRecorded = d.Recorded
 	a.Detail.DiaryID = d.ID
+	// A diary warning was shown at the time of recording. It is neither
+	// resolved nor a fresh affirmative response to today's safety screen.
+	// Never replace it with a re-screen under today's policy or contact.
+	if w := d.Warning; w != nil {
+		rule := w.Rule
+		if rule == "" {
+			rule = "diary_screen"
+		}
+		e.Warnings = append(e.Warnings, Warning{
+			ID: id("w", len(e.Warnings)), FromDiary: true, Rule: rule, PolicyVersion: w.PolicyVersion, ContentEdition: w.ContentEdition,
+			Level: w.Level, CreatedAt: d.Recorded, Message: w.Message, LanguageQuote: w.LanguageQuote,
+			Evidence: Evidence{AnswerID: a.ID, Quote: w.Quote},
+		})
+	}
 	if !e.ReportFirst {
 		e.routeInterview()
 	}

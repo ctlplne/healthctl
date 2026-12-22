@@ -1,0 +1,19 @@
+# Synthetic loopback practice only. Use scripts/synthetic.py --clinic.
+services:
+  db:
+    restart: "no"
+  app:
+    restart: "no"
+    build:
+      args:
+        REVISION: ${HEALTHCTL_SYNTHETIC_REVISION:-}
+      target: preview
+    environment:
+      CLINICAL_CLINIC_MODE: "on"
+      CLINICAL_CLINIC_NAME: "Fictional practice"
+      CLINICAL_CLINIC_CONTACT: "Fictional reception"
+      HEALTHCTL_ROUTING_MODE: "blocked"
+      OPENAI_API_KEY: ""
+      ANTHROPIC_API_KEY: ""
+      BYOM_API_KEY: ""
+      CLINICAL_ALLOWED_ENDPOINTS: ""

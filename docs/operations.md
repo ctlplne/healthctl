@@ -1,6 +1,6 @@
 # Operating a personal installation
 
-This page describes the default single-owner installation. Running healthctl for a clinic's patients adds staff accounts, a patient notice, record deletion and a retention period, covered in the [operator guide](operator-guide.md#clinic-mode); the backup, restore, key and upgrade procedures below apply to it unchanged.
+This page describes the default single-owner installation. Running healthctl for a clinic adds staff accounts, a visit notice, record deletion and a retention period, covered in the [operator guide](operator-guide.md#clinic-mode); the backup, restore, key and upgrade procedures below apply to it unchanged.
 
 These commands operate on a Docker Compose checkout. For a workspace created by the macOS launcher, use the launcher’s encrypted backup and restore controls. [macOS backup and recovery](desktop.md#backup-and-recovery)
 
@@ -31,7 +31,7 @@ archive="/absolute/path/to/encrypted/backups/clinical-history-$(date +%Y%m%d-%H%
 (
   umask 077
   set -C
-  docker compose exec -T db pg_dump -U clinicalhistory -d clinicalhistory -Fc --no-owner --no-acl --exclude-table-data=public.sessions --exclude-table-data=public.brief_access --exclude-table-data=public.chatgpt_vault > "$archive"
+  docker compose exec -T db pg_dump -U clinicalhistory -d clinicalhistory -Fc --no-owner --no-acl --exclude-table-data=public.sessions --exclude-table-data=public.brief_access --exclude-table-data=public.consultation_briefs --exclude-table-data=public.chatgpt_vault > "$archive"
 ) && docker compose exec -T db pg_restore --list < "$archive" > /dev/null
 ```
 
@@ -82,16 +82,29 @@ Recovery prompts privately for a new password, stops the HTTP service, updates t
 
 ## Upgrades and rollback
 
-Upgrade with `scripts/upgrade.py`. It writes a verified pre-upgrade snapshot to the backup folder first (`pre-upgrade-<time>.dump`), keeps the current image as `clinical-history-app:previous`, and only then rebuilds and restarts. If the snapshot fails, nothing changes. For a clean checkout tracking `main`, run these commands; for a pinned installation, check out the intended revision in place of the pull.
+**Stop before any downgrade if earlier specialist permissions are possible.** Even with both options off, pre-fix programs can reopen a prior assessment as current. Use [isolated forward recovery](decisions/0017-rollback-scope.md). Apply this restriction to old desktop copies, manual recovery and retained containers.
+
+On a Linux or macOS Docker operator host, use the reviewed local checkout for the intended version. Restrict access, stop new work and confirm that no clinician, import, job or other writer is active. Have an independent protected backup and matching installation key. Allow temporary space for two databases, the dump and a sealed copy. Use a protected temporary volume. The commands below use the standard single-instance project, PostgreSQL 16 and a model-free preview. For hospital deployments use the [site procedure](v1/site.md). If you use compose.secrets.yaml, add `--secret-files` to **both** Python commands.
 
 ```sh
-git pull --ff-only origin main
-python3 scripts/upgrade.py
+docker build --target hospital-backup -t healthctl-archive:local .
+python3 scripts/upgrade.py --model-free
 ```
 
-To go back, `python3 scripts/upgrade.py --rollback` stops the app, recreates the database from the pre-upgrade snapshot and starts the previous image. Anything recorded after the upgrade is not kept, so export it first.
+The helper checks the local running image, records the database cluster identity, stops the app and backup worker and takes a consistent dump. It omits sessions, access markers, subscription tokens and ephemeral grants. A local, network-disabled worker seals the dump. The helper opens it again and checks the archive directory and full SQL stream before replacing the app. A failed snapshot restarts the original containers. Keep the new `pre-upgrade-<UTC>.dump` with its protected `.upgrade/last.json` record. This particular dump is encrypted even though its name ends in .dump. The scheduled standard worker still requires encrypted storage for ordinary .dump files. Keep `.upgrade/archive.key`, the installation key and their recovery copies under separate custody from the dumps. Never send or check in these files. The next successful upgrade replaces the local rollback reference. Preserve the earlier snapshot, record, keys and image for the agreed retention period first.
 
-**Desktop apps.** Choose **Back up now** before installing a new version. To roll back, reinstall the previous version and restore that backup with the same key.
+1. Check readiness, sign in, review the build and verify a known record and its original file. Keep access restricted until verification. For a failed upgrade after the snapshot, use the command below with the same project, keys and overlay. Do not run the upgrade again over an unfinished transition.
+2. To revert, stop work and record pending changes and deletions since the snapshot. The helper checks the recorded archive digest, decrypts and verifies it and checks the cluster and retained image. It restores into a dedicated staging database using [pg_restore in a single transaction](https://www.postgresql.org/docs/16/app-pgrestore.html). The exact replacement image reads every encrypted encounter in a read-only transaction before the earlier software can run. It refuses stored specialist permissions, unreadable records and failed checks, leaving the original database in place and the workers stopped. Then the helper verifies the key with the retained binary, owner setup state and absence of old sessions. The two [database renames](https://www.postgresql.org/docs/16/sql-alterdatabase.html) run together using [psql transaction control](https://www.postgresql.org/docs/16/app-psql.html).
+3. If the specialist check refuses, keep both the original and the staging database isolated. Preserve the maintenance record and the sealed file. Verify the replacement image identity before restarting the newer program against the unchanged database. For a missing or unverified image, recover into a fresh installation with reviewed software. Do not retag the previous program as current.
+4. If interrupted, leave ingress closed and retry the same rollback command. Only an incomplete staging database for this operation can be discarded. A committed switch resumes startup. The retired database stays in the same volume with connections disabled under the name in the maintenance record. It holds newer writes and may contain sensitive data. Account for it in deletion, retention and eventual decommissioning. Never treat it as an independent backup.
+
+```sh
+python3 scripts/upgrade.py --model-free --rollback
+```
+
+Reconcile access, revocations, retention and recent writes before reopening. Check original documents and a new write. Restore review ends the owner session. Sign in again. The subscription vault is excluded and requires fresh sign-in. Software predating restore review, including beta 7, requires a separate operator review while isolated. Visit links and unfinished requests are invalidated in the legacy staging database. Earlier records without a pinned checker, build failures before the replacement was recorded, unsealed snapshots, lost state, changed cluster or either missing image require [isolated recovery](v1/site.md). Never substitute a newly generated key.
+
+**Desktop apps.** Choose **Back up now** before installing a new version. In the current native preview, [check the exact backup](v1/desktop.md#check-a-backup-before-rollback) with the replacement before any downgrade. Older programs lack the check. Only for a verified unaffected workspace, reinstall the previous version and restore that backup with the same key. Otherwise retain the original directory and use the fixed program in isolation.
 
 **PostgreSQL major versions.** The image pins PostgreSQL 16. A move to a newer major version is never automatic: take a snapshot with `scripts/upgrade.py` (or **Back up now**), start the new major version on an empty volume in a separate Compose project, restore the snapshot there with the same installation key, check a report and an original upload, and only then switch users over and retire the old volume. Keep the old volume until the new one has run through a full backup cycle.
 
@@ -102,3 +115,9 @@ Migrations run transactionally. Older encounters retain their recorded model, po
 Set `CLINICAL_LOCALE` (such as `en-US` or `en-IN`), `CLINICAL_UNITS` (`as-reported`, `metric` or `us-customary`), `CLINICAL_EMERGENCY_CONTACT` and `CLINICAL_CARE_DESTINATION` in the installation environment, then recreate the app. Use reviewed local wording for the actual deployment. Printed laboratory units, dates and reference intervals retain their original text.
 
 The runtime bundles Poppler and English Tesseract for reading reports and whisper.cpp for offline English dictation. It runs as uid 65532 with a read-only root, and uses a temporary, size-limited memory filesystem for document reading. The upload limit is 12 MiB, with up to 24 PDF pages, 320 extracted rows, 1,800 bytes per line and 24 megapixels for an individual photo. Split larger reports into excerpts. Password-protected, invalid or unsupported documents return a recoverable error. Images yielding no legible text can be transcribed against the retained original. Opening an original downloads a private copy. Clinical contents are omitted from ordinary operational logs.
+
+## When an interview request stops
+
+Open the saved encounter before trying again. Check which answer was recorded, the pending task and any warning. If the task is still in progress, let the status refresh. A second application starting does not take over a healthy request. A failed task can return to review with the original history. A provider might already have processed an interrupted request. Check its usage before explicitly retrying. Never retry just to acknowledge an emergency notice.
+
+For operators, check database readiness, running tasks, queue age and the local log event model_job_recovery_unavailable. Keep free text and credentials out of diagnostics. An expired worker has no right to save later output. A current worker failure and the interrupted visit are committed together. An older closed job or a revoked visit can still need a recovery pass. If the database was unavailable, restore availability and reopen the history before considering another call. Do not edit the job table or remove the visit to clear a wait.

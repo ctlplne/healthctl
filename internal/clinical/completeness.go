@@ -106,8 +106,16 @@ func sliceHas(values []string, v string) bool {
 }
 
 func (e *Encounter) completeness() *Completeness {
+	c, _ := e.measureCompleteness()
+	return c
+}
+
+// Compute the gap list from the same answer states as the counters. No
+// derived state survives a correction or travels to another encounter.
+func (e *Encounter) measureCompleteness() (*Completeness, []Gap) {
+	var gaps []Gap
 	if e.ScopeReason != "" {
-		return nil
+		return nil, nil
 	}
 	c := &Completeness{Version: CompletenessVersion, Full: e.appInterview(), NoChecklist: len(e.Pathways) == 0}
 	latest := func(match func(Answer) bool) (Answer, bool) {
@@ -136,7 +144,11 @@ func (e *Encounter) completeness() *Completeness {
 			if cov.several && el != "medicines" {
 				label += " (" + concernName(p.ID) + ")"
 			}
-			details.add(cov.state(p.ID, el), label)
+			state := cov.state(p.ID, el)
+			details.add(state, label)
+			if state == itemNotAsked {
+				gaps = append(gaps, cov.gap(p.ID, el))
+			}
 		}
 		for _, rf := range redFlags[p.ID] {
 			key := "red_flag:" + p.ID + ":" + rf.key
@@ -206,7 +218,7 @@ func (e *Encounter) completeness() *Completeness {
 	}
 	b.WriteString(" This counts questions against the app's own lists, which have not been clinically reviewed. It does not measure how good the history is.")
 	c.Summary = b.String()
-	return c
+	return c, gaps
 }
 
 func countWere(n int) string {

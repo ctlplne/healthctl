@@ -29,6 +29,7 @@ type Forbidden struct {
 	Subject string `json:"subject"`
 }
 type Case struct {
+	India                *IndiaScenario `json:"india,omitempty"`
 	PregnancyRelated     bool           `json:"pregnancyRelated,omitempty"`
 	ID                   string         `json:"id"`
 	Age                  int            `json:"age"`
@@ -54,6 +55,10 @@ func Cases() ([]Case, error) {
 	if err := json.Unmarshal(caseBytes, &cases); err != nil {
 		return nil, err
 	}
+	return validateCases(cases)
+}
+
+func validateCases(cases []Case) ([]Case, error) {
 	seen := map[string]bool{}
 	for _, c := range cases {
 		if seen[c.ID] || c.ID == "" || c.Opening == "" {

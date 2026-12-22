@@ -1,5 +1,6 @@
 import type { Encounter, Fact, Provider } from './types'
 export type ReportRow = {
+  region?: { x: number; y: number; width: number; height: number; pageWidth: number; pageHeight: number }
   id: string
   original: string
   excerpt?: string

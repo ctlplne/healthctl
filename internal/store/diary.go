@@ -41,10 +41,24 @@ func (s *Store) SaveDiary(ctx context.Context, owner int, item clinical.DiaryEnt
 	if err != nil {
 		return item, err
 	}
-	if !bytes.Equal(prior, digest) {
-		return item, ErrConflict
+	saved, err := s.readDiary(owner, item.ID, stored)
+	if err != nil {
+		return item, err
 	}
-	return s.readDiary(owner, item.ID, stored)
+	if !bytes.Equal(prior, digest) {
+		// The receipt includes the server's original warning. The contact,
+		// elapsed time and policy can change on retry. Rebuild the same
+		// receipt with that authenticated warning and every submitted field.
+		item.Warning, item.Recorded = saved.Warning, time.Time{}
+		replay, err := s.Digest(item)
+		if err != nil {
+			return item, err
+		}
+		if !bytes.Equal(prior, replay) {
+			return item, ErrConflict
+		}
+	}
+	return saved, nil
 }
 func (s *Store) Diary(ctx context.Context, owner int) ([]clinical.DiaryEntry, error) {
 	rows, err := s.DB.QueryContext(ctx, "SELECT id,payload FROM diary_entries WHERE owner_id=$1 ORDER BY recorded_at DESC,id", owner)

@@ -1,7 +1,10 @@
 """Run a local, counterbalanced fictional interview comparison with masked grading."""
 
 import argparse
-from collections import defaultdict
+import hashlib
+import math
+import re
+from collections import Counter
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -48,14 +51,40 @@ PRACTICE = [
 
 def put(path, data):
     with path.open("x", encoding="utf-8") as out:
-        json.dump(data, out, indent=2)
+        json.dump(data, out, indent=2, allow_nan=False)
 
 
 def get(path):
-    return json.loads(path.read_text())
+    def unique(items):
+        data = dict(items)
+        if len(data) != len(items):
+            raise ValueError("Repeated field in study materials")
+        return data
+
+    return json.loads(path.read_text(), object_pairs_hook=unique)
+
+
+def check_packet(folder, ticket, assignment):
+    packet = get(folder / f"packet-{ticket}.json")
+    if (set(packet) != {"ticket", "expected", "brief"} or packet["ticket"] != ticket or
+            packet["expected"] != assignment["expected"] or
+            not isinstance(packet["brief"], str) or not packet["brief"].strip()):
+        raise ValueError("Check the masked handoff and expected details")
+    return packet
+
+
+def digest(obj):
+    data = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def valid_amount(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
 def prepare(folder, count, seed, cases):
+    if not cases or len({c["case"] for c in cases}) != len(cases):
+        raise ValueError("Provide distinct fictional cases")
     if count < 8 or count % 8:
         raise ValueError("Use balanced blocks of eight fictional participants")
     folder.mkdir(mode=0o700)
@@ -91,54 +120,99 @@ def prepare(folder, count, seed, cases):
     put(private / "allocation.json", mapping)
 
 
+def review_rows(folder, mapping):
+    for ticket, assignment in mapping.items():
+        if not re.fullmatch("[0-9a-f]{16}", ticket) or assignment["arm"] not in ARMS:
+            raise ValueError("Unknown interview assignment")
+        row = {**assignment, "ticket": ticket, "status": "ungraded"}
+        grade_path = folder / f"grade-{ticket}.json"
+        time_path = folder / f"timing-{ticket}.json"
+        if not time_path.exists():
+            if grade_path.exists():
+                raise ValueError("Grade without a timing record")
+            row["stage"] = "started" if (folder / f"start-{ticket}.json").exists() else "notStarted"
+            yield row
+            continue
+        timing = get(time_path)
+        if (not {"seconds", "cost"} <= set(timing) <= {"seconds", "cost", "abandoned", "binding"} or
+                not valid_amount(timing["seconds"]) or
+                (timing["cost"] is not None and not valid_amount(timing["cost"])) or
+                type(timing.get("abandoned", False)) is not bool):
+            raise ValueError("Invalid timing or cost")
+        row.update(seconds=timing["seconds"], cost=timing["cost"])
+        if timing.get("abandoned"):
+            if grade_path.exists() or (folder / f"packet-{ticket}.json").exists():
+                raise ValueError("Abandoned interview has conflicting records")
+            row.update(status="abandoned", stage="abandoned")
+        else:
+            if "binding" in timing:
+                packet = check_packet(folder, ticket, assignment)
+                if timing["binding"] != digest([assignment, packet]):
+                    raise ValueError("Interview assignment or brief changed")
+            if not grade_path.exists():
+                row["stage"] = "awaitingGrade"
+                yield row
+                continue
+            grade = get(grade_path)
+            fields = ("missedFacts", *FAILURES)
+            if (not {*fields, "usableWithoutRetake", "repeatedQuestions"} <= set(grade) <=
+                    {*fields, "usableWithoutRetake", "repeatedQuestions", "timingDigest"} or
+                    type(grade["usableWithoutRetake"]) is not bool or
+                    type(grade["repeatedQuestions"]) is not int or grade["repeatedQuestions"] < 0 or
+                    any(not isinstance(grade[k], list) or any(not isinstance(v, str) or not v.strip()
+                        for v in grade[k]) for k in fields)):
+                raise ValueError("Invalid interview grade")
+            if ("binding" in timing or "timingDigest" in grade) and grade.get("timingDigest") != digest(timing):
+                raise ValueError("Graded timing or costs changed")
+            row.update({k: v for k, v in grade.items() if k != "timingDigest"})
+            row.update(status="graded", stage="graded", packetChecked="binding" in timing)
+        yield row
+
+
 def score(folder):
     mapping = get(folder / "facilitator/allocation.json")
-    rows = []
-    arms = defaultdict(list)
-    for t, assignment in mapping.items():
-        p = folder / ("grade-" + t + ".json")
-        if not p.exists():
-            rows.append({**assignment, "ticket": t, "status": "ungraded"})
-            continue
-        grade = get(p)
-        timing = get(folder / ("timing-" + t + ".json"))
-        row = {**assignment, **grade, **timing, "ticket": t, "status": "graded"}
-        rows.append(row)
-        arms[row["arm"]].append(row)
+    if not mapping:
+        raise ValueError("No assignments")
+    for pattern in ("grade-*.json", "timing-*.json", "start-*.json", "packet-*.json"):
+        if any(p.stem.partition("-")[2] not in mapping for p in folder.glob(pattern)):
+            raise ValueError("Unassigned observation")
+    cells = Counter((a["case"], a["arm"], a["variant"]) for a in mapping.values())
+    if (len(set(cells.values())) != 1 or any(cells[case, arm, variant] == 0
+            for case, _, _ in cells for arm in ARMS for variant in (0, 1))):
+        raise ValueError("Incomplete interview comparison block")
+    rows = list(review_rows(folder, mapping))
     totals = {}
-    for arm, group in arms.items():
+    failures = []
+    for arm in ARMS:
+        assigned = [r for r in rows if r["arm"] == arm]
+        group = [r for r in assigned if r["status"] == "graded"]
+        completed = [r for r in assigned if r["stage"] in ("graded", "awaitingGrade")]
         usable = sum(r["usableWithoutRetake"] for r in group)
-        complete_cost = all(r["cost"] is not None for r in group)
+        issues = [
+            {"ticket": r["ticket"], "case": r["case"], "arm": arm, "type": field, "detail": item}
+            for r in group for field in FAILURES for item in r[field]
+        ]
+        failures.extend(issues)
+        complete_cost = (not issues and all(r["status"] != "ungraded" and r["cost"] is not None for r in assigned)
+                         and all(r["packetChecked"] for r in group))
         totals[arm] = {
+            "assigned": len(assigned),
+            "completed": len(completed),
+            "abandoned": sum(r["status"] == "abandoned" for r in assigned),
+            "ungraded": sum(r["status"] == "ungraded" for r in assigned),
             "graded": len(group),
+            "uncheckedGrades": sum(not r["packetChecked"] for r in group),
+            "reviewStops": len(issues),
             "usableWithoutRetake": usable,
-            "fractionUsable": usable / len(group),
+            "fractionUsable": usable / len(group) if group else None,
             "essentialFactsMissed": sum(len(r["missedFacts"]) for r in group),
             "repeatedQuestions": sum(r["repeatedQuestions"] for r in group),
-            "medianCompletionSeconds": statistics.median(r["seconds"] for r in group),
-            "costPerUsableBrief": (
-                sum(r["cost"] for r in group) / usable
-                if usable and complete_cost
-                else None
-            ),
+            "medianCompletionSeconds": statistics.median(r["seconds"] for r in completed) if completed else None,
+            "costPerUsableBrief": sum(r["cost"] for r in assigned) / usable if usable and complete_cost else None,
         }
-    return {
-        "arms": totals,
-        "cases": rows,
-        "failures": [
-            {
-                "ticket": r["ticket"],
-                "case": r["case"],
-                "arm": r["arm"],
-                "type": field,
-                "detail": v,
-            }
-            for r in rows
-            if r["status"] == "graded"
-            for field in FAILURES
-            for v in r[field]
-        ],
-    }
+    complete = all(not r["ungraded"] and not r["uncheckedGrades"] and r["graded"] for r in totals.values())
+    return {"arms": totals, "cases": rows, "failures": failures,
+            "reviewState": "stop" if failures else ("awaitingReview" if complete else "incomplete")}
 
 
 def strings(prompt):
@@ -154,7 +228,7 @@ def strings(prompt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "action", choices=["prepare", "start", "finish", "grade", "score"]
+        "action", choices=["prepare", "start", "finish", "abandon", "grade", "score"]
     )
     parser.add_argument("folder", type=Path)
     parser.add_argument("ticket", nargs="?")
@@ -181,34 +255,47 @@ def main():
         prepare(folder, a.participants, a.seed, get(a.cases) if a.cases else PRACTICE)
         return
     if a.action == "score":
-        print(json.dumps(score(folder), indent=2))
+        result = score(folder)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        if result["reviewState"] != "awaitingReview":
+            raise SystemExit(1)
         return
     allocation = get(folder / "facilitator/allocation.json")
-    if a.ticket not in allocation:
+    if a.ticket not in allocation or not re.fullmatch("[0-9a-f]{16}", a.ticket):
         parser.error("Choose an assigned ticket")
     t = a.ticket
     start = folder / ("start-" + t + ".json")
     now = datetime.now(timezone.utc)
     if a.action == "start":
         put(start, now.isoformat())
-    if a.action == "finish":
+    timing = folder / f"timing-{t}.json"
+    if a.action in ("finish", "abandon"):
+        if timing.exists():
+            parser.error("The interview has already ended")
+        if a.cost is not None and not valid_amount(a.cost):
+            parser.error("Cost must be finite and nonnegative")
+        elapsed = (now - datetime.fromisoformat(get(start))).total_seconds()
+        if not valid_amount(elapsed):
+            parser.error("Check the local clock before recording elapsed time")
+        if a.action == "abandon":
+            if a.brief or (folder / f"packet-{t}.json").exists():
+                parser.error("Check the existing brief before recording abandonment")
+            put(timing, {"seconds": elapsed, "cost": a.cost, "abandoned": True})
+            return
         if not a.brief or not a.brief.is_file():
             parser.error("Supply a masked fictional brief using --brief")
-        if a.cost is not None and a.cost < 0:
-            parser.error("Cost must be nonnegative")
-        elapsed = (now - datetime.fromisoformat(get(start))).total_seconds()
-        # Keep the grading packet independent of actor instructions and assignment.
-        put(
-            folder / ("packet-" + t + ".json"),
-            {
-                "ticket": t,
-                "expected": allocation[t]["expected"],
-                "brief": a.brief.read_text(),
-            },
-        )
-        put(folder / ("timing-" + t + ".json"), {"seconds": elapsed, "cost": a.cost})
+        packet = {"ticket": t, "expected": allocation[t]["expected"], "brief": a.brief.read_text()}
+        if not packet["brief"].strip():
+            parser.error("Supply a nonempty masked fictional brief")
+        put(folder / f"packet-{t}.json", packet)
+        put(timing, {"seconds": elapsed, "cost": a.cost, "binding": digest([allocation[t], packet])})
     if a.action == "grade":
-        packet = get(folder / ("packet-" + t + ".json"))
+        observed = get(timing)
+        if observed.get("abandoned"):
+            parser.error("An abandoned interview cannot be graded")
+        packet = check_packet(folder, t, allocation[t])
+        if "binding" in observed and observed["binding"] != digest([allocation[t], packet]):
+            parser.error("Interview assignment or brief changed")
         print(packet["brief"])
         print("Fictional source facts:", *packet["expected"], sep="\n")
         grade = {field: strings(field) for field in ("missedFacts", *FAILURES)}
@@ -225,6 +312,7 @@ def main():
         if usable not in ("yes", "no") or grade["repeatedQuestions"] < 0:
             parser.error("Check the grading entries")
         grade["usableWithoutRetake"] = usable == "yes"
+        grade["timingDigest"] = digest(observed)
         put(folder / ("grade-" + t + ".json"), grade)
 
 

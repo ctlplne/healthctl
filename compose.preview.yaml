@@ -1,0 +1,7 @@
+# No speech weights or model service. Use only for local engineering.
+services:
+  app:
+    build:
+      target: preview
+      args:
+        REVISION: ${HEALTHCTL_SYNTHETIC_REVISION:-}

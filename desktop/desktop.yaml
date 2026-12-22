@@ -1,6 +1,8 @@
 services:
   app:
     image: ${HEALTHCTL_APP_IMAGE:?}
+    environment:
+      HEALTHCTL_DESKTOP_ARCHIVE: ${HEALTHCTL_DESKTOP_ARCHIVE:-}
     pull_policy: never
   db:
     image: ${HEALTHCTL_DB_IMAGE:?}

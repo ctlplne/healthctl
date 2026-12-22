@@ -1,0 +1,6 @@
+# Loaded only by scripts/verify.py after verifying the local QA manifest.
+services:
+  app:
+    build: !reset null
+    image: ${CLINICAL_QA_IMAGE:?Select a verified preview}
+    pull_policy: never

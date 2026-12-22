@@ -4,10 +4,11 @@ Prints ALL CHECKS PASSED and exits 0 only when every check passes and
 HARDENING.md has no open item outside HANDOFF. Requires Go, Node with the web
 dependencies installed, Python 3 and a running Docker engine.
 
-  python3 scripts/check_hardening.py           # everything, including scripts/verify.py
+  HEALTHCTL_MODEL_FREE=1 python3 scripts/check_hardening.py  # development, no speech weights
   python3 scripts/check_hardening.py --quick   # skip verify.py and the evaluator image
 """
 import argparse
+from collections import Counter
 import os
 from pathlib import Path
 import re
@@ -63,7 +64,7 @@ def go_build():
 def go_test_race():
     out = run(["go", "test", "-race", "-count=1", *PACKAGES], timeout=1800)
     ok_lines = [l for l in out.stdout.splitlines() if l.startswith("ok ")]
-    return out.returncode == 0, f"{len(ok_lines)} packages passed" if out.returncode == 0 else tail(out.stdout + out.stderr, 25)
+    return out.returncode == 0, f"{len(ok_lines)} packages passed" if out.returncode == 0 else verification_detail(out.stdout, out.stderr)
 
 
 def free_port():
@@ -72,7 +73,40 @@ def free_port():
         return s.getsockname()[1]
 
 
+POSTGRES_PATTERN = "Postgres|^TestObservationPhotoLifecycle$"
+
+
+def postgres_detail(expected, out):
+    """Match the platform's test inventory, including the photo case outside the suffix group."""
+    passed = Counter(re.findall(r"^--- PASS: (Test\w+) ", out.stdout, re.M))
+    skipped = re.findall(r"^--- SKIP: (\S+)", out.stdout, re.M)
+    missing = expected - passed
+    unexpected = passed - expected
+    photos = passed["TestObservationPhotoLifecycle"]
+    database = sum(n for name, n in passed.items() if "Postgres" in name)
+    if out.returncode == 0 and not missing and not unexpected and database and photos == 1 and not skipped:
+        return True, f"{database} PostgreSQL tests and {photos} photo lifecycle passed, 0 skipped"
+    problems = []
+    for label, names in [("No passing result", sorted(missing.elements())), ("Unexpected pass", sorted(unexpected.elements())),
+                         ("Skipped", skipped)]:
+        if names:
+            problems.append(label + ": " + ", ".join(names))
+    # Keep failing test names and the timeout's running test even for long stack dumps.
+    lines = (out.stdout + out.stderr).splitlines()
+    failing = [line for line in lines if "--- FAIL" in line or re.search(r"_test\.go:\d+:", line) or
+               "panic:" in line or "DATA RACE" in line]
+    if any("panic: test timed out" in line for line in lines):
+        problems.append(verification_detail(out.stdout, out.stderr))
+    problems.extend(failing[:40])
+    return False, "\n".join(problems) or tail(out.stdout + out.stderr, 25)
+
+
 def postgres_tests():
+    selection = ["./internal/...", "./cmd/..."]
+    listing = run(["go", "test", "-race", "-count=1", "-list", POSTGRES_PATTERN, *selection])
+    expected = Counter(re.findall(r"^Test\w+$", listing.stdout, re.M))
+    if listing.returncode or expected["TestObservationPhotoLifecycle"] != 1 or not any("Postgres" in name for name in expected):
+        return False, "Cannot determine PostgreSQL test coverage. " + tail(listing.stdout + listing.stderr)
     password = secrets.token_hex(16)
     port = free_port()
     name = "healthctl-check-pg-" + secrets.token_hex(4)
@@ -82,22 +116,18 @@ def postgres_tests():
         return False, "could not start PostgreSQL: " + tail(started.stderr)
     try:
         for _ in range(60):
-            if run(["docker", "exec", name, "pg_isready", "-U", "clinicalhistory", "-d", "clinicalhistory"]).returncode == 0:
+            if run(["docker", "exec", name, "pg_isready", "-h", "127.0.0.1", "-U", "clinicalhistory", "-d", "clinicalhistory"]).returncode == 0:
                 break
             time.sleep(1)
+        else:
+            return False, "PostgreSQL never accepted connections on the serving listener."
         dsn = f"postgres://clinicalhistory:{password}@127.0.0.1:{port}/clinicalhistory?sslmode=disable"
         env = dict(os.environ, CLINICAL_TEST_POSTGRES="1", CLINICAL_TEST_DSN=dsn, PGHOST="127.0.0.1", PGPORT=str(port),
                    PGUSER="clinicalhistory", PGPASSWORD=password, PGDATABASE="clinicalhistory", PGSSLMODE="disable")
-        out = run(["go", "test", "-race", "-count=1", "-v", "-run", "Postgres", "./internal/...", "./cmd/..."], env=env, timeout=1800)
-        passed = len(re.findall(r"^--- PASS: \S*Postgres", out.stdout, re.M))
-        skipped = len(re.findall(r"^--- SKIP: \S*Postgres", out.stdout, re.M))
-        ok = out.returncode == 0 and passed > 0 and skipped == 0
-        if ok:
-            return ok, f"{passed} PostgreSQL tests passed, {skipped} skipped"
-        # Show the failing tests and their messages, not just the end of the log.
-        lines = (out.stdout + out.stderr).splitlines()
-        failing = [l for i, l in enumerate(lines) if "--- FAIL" in l or re.search(r"_test\.go:\d+:", l) or "panic:" in l or "DATA RACE" in l]
-        return ok, "\n".join(failing[:40]) or tail(out.stdout + out.stderr, 25)
+        # The encrypted multi-role PostgreSQL suite can exceed Go's default
+        # ten-minute package timeout. Retain the outer 30-minute deadline.
+        out = run(["go", "test", "-race", "-count=1", "-timeout=29m", "-v", "-run", POSTGRES_PATTERN, *selection], env=env, timeout=1800)
+        return postgres_detail(expected, out)
     finally:
         run(["docker", "rm", "-f", name])
 
@@ -107,6 +137,16 @@ def web_checks():
         install = run(["npm", "ci", "--no-fund", "--no-audit"], cwd=WEB, timeout=1200)
         if install.returncode != 0:
             return False, "npm ci failed: " + tail(install.stderr)
+    # The browser specs are outside the UI's tsconfig. Collect them before
+    # the expensive Docker pass to catch parse errors and missing projects.
+    listing = run(["npm", "run", "test:e2e", "--", "--list"], cwd=WEB, env={
+        **os.environ, "CLINICAL_E2E_URL": "http://127.0.0.1:18437",
+        "CLINICAL_E2E_PASSWORD": secrets.token_urlsafe(24),
+    })
+    count = re.search(r"Total: (\d+) tests? in ", listing.stdout)
+    if (listing.returncode != 0 or not count or int(count.group(1)) == 0 or
+            any(project not in listing.stdout for project in ("[mobile]", "[desktop]"))):
+        return False, "Playwright collection: " + tail(listing.stdout + listing.stderr, 25)
     tsc = run(["npx", "tsc", "--noEmit", "-p", "."], cwd=WEB)
     if tsc.returncode != 0:
         return False, "tsc: " + tail(tsc.stdout + tsc.stderr)
@@ -121,11 +161,20 @@ def web_checks():
     if tests.returncode != 0:
         return False, "web unit tests: " + tail(tests.stdout + tests.stderr)
     summary = re.search(r"Tests\s+(\d+) passed", tests.stdout)
-    return True, f"tsc clean, vite build ok, {summary.group(1) if summary else 'all'} web unit tests passed"
+    return True, f"tsc clean, vite build ok, {summary.group(1) if summary else 'all'} web unit tests passed, {count.group(1)} browser tests collected"
 
 
 def go_run_test(pattern, package="./internal/clinical"):
     return run(["go", "test", "-count=1", "-v", "-run", pattern, package], timeout=900)
+
+
+def completed_test(log, name):
+    """A zero Go exit code also occurs for skipped or unmatched tests."""
+    name = re.escape(name)
+    return (len(re.findall(rf"^=== RUN\s+{name}$", log, re.M)) == 1 and
+            len(re.findall(rf"^--- PASS: {name} ", log, re.M)) == 1 and
+            not re.search(rf"^\s*--- (SKIP|FAIL): {name}[/ ]", log, re.M) and
+            "\nPASS\n" in log)
 
 
 def corpus_metrics():
@@ -134,36 +183,66 @@ def corpus_metrics():
     rejected = re.search(r"correct_rejected=(\d+)/(\d+) \(([\d.]+)%\)", out.stdout)
     accepted = re.search(r"must_reject_accepted=(\d+)/(\d+)", out.stdout)
     alarms = re.search(r"false_alarms=(\d+)/(\d+)", out.stdout)
-    if not (missed and rejected and accepted):
+    if not (completed_test(out.stdout, "TestCorpus") and missed and rejected and accepted and alarms):
         return False, tail(out.stdout + out.stderr)
     ok = out.returncode == 0 and missed.group(1) == "0" and float(rejected.group(3)) <= 5 and accepted.group(1) == "0"
     return ok, (f"{missed.group(1)} of {missed.group(2)} urgent sentences missed, {rejected.group(1)} of {rejected.group(2)} correct extractions rejected "
                 f"({rejected.group(3)}%), {accepted.group(1)} of {accepted.group(2)} must-reject accepted, {alarms.group(1)} of {alarms.group(2)} false alarms")
 
 
+# New paths are welcome. Removing one requires explicit review even if the count is unchanged.
+WARNING_PATHS = frozenset("""
+    intake_concern intake_background intake_agenda interview_answer corrected_answer
+    corrected_finding witness_account visual_note episode_log diary_entry_in_a_visit
+    visit_outcome report_passage report_review_note return-visit_clarification reconciliation_note
+""".split())
+
+
 def every_input_path():
-    out = go_run_test("TestEveryInputPathScreens")
+    out = go_run_test("^TestEveryInputPathScreens$")
+    draft = go_run_test("^TestDraftResponseScreens$", "./internal/server")
     paths = re.findall(r"^    --- PASS: TestEveryInputPathScreens/(\S+)", out.stdout, re.M)
-    failed = re.findall(r"^    --- FAIL: TestEveryInputPathScreens/(\S+)", out.stdout, re.M)
-    draft = go_run_test("TestDraftResponseScreens", "./internal/server")
-    ok = out.returncode == 0 and draft.returncode == 0 and len(paths) >= 15 and not failed
-    detail = f"{len(paths)} encounter input paths warned ({', '.join(p.replace('_', ' ') for p in sorted(paths))}); dictation drafts screened; diary saves covered by TestDiarySaveScreensPostgres"
-    return ok, detail if ok else detail + "\n" + tail(out.stdout + draft.stdout, 20)
+    attempted = re.findall(r"^=== RUN\s+TestEveryInputPathScreens/(\S+)$", out.stdout, re.M)
+    missing = WARNING_PATHS.difference(paths)
+    if not (out.returncode == draft.returncode == 0 and
+            completed_test(out.stdout, "TestEveryInputPathScreens") and
+            completed_test(draft.stdout, "TestDraftResponseScreens") and
+            not missing and len(paths) == len(set(paths)) and Counter(attempted) == Counter(paths)):
+        return False, ("Incomplete or failed warning paths or dictation. Missing paths: " +
+                       ", ".join(sorted(missing)) + "\n" +
+                       verification_detail(out.stdout + draft.stdout, out.stderr + draft.stderr))
+    return True, (f"{len(paths)} encounter input paths warned ({', '.join(p.replace('_', ' ') for p in sorted(paths))}); "
+                  "dictation drafts screened; diary saves covered by TestDiarySaveScreensPostgres")
 
 
 def property_test():
-    out = go_run_test("TestRandomActionInvariants")
-    m = re.search(r"PROPERTY sequences=(\d+) checked_steps=(\d+)", out.stdout)
-    ok = out.returncode == 0 and bool(m)
-    return ok, f"{m.group(1)} random sequences, {m.group(2)} steps, every invariant held" if ok else tail(out.stdout + out.stderr)
+    out = go_run_test("^TestRandomActionInvariants$")
+    counts = re.findall(r"^PROPERTY sequences=(\d+) checked_steps=(\d+)$", out.stdout, re.M)
+    if out.returncode or not completed_test(out.stdout, "TestRandomActionInvariants") or len(counts) != 1:
+        return False, "Missing or failed invariant check\n" + verification_detail(out.stdout, out.stderr)
+    sequences, steps = map(int, counts[0])
+    ok = sequences >= 1500 and steps >= 25 * sequences
+    return ok, f"{sequences} random sequences, {steps} steps, " + ("every invariant held" if ok else "coverage incomplete")
+
+
+def holdout_detail(log):
+    # Use the same frozen cohort and discrepancy rule as scripts/safety_report.py.
+    # This is an engineering stop. Independent clinical thresholds are still pending.
+    counts = re.findall(r"^HOLDOUT rows=(\d+) urgent_missed=(\d+)/(\d+) false_alarms=(\d+)/(\d+)$", log, re.M)
+    if not completed_test(log, "TestCorpusHoldout") or len(counts) != 1:
+        return False, "Missing, skipped, failed or repeated held-out measurement"
+    rows, missed, urgent, alarms, other = map(int, counts[0])
+    if (rows, urgent, other) != (40, 28, 12) or missed > urgent or alarms > other:
+        return False, "Held-out counts do not match the frozen cohort. Review the fixtures."
+    return missed == alarms == 0, (f"{missed} of {urgent} held-out warnings missed, {alarms} of {other} false alarms. "
+                                   "See docs/v1/safety.md. Independent clinical review pending.")
 
 
 def holdout():
-    out = go_run_test("TestCorpusHoldout")
-    m = re.search(r"HOLDOUT rows=(\d+) urgent_missed=(\d+)/(\d+) false_alarms=(\d+)/(\d+)", out.stdout)
-    if not m:
-        return True, "no held-out set waiting (informational)"
-    return True, f"informational: {m.group(2)} of {m.group(3)} untouched urgent sentences missed, {m.group(4)} of {m.group(5)} false alarms"
+    out = go_run_test("^TestCorpusHoldout$")
+    if out.returncode:
+        return False, "Held-out test failed to complete. Check the Go test locally."
+    return holdout_detail(out.stdout)
 
 
 def scorecard():
@@ -207,7 +286,51 @@ def python_tests():
 
 def verify():
     out = run([sys.executable, "scripts/verify.py"], timeout=5400)
-    return out.returncode == 0, tail(out.stdout + out.stderr, 4 if out.returncode == 0 else 30)
+    if out.returncode == 0:
+        return True, tail(out.stdout + out.stderr, 4)
+    return False, verification_detail(out.stdout, out.stderr)
+
+
+def verification_detail(stdout, stderr):
+    # BuildKit and nested test failures can appear after hundreds of passing
+    # Go log messages. Keep those messages secondary and identify the stage.
+    causes, logs, counts = [], [], []
+    lines = (stdout + "\n" + stderr).splitlines()
+    for i, line in enumerate(lines):
+        if "panic: test timed out" in line:
+            causes.append(line)
+            for active in lines[i+1:i+11]:
+                if not active.strip():
+                    break
+                causes.append(active)
+        elif re.search(r"--- FAIL:|^FAIL\s|panic:|DATA RACE|✘|^\s*\d+ failed\b|failed to solve:|"
+                     r"\bERROR:|Unsupported notice link:|error during build:|^AssertionError|"
+                     r"^RuntimeError:|^subprocess\.CalledProcessError:|^SyntaxError:|^Error: No tests found|^\s*TimeoutError:|Error Context:.*error-context\.md", line):
+            causes.append(line)
+        elif line in ("Reader keyboard desktop", "Reader keyboard browser"):
+            counts.append(line)
+        elif re.fullmatch(r"Expected control offset -?[0-9]+", line):
+            counts.append(line)
+        elif re.fullmatch(r'Reader counters \{"button":[0-9]+,"named":[0-9]+,"keyboard":[0-9]+,'
+                          r'"changed":[0-9]+,"queued":[0-9]+,"ignored":[0-9]+,"suppressed":[0-9]+,'
+                          r'"focusMode":[0-9]+,"browseMode":[0-9]+,"inactive":[0-9]+,'
+                          r'"loading":[0-9]+,"exception":[0-9]+\}', line):
+            counts.append(line)
+        elif re.fullmatch(r"Focused (?:Skip to content|Setup and troubleshooting|Username|Password|Sign in) log lines [0-9]+ "
+                          r"focus events [0-9]+ speech events [0-9]+", line):
+            # Keep the original focused-control counts ahead of incidental
+            # Go output. Do not include raw screen reader debug events.
+            counts.append(line)
+        elif re.search(r"\.go:\d+:", line):
+            logs.append(line)
+    if not causes:
+        # Preserve the actual tool exit even if the only parsed lines were
+        # benign log messages from passing tests.
+        causes.append(tail(stdout, 12) + "\n" + tail(stderr, 15))
+    detail = list(dict.fromkeys([*counts, *causes]))
+    if len(detail) > 70:
+        detail = detail[:35] + ["... additional failure output omitted ..."] + detail[-35:]
+    return "\n".join(detail + logs[:80-len(detail)])
 
 
 def hardening_summary():
@@ -225,6 +348,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--quick", action="store_true", help="Skip scripts/verify.py and the evaluator image.")
     args = parser.parse_args()
+    if not args.quick and os.environ.get("HEALTHCTL_MODEL_FREE") not in ("0", "1"):
+        parser.error("Set HEALTHCTL_MODEL_FREE=1 for development. The full speech build requires separate approval.")
     os.chdir(ROOT)
     check("go vet ./cmd/... ./internal/... ./evaluation/...", go_vet)
     check("go build ./...", go_build)

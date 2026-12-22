@@ -1,0 +1,18 @@
+{
+  "locale": "hi-IN",
+  "version": "draft-1",
+  "enabled": false,
+  "reviewStatus": "development",
+  "reviewer": null,
+  "owner": "Unassigned fluent reviewer",
+  "scope": "Navigation only, no clinical translations",
+  "strings": {
+    "journal": "स्वास्थ्य डायरी",
+    "review": "अपने उत्तर देखें",
+    "back": "वापस",
+    "next": "आगे",
+    "save": "सहेजें",
+    "cancel": "रद्द करें",
+    "help": "सहायता"
+  }
+}

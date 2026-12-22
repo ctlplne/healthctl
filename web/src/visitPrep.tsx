@@ -14,6 +14,15 @@ type Reply = {
   text: string
   category: string
 }
+// The same question is used for separate checklists. Keep its original
+// wording and include the section in reviews, corrections and print.
+export function questionLabel(a: Pick<Answer, 'question' | 'questionSource'>) {
+  const source = a.questionSource
+  return source?.key?.startsWith('systems:') && source.section
+    ? [source.section, a.question].join(' · ')
+    : a.question
+}
+
 export function detailLine(a: Answer) {
   const d = a.detail
   if (!d) return ''

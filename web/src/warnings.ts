@@ -1,7 +1,34 @@
 import type { Warning } from './types'
 
+// Keep the two safety tiers. The non-interrupting language limitation needs
+// different wording from an instruction to seek prompt review. Unknown and
+// missing levels default to urgent, as in clinical.Warning.DisplayKind.
+export function warningKind(w: Pick<Warning, 'rule' | 'level'>) {
+  if (w.level !== 'check') return 'urgent'
+  return w.rule === 'unread_language' ? 'language' : 'check'
+}
+
+export const activeTitle = {
+  urgent: 'Active urgent warning',
+  check: 'Active warning · get this checked promptly',
+  language: 'Language assistance needed',
+}
+
+export const promptTitle = {
+  urgent: 'Urgent warning',
+  check: 'Get this checked promptly',
+  language: activeTitle.language,
+}
+
+export function noticeTitle(w: Warning) {
+  const kind = warningKind(w)
+  if (w.active) return activeTitle[kind]
+  if (w.fromDiary) return 'Earlier diary notice'
+  return kind === 'language' ? 'Earlier language notice' : 'Earlier warning, since corrected'
+}
+
 export type WarningGroup = {
-  level: 'urgent' | 'check'
+  level: ReturnType<typeof warningKind>
   messages: string[]
   quotes: string[]
 }
@@ -11,8 +38,8 @@ export type WarningGroup = {
 // wording, urgent first. Distinct messages, such as a crisis line, are kept.
 export function groupWarnings(warnings: Warning[]): WarningGroup[] {
   const groups: WarningGroup[] = []
-  for (const level of ['urgent', 'check'] as const) {
-    const matching = warnings.filter((w) => w.active && (w.level === 'check' ? 'check' : 'urgent') === level)
+  for (const level of ['urgent', 'check', 'language'] as const) {
+    const matching = warnings.filter((w) => w.active && warningKind(w) === level)
     if (!matching.length) continue
     groups.push({
       level,

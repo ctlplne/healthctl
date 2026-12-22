@@ -314,6 +314,11 @@ func TestLiveAdapterFixtureRaceAndRecoveryPostgres(t *testing.T) {
 	if e.State != "failed_recoverably" || e.Demo || e.Concern != "Synthetic mild fatigue" {
 		t.Fatal("rejection lost history or substituted a result")
 	}
+	var counts struct{ Failed int }
+	check(t, c.call("GET", "/api/installation/operations", nil), 200, &counts)
+	if counts.Failed != 1 {
+		t.Errorf("a saved rejection must count as one failed job, got %d", counts.Failed)
+	}
 	endpoint := "/api/encounters/" + e.ID + "/actions"
 	goResult := make(chan *httptest.ResponseRecorder, 1)
 	go func(rev int) {

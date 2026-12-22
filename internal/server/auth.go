@@ -1,11 +1,13 @@
 package server
 
 import (
+	"context"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -20,6 +22,16 @@ type credentials struct {
 	Username  string `json:"username"`
 	Password  string `json:"password"`
 	SetupCode string `json:"setupCode,omitempty"`
+}
+
+// The UI pins requests to its current actor across login in another tab.
+// This opaque hint grants no permission. Authorization still uses the cookie.
+func (c signedIn) actorScope() string {
+	if c.Owner == 0 {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(strconv.Itoa(c.Owner) + ":" + c.actor()))
+	return hex.EncodeToString(sum[:])
 }
 
 func csrf(raw string) string {
@@ -42,14 +54,19 @@ func (s *Server) identityAt(r *http.Request) (int, string, time.Time, error) {
 	}
 	return c.Owner, c.raw, c.authenticated, nil
 }
+
+var errSessionStore = errors.New("session store unavailable")
+
 func (s *Server) session(w http.ResponseWriter, r *http.Request, _ int) error {
 	c, err := s.who(r)
 	if err != nil {
 		return err
 	}
 	var setup bool
-	if err = s.Store.DB.QueryRowContext(r.Context(), "SELECT NOT EXISTS(SELECT 1 FROM owners)").Scan(&setup); err != nil {
-		return err
+	ctx, cancel := context.WithTimeout(r.Context(), 4*time.Second)
+	defer cancel()
+	if err = s.Store.DB.QueryRowContext(ctx, "SELECT NOT EXISTS(SELECT 1 FROM owners)").Scan(&setup); err != nil {
+		return errors.Join(errSessionStore, err)
 	}
 	s.emitCaller(w, setup, c)
 	return nil
@@ -62,7 +79,7 @@ func (s *Server) emitCaller(w http.ResponseWriter, setup bool, c signedIn) {
 		t = csrf(c.raw)
 	}
 	emit(w, 200, object{"setupRequired": setup, "setupCodeRequired": setup && s.setupCodeRequired(), "authenticated": c.Owner != 0, "csrf": t, "displayName": s.Name, "notice": clinical.Notice, "noticeVersion": clinical.NoticeVersion, "assessmentNotice": clinical.AssessmentNotice, "modelGuidance": clinical.ModelGuidance(), "emergency": s.Emergency,
-		"role": c.Role, "accountName": c.Name, "clinicMode": s.ClinicMode})
+		"restoreReview": s.ReviewPending.Load(), "orgLogin": s.Identity != nil && !s.ReviewPending.Load(), "registration": c.Registration, "role": c.Role, "actorScope": c.actorScope(), "accountName": c.Name, "profileId": c.Owner, "clinicMode": (s.ClinicMode && c.Owner < 3) || c.Owner == evaluationID, "evaluation": c.Owner == evaluationID})
 }
 func (s *Server) emitSession(w http.ResponseWriter, setup bool, owner int, raw string) {
 	c := signedIn{Owner: owner, raw: raw}
@@ -87,7 +104,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request, _ int) error {
 		return err
 	}
 	if !s.checkSetupCode(in.SetupCode) {
-		return problem{403, "Enter the one-time setup code from the server log to create the owner account."}
+		return problem{403, "Enter the one-time setup code from the private operator file to create the owner account."}
 	}
 	tx, err := s.Store.DB.BeginTx(r.Context(), nil)
 	if err != nil {
@@ -144,31 +161,45 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, _ int) error {
 	if err := s.throttle(w, r); err != nil {
 		return err
 	}
-	var owner int
-	var err error
-	var name string
+	// One bcrypt comparison at the stored cost for each login, including an
+	// unknown username. The fallback hash can never authorize a name mismatch.
+	username := strings.TrimSpace(in.Username)
+	var owner, account int
+	var matched bool
 	var hash []byte
-	err = s.Store.DB.QueryRowContext(r.Context(), "SELECT id,username,password_hash FROM owners WHERE id=1").Scan(&owner, &name, &hash)
+	err := s.Store.DB.QueryRowContext(r.Context(), `SELECT COALESCE(a.owner_id,o.id),COALESCE(a.id,0),
+	  o.username=$1 OR a.id IS NOT NULL, COALESCE(a.password_hash,o.password_hash)
+	  FROM owners o LEFT JOIN clinic_accounts a ON a.username=$1 AND o.username<>$1
+	    AND (a.owner_id=2 OR (a.owner_id=1 AND $2))
+	    AND NOT EXISTS (SELECT 1 FROM org_identities i WHERE i.account=a.id)
+	  WHERE o.id=1`, username, s.ClinicMode && s.Identity == nil).Scan(&owner, &account, &matched, &hash)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
-	account := 0
-	if owner == 0 || bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || strings.TrimSpace(in.Username) != name {
-		// Not the owner: in clinic mode it may be a staff or clinician account.
-		clinicOwner, id, ok, err := s.clinicLogin(r.Context(), strings.TrimSpace(in.Username), in.Password)
-		if err != nil {
-			return err
-		}
-		if !ok {
-			return problem{401, "The username or password did not match."}
-		}
-		owner, account = clinicOwner, id
+	denied := problem{401, "The username or password did not match."}
+	if owner == 0 || bcrypt.CompareHashAndPassword(hash, []byte(in.Password)) != nil || !matched || (s.ReviewPending.Load() && (owner != 1 || account != 0)) {
+		return denied
 	}
 	tx, err := s.Store.DB.BeginTx(r.Context(), nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
+	// Never create a session if recovery or offboarding changed the principal
+	// while the password comparison was running.
+	var ok bool
+	query := "SELECT true FROM owners WHERE id=$1 AND username=$2 AND password_hash=$3 FOR SHARE"
+	principal := owner
+	if account != 0 {
+		query = "SELECT true FROM clinic_accounts WHERE id=$1 AND username=$2 AND password_hash=$3 FOR SHARE"
+		principal = account
+	}
+	if err = tx.QueryRowContext(r.Context(), query, principal, username, hash).Scan(&ok); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return denied
+		}
+		return err
+	}
 	if _, err = tx.ExecContext(r.Context(), "DELETE FROM login_budget WHERE id=1"); err != nil {
 		return err
 	}
@@ -193,7 +224,7 @@ func (s *Server) finishClinicLogin(w http.ResponseWriter, r *http.Request, tx *s
 		return err
 	}
 	var c signedIn
-	if err := tx.QueryRowContext(r.Context(), "SELECT role,display_name FROM clinic_accounts WHERE id=$1", account).Scan(&c.Role, &c.Name); err != nil {
+	if err := tx.QueryRowContext(r.Context(), "SELECT role,display_name,registration FROM clinic_accounts WHERE id=$1", account).Scan(&c.Role, &c.Name, &c.Registration); err != nil {
 		return err
 	}
 	if err := tx.Commit(); err != nil {

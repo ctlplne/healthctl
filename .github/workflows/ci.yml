@@ -24,13 +24,18 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/init.py
-      - run: python3 scripts/verify.py "${{ matrix.suite }}"
+      - name: Verify software with fixtures on branches and full speech on release tags
+        env:
+          HEALTHCTL_MODEL_FREE: ${{ startsWith(github.ref, 'refs/tags/v') && '0' || '1' }}
+        run: python3 scripts/verify.py "${{ matrix.suite }}"
       - name: Save synthetic browser screenshots on failure
         if: failure() && matrix.suite == 'browser'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: synthetic-browser-failures
-          path: build/test-results/**/test-failed-*.png
+          path: |
+            build/test-results/**/test-failed-*.png
+            build/v1/test-results/**/test-failed-*.png
           if-no-files-found: ignore
           retention-days: 7
 
@@ -49,6 +54,20 @@ jobs:
         if: '!cancelled()'
         run: python3 scripts/check_scorecard.py --drift "$RUNNER_TEMP/scorecard.json" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+      - name: Score disjoint language pairs without inference
+        if: '!cancelled()'
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --read-only --tmpfs /tmp healthctl-evaluator -language-check
+      - name: Exercise the regional fixture with production filtering
+        if: '!cancelled()'
+        run: docker run --rm --network none --read-only --tmpfs /tmp healthctl-evaluator -release -india -india-filter > "$RUNNER_TEMP/india-filtered.json"
+      - name: Check strict rejections and both regional protocols
+        if: '!cancelled()'
+        run: |
+          docker build --target server -t healthctl-regional-tests .
+          docker run --rm --network none healthctl-regional-tests go test -count=1 -run '^TestIndia' ./evaluation
       - name: Save the per-case scorecard
         if: '!cancelled()'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -67,7 +86,7 @@ jobs:
           persist-credentials: false
       - run: docker build --target server -t healthctl-server .
       - name: Run the corpus, every input path and the random-action invariants
-        run: docker run --rm --network none healthctl-server go test -count=1 -v -run 'TestCorpus|TestEveryInputPathScreens|TestRandomActionInvariants|TestContextEngineScopesEachCue' ./internal/clinical | tee "$RUNNER_TEMP/safety.txt"
+        run: docker run --rm --network none healthctl-server go test -count=1 -v -run 'TestCorpus|TestEveryInputPathScreens|TestRandomActionInvariants|TestContextEngineScopesEachCue|TestQuoted|TestExternalFindingCorpus' ./internal/clinical | tee "$RUNNER_TEMP/safety.txt"
         shell: bash
       - name: Report safety metrics
         if: '!cancelled()'
@@ -75,6 +94,17 @@ jobs:
         shell: bash
       - name: Run the web unit tests
         run: docker build --target ui-test .
+      - name: Check the frozen warning cohort for incomplete results and discrepancies
+        if: '!cancelled()'
+        run: |
+          python3 - "$RUNNER_TEMP/safety.txt" <<'PY'
+          import sys
+          from pathlib import Path
+          from scripts.check_hardening import holdout_detail
+          ok, detail = holdout_detail(Path(sys.argv[1]).read_text())
+          print(detail)
+          raise SystemExit(0 if ok else 1)
+          PY
 
   dependencies:
     name: Dependency vulnerability scan
@@ -101,3 +131,50 @@ jobs:
       - run: python3 scripts/check_docs.py
       - run: python3 -m unittest discover -s evaluation/study -v
       - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+  preview-inventory:
+    name: Synthetic Linux package and component inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the preview without speech and check its staged image
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/healthctl-preview"
+          python3 scripts/preview_bundle.py "$package" --build amd64 | tee "$RUNNER_TEMP/preview.log"
+          expected=$(awk '/^Manifest SHA-256 /{print $3}' "$RUNNER_TEMP/preview.log")
+          python3 scripts/preview_bundle.py "$package" --verify "$expected" --staged
+
+      - name: Exercise worker loss and recovery in an isolated local database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull "$(python3 -c 'from scripts.check_hardening import PG_IMAGE; print(PG_IMAGE)')"
+          docker build -f tests/fixture.Dockerfile -t healthctl-1-qa:fixture-jobs .
+          image=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["image"])' "$RUNNER_TEMP/healthctl-preview/manifest.json")
+          python3 scripts/verify_replicas.py --image "$image" --fixture healthctl-1-qa:fixture-jobs
+
+      - name: Reopen the archived app and check chart and standalone research
+        shell: bash
+        run: |
+          set -euo pipefail
+          package="$RUNNER_TEMP/healthctl-preview"
+          expected=$(awk '/^Manifest SHA-256 /{print $3}' "$RUNNER_TEMP/preview.log")
+          python3 scripts/preview_bundle.py "$package" --verify "$expected"
+          docker image load --input "$package/app.tar"
+          HEALTHCTL_MODEL_FREE=1 python3 scripts/verify.py sources --preview "$package" --manifest-sha256 "$expected"
+
+      - name: Exercise the actual operator tools on an isolated loopback mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$RUNNER_TEMP/staging-tools"
+          mkdir "$tools"
+          docker build --target server -t healthctl-transfer-test .
+          docker run --rm --network none -e CGO_ENABLED=0 -e GOPROXY=off -v "$tools:/out" healthctl-transfer-test go build -trimpath -o /out/ ./cmd/healthctl-bundle ./cmd/healthctl-fetch
+          python3 scripts/verify_transfer.py "$tools" --target linux-amd64 --revision "$(git rev-parse HEAD)"
+          python3 scripts/verify_print_tools.py --ci --revision "$(git rev-parse HEAD)"

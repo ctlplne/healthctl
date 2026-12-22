@@ -10,7 +10,9 @@ import (
 	"slices"
 )
 
-//go:embed release-cases.json
+// The API baseline and later local comparisons must keep exactly this dataset.
+//
+//go:embed fixtures/release-cases-v2.json
 var releaseCases []byte
 
 //go:embed fixture-results.json

@@ -55,6 +55,46 @@ describe('api', () => {
     vi.stubGlobal('fetch', (_: string, init: RequestInit) => new Promise((_, reject) => init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))))
     await expect(api('/slow', 'GET', undefined, { timeoutMs: 20 })).rejects.toThrow(/took too long/)
   })
+  it('keeps the deadline while receiving a partial mutation reply', async () => {
+    const request = vi.fn(async (_: string, init: RequestInit) => ({
+      status: 200,
+      ok: true,
+      text: () => new Promise<string>((_, reject) => {
+        init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+        setTimeout(() => reject(new Error('missed deadline')), 350)
+      }),
+    }))
+    vi.stubGlobal('fetch', request)
+    await expect(api('/slow', 'POST', {}, { timeoutMs: 15 })).rejects.toThrow(/took too long.*Check what was saved/)
+    expect(request).toHaveBeenCalledOnce()
+  })
+  it('keeps invalid response contents private and avoids retrying a write', async () => {
+    const request = vi.fn(async () => new Response('{"fictional":'))
+    vi.stubGlobal('fetch', request)
+    await expect(api('/save', 'PUT', {})).rejects.toThrow('The reply was incomplete. Check what was saved before trying again.')
+    expect(request).toHaveBeenCalledOnce()
+  })
+  it('does not resubmit after the user changes workspace while waiting', async () => {
+    updateToken('first', 'rehearsal')
+    const request = vi.fn(async () => {
+      updateToken('second', 'personal')
+      return new Response('{}', { status: 403 })
+    })
+    vi.stubGlobal('fetch', request)
+    await expect(api('/save', 'POST', {})).rejects.toBeInstanceOf(RequestError)
+    expect(request).toHaveBeenCalledOnce()
+    updateToken('')
+  })
+  it('does not start an upload cancelled before dispatch', async () => {
+    const send = vi.fn()
+    const fake = { upload: {}, open: vi.fn(), setRequestHeader: vi.fn(), send }
+    const controller = new AbortController()
+    controller.abort()
+    await expect(upload('/upload', new FormData(), {
+      signal: controller.signal, makeRequest: () => fake as unknown as XMLHttpRequest,
+    })).rejects.toThrow('Upload cancelled.')
+    expect(send).not.toHaveBeenCalled()
+  })
   it('reports an ended session', async () => {
     vi.stubGlobal('fetch', async () => new Response('{"error":"Sign in again."}', { status: 401 }))
     const seen = vi.fn()
@@ -73,6 +113,16 @@ describe('api', () => {
     })
     await expect(api('/encounters/x/actions', 'POST', { action: 'review' })).resolves.toEqual({ ok: true })
     expect(sent).toEqual(['old', 'new'])
+  })
+  it('does not replay a mutation across a change of actor or workspace', async () => {
+    updateToken('old', 'rehearsal')
+    const mutate = vi.fn(() => new Response('{}', { status: 403 }))
+    vi.stubGlobal('fetch', (url: string) => url === '/api/session'
+      ? new Response('{"authenticated":true,"csrf":"new","actorScope":"personal"}')
+      : mutate())
+    await expect(api('/clinic/accounts', 'POST', {})).rejects.toBeInstanceOf(RequestError)
+    expect(mutate).toHaveBeenCalledOnce()
+    updateToken('')
   })
   it('drops a stale response', async () => {
     let release: (v: string) => void = () => {}

@@ -1,0 +1,11 @@
+# Keep specialist pathways behind independent review
+
+21 December 2026 · extends [the worker decision](0011-job-leases.md) and the earlier interview rules. Applies to personal, carer, practice and clinic records.
+
+An installation setting alone is insufficient to open a child or pregnancy-related interview. The development checklists remain available for deterministic engineering tests. There is no specialist sign-off, reviewed population-specific content release, consent clearance, validation or deployment authorization. Keep both specialist interviews closed independently on every server. An old setting must leave the rest of the installation available. Show the reason to the operator. Never introduce a configuration-only override.
+
+At intake use the effective permission. At every record load retain the historical intake flags but apply today's restriction before routing, disclosing, starting work or presenting a result. An earlier active interview becomes history-only. Keep reported words, corrections, dated answers, confirmed reviews, attachments, earlier outputs and all warnings. Retain the earlier question as an open question if it has not been answered. No new queue dispatch, active assessment, clinical draft or chart-specific suggestion for a restricted record. Keep the ability to correct an erroneous age or pregnancy response, access saved records and export authorized history. Do not change the stored revision on read.
+
+An earlier permission must never become effective again after an intake correction. Only reopen a general interview when both current intake fields are within the supported scope. Do not retry an interrupted request automatically. Rehearse an upgrade and rollback with a sealed backup, then review the history, limitations and notices in every authorized view. Earlier versions can still honor old settings. Remove those settings and keep model destinations disconnected. Stored permissions survive this change. Follow [0017](0017-rollback-scope.md) before any recovery.
+
+To widen the scope in a future release, require separate clinical, consent, validation and site approvals bound to the exact pathway, population, locale and reviewed versions, with expiry and withdrawal handling. No such approval is implied here.

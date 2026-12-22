@@ -1,6 +1,8 @@
 # Use with -p clinical-history-qa or another fresh test project.
 services:
   app:
+    build:
+      target: ${CLINICAL_QA_TARGET:-application}
     environment:
       CLINICAL_ALLOWED_ENDPOINTS: http://fixture:8090/v1
       OPENAI_API_KEY: ""
@@ -19,11 +21,19 @@ services:
       context: .
       target: server
     profiles: [verify]
-    # The PostgreSQL suite runs for about four minutes under the race detector
-    # (bcrypt sign-ins dominate) and the clinical package for about seven. On a
-    # busy machine the two together passed ten minutes, so the limit is
-    # fifteen; it still stops a hung test.
-    command: ["go","test","-race","-count=1","-timeout=900s","-v","./..."]
+    # Keep every race check and the 900s watchdog. The bcrypt-heavy
+    # integration groups run separately from the clinical property tests.
+    # The complement includes every test outside these exact suffix groups.
+    command:
+      - sh
+      - -ec
+      - |
+        result=0
+        go test -race -count=1 -timeout=900s -v -skip '^Test[A-Z].*Postgres$$' ./... || result=1
+        for group in A-D E-K L M-R S-T U-Z; do
+          go test -race -count=1 -timeout=900s -v -run "^Test[$$group].*Postgres$$" ./... || result=1
+        done
+        exit "$$result"
     depends_on:
       db: {condition: service_healthy}
     environment:
@@ -53,8 +63,9 @@ services:
       dockerfile: tests/browser.Dockerfile
     profiles: [verify]
     network_mode: service:app
-    volumes: ["./build/test-results:/ui/test-results"]
+    volumes: ["${CLINICAL_QA_RESULTS:-./build/test-results}:/ui/test-results"]
     environment:
+      CLINICAL_E2E_SPEECH_FIXTURE: ${CLINICAL_E2E_SPEECH_FIXTURE:-}
       PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /ms-playwright/chromium-1193/chrome-linux/chrome
       CLINICAL_E2E_PASSWORD: ${CLINICAL_E2E_PASSWORD:-}
       CLINICAL_E2E_URL: http://127.0.0.1:8080

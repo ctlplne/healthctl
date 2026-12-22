@@ -1,8 +1,47 @@
 # Clinical content review sheet
 
-Generated from `internal/clinical/content/pathways/`. Do not edit this page: change the content file and regenerate it with `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.
+Generated from `internal/clinical/content/`. Do not edit this page: change the content file and regenerate it with `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.
 
-Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. A clinician records their decision on [the sign-off form](clinical-review-form.md). The maintainer then records it in the file with `go run ./cmd/contentreview sign`, which also stores a digest of the content reviewed; if the content is edited later, the app refuses to start until it is reviewed again or set back to development.
+Use fictional examples only. Review each source file and its intended scope against the [sign-off form](clinical-review-form.md). A file decision does not authorize a deployment. Review changes in rules, software, evidence rights and population separately. See the [withdrawal procedure](v1/content.md).
+
+Policy `development-9` · compiled inventory `sha256:a53eabd5e62e9242a59d74f3253eeaf354e486c1820321e442d5f66eb35734c0`
+
+## Inventory and reassessment
+
+All entries are limited to fictional exercises. An unassigned role has no appointed owner. A source line describes what to inspect, without certifying the source.
+
+| File and version | Population and locale | Source | Owner and reassessment | Review |
+| --- | --- | --- | --- | --- |
+| `pathways/abdominal.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/back_pain.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/blood_pressure_followup.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/bowel_change.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/chest_pain.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/child_breathing.json` · development-v7 | Child histories when enabled · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/child_fever.json` · development-v7 | Child histories when enabled · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/child_gut.json` · development-v7 | Child histories when enabled · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/diabetes_followup.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/dizziness.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/eye_appearance.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/fatigue.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/fever.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/headache.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/joint_pain.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/nail_change.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/pregnancy_concern.json` · development-v7 | Pregnancy-related histories when enabled · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/respiratory.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/skin_rash.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `pathways/urinary.json` · development-v7 | Adult histories · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `background.json` · background-development-v3 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `calculators.json` · arithmetic-development-1 | Fictional non-pregnant adults in a software test · en | Source listed per registry entry. Software exercises only. | Clinical lead unassigned · Before activation and on every scoring change | development |
+| `conditions.json` · development-3 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `in-guidance.json` · in-guidance-development-1 | India directory users, subject to each publisher's limits · en-IN | Publisher and URL in each pack.links entry. Links only. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `language.json` · development-9 | All English interview and draft users · en-IN | Authored synthetic language examples. No clinical authority. | Clinical lead, unassigned · Before activation and after any language, script or message change | development |
+| `medicine-checks.json` · fictional-1 | Fictional adult examples only · en | healthctl authored test protocol, fictional-1 | Clinical lead unassigned · Before any pack update. No clinical use. | development |
+| `questions.json` · development-9 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `report-aliases.json` · report-aliases-development-1 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `urgent-signs.json` · development-9 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `vocabulary.json` · development-2 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
 
 Pathway version: `development-v7`.
 
@@ -736,7 +775,7 @@ When a user has more than one concern, the app names this one as “your blood p
 
 ## Fever in a child
 
-For patients under 18. Used only where the installation has switched on histories for children.
+For people under 18. Used only where the installation has switched on histories for children.
 
 File: `child_fever.json`. Review: **development, not clinically reviewed**.
 
@@ -776,7 +815,7 @@ When a user has more than one concern, the app names this one as “the child's 
 
 **Guidance given to the model for its own questions**
 
-- The patient is under 18 and a parent or carer may be answering. Establish the child's age in months or years if not given, how long the fever has lasted, any measured temperature, and how the child is feeding, drinking and behaving.
+- The person is under 18 and a parent or carer may be answering. Establish the child's age in months or years if not given, how long the fever has lasted, any measured temperature, and how the child is feeding, drinking and behaving.
 - A fever in a baby under 3 months, or with drowsiness, a fit, a non-fading rash or trouble breathing, may need an immediate interruption.
 
 **Words that select this checklist** (technical pattern)
@@ -785,7 +824,7 @@ When a user has more than one concern, the app names this one as “the child's 
 
 ## Cough or breathing in a child
 
-For patients under 18. Used only where the installation has switched on histories for children.
+For people under 18. Used only where the installation has switched on histories for children.
 
 File: `child_breathing.json`. Review: **development, not clinically reviewed**.
 
@@ -824,7 +863,7 @@ When a user has more than one concern, the app names this one as “the child's 
 
 **Guidance given to the model for its own questions**
 
-- The patient is under 18 and a parent or carer may be answering. Establish how the child is breathing, feeding and sleeping, and whether the cough or noisy breathing started suddenly.
+- The person is under 18 and a parent or carer may be answering. Establish how the child is breathing, feeding and sleeping, and whether the cough or noisy breathing started suddenly.
 - Struggling to breathe, blue lips or being too breathless to feed or speak may need an immediate interruption.
 
 **Words that select this checklist** (technical pattern)
@@ -833,7 +872,7 @@ When a user has more than one concern, the app names this one as “the child's 
 
 ## Vomiting, diarrhea or tummy pain in a child
 
-For patients under 18. Used only where the installation has switched on histories for children.
+For people under 18. Used only where the installation has switched on histories for children.
 
 File: `child_gut.json`. Review: **development, not clinically reviewed**.
 
@@ -871,7 +910,7 @@ When a user has more than one concern, the app names this one as “the child's 
 
 **Guidance given to the model for its own questions**
 
-- The patient is under 18 and a parent or carer may be answering. Establish how often the child vomits or passes stool, what the child can keep down, and how much urine is passed.
+- The person is under 18 and a parent or carer may be answering. Establish how often the child vomits or passes stool, what the child can keep down, and how much urine is passed.
 - Signs of drying out, blood in the stool, green vomit or a swollen painful belly may need an immediate interruption.
 
 **Words that select this checklist** (technical pattern)
@@ -1213,7 +1252,7 @@ The app treats the words on each line as the same finding.
 
 ## Urgent signs
 
-File: `urgent-signs.json`, policy `development-7`. Review: **development, not clinically reviewed**.
+File: `urgent-signs.json`, policy `development-9`. Review: **development, not clinically reviewed**.
 
 The urgent screen matches these wording patterns in everything the user writes or ticks, then checks negation, timing and who is described. An **emergency** sign interrupts the interview; a **check** sign stays visible and the interview continues. The patterns are technical; each group below needs a clinician to judge what is missing.
 
@@ -1283,3 +1322,71 @@ The urgent screen matches these wording patterns in everything the user writes o
 
 - check: `stop(?:s|ped|ping)? breathing|(?:keep|kept|keeps) falling (?:over|down)|sweating buckets`
 - check: `(?:left|right|one) (?:calf|leg) (?:is |has been |became |got )?(?:swollen|swelling)|swollen,? (?:painful |red |tender )?(?:left|right) (?:calf|leg)`
+
+## Language limitations
+
+File `language.json` · development-9 · en-IN · All English interview and draft users · Review: **development, not clinically reviewed**.
+
+Some words may need translation. The app could not check text that is not in English for urgent signs. Please write in English or ask for language assistance. If this may be urgent, tell clinic staff or seek local emergency care now.
+
+One distinctive token raises the notice. mujhe muje mujko mereko mujhey mera meri mere humko mujheko maine hamara hamari unko unka unki unke apna apni bukhar bukhaar bhukhar zukam jukaam sardi khansi khaansi dard dardh davai dawai dawa dawaiyan saans ulti petme chakkar chakar lene jalan sujan soojan ghabrahat thakaan khujli pehle pehli zyada jyada takleef dikkat theek thik thoda thodi nahi nahin nhi nahee hoon
+
+Two nearby markers also raise it. aa aata aati aate aayi aya aaya ab abhi aaj aj aur baar baad bahut bohot bhi bola chal din diye diya farak gaya gayi gya gyi hai hain hee hi hoti hota hote hua hui ho kal kam kar ke kha khana khane ki ko kuch koi kab kabhi lag li liya mein mai muj ne neend pada par pe raat raha rahe rahi rha rhi se sir tab tak tha thi theh teen toh wala wali ye yeh
+
+Clinical lead, unassigned · Authored synthetic language examples. No clinical authority. · Before activation and after any language, script or message change
+
+## Arithmetic exercises
+
+File `calculators.json` · arithmetic-development-1 · en · Fictional non-pregnant adults in a software test · Clinical lead unassigned · Review: **development, not clinically reviewed**.
+
+Review required before activation. No questionnaire text, thresholds, interpretation or clinical approval included. Before activation and on every scoring change
+
+- bmi · personal · minimum age 20 · height, weight · kg/m² · https://www.cdc.gov/bmi/about/
+
+- egfr-2021 · clinician · minimum age 18 · creatinine, female · mL/min/1.73 m² · https://www.kidney.org/professionals/ckd-epi-creatinine-equation-2021
+
+- phq-9 · clinician · minimum age 18 · q1, q2, q3, q4, q5, q6, q7, q8, q9 · points · https://www.ncbi.nlm.nih.gov/books/NBK576399/table/article-131527.table24/
+
+- gad-7 · clinician · minimum age 18 · q1, q2, q3, q4, q5, q6, q7 · points · https://www.ncbi.nlm.nih.gov/books/NBK576399/table/article-131527.table24/
+
+- audit-c · clinician · minimum age 18 · q1, q2, q3 · points · https://mirecc.va.gov/mirecc/visn19/tbi_toolkit/conditions/index.asp
+
+- cha2ds2-vasc · clinician · minimum age 18 · heartFailure, hypertension, diabetes, priorStrokeTiaEmbolism, vascularDisease, female · points · https://tools.acc.org/manageanticoag/
+
+- centor · clinician · minimum age 18 · tonsillarExudate, tenderAnteriorNodes, feverOver38, absentCough · points · https://www.nice.org.uk/guidance/ng84/chapter/terms-used-in-the-guideline
+
+## Fictional medicine checks
+
+File `medicine-checks.json` · fictional-1 · en · Fictional adult examples only · Clinical lead unassigned · Review: **development, not clinically reviewed**.
+
+healthctl authored test protocol, fictional-1 · Before any pack update. No clinical use.
+
+Flag two different example products or entries with the same fictional ingredient. Compare the named example substance or class with the ingredients in each selected example.
+
+- demo family includes demo pearl, demo amber
+
+- demo amber and demo indigo · serious · Fictional pair test 1 · Example amber and example indigo trigger the serious test marker.
+
+- demo pearl and demo jade · check · Fictional pair test 2 · Example pearl and example jade trigger the check test marker.
+
+## Indian publisher links
+
+File `in-guidance.json` · in-guidance-development-1 · Review: **development, not clinically reviewed**.
+
+Review each checklist, population, destination and date. No passage text or permission to quote is included.
+
+- [Adult hypertension workflow](https://www.icmr.gov.in/icmrobject/uploads/STWs/1778941063_hypertensioninadults_final.pdf) · ICMR · blood_pressure_followup · checked 2026-12-21
+- [Type 2 diabetes workflow](https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567245_diabetes_mellitus_type_2.pdf) · ICMR · diabetes_followup · checked 2026-12-21
+- [Antimicrobial resistance programme and guidance directory](https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/BacterialDisease.php) · NCDC · fever · checked 2026-12-21
+- [Paediatric sepsis workflow · children only](https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952338_paediatrics_sepsis_and_septic_shock_in_children.pdf) · ICMR · child_fever · checked 2026-12-21
+- [National TB programme guidelines directory](https://tbcindia.mohfw.gov.in/guidelines/) · Central TB Division · respiratory · checked 2026-12-21
+- [Urinary tract infection workflow](https://www.icmr.gov.in/icmrobject/uploads/STWs/1784807340_uti.pdf) · ICMR · urinary · checked 2026-12-21
+- [Chronic kidney disease workflow](https://www.icmr.gov.in/icmrobject/uploads/STWs/1784807344_chronickidneydisease-updated.pdf) · ICMR · urinary · checked 2026-12-21
+
+## Report label comparisons
+
+File `report-aliases.json` · report-aliases-development-1 · Review: **development, not clinically reviewed**.
+
+Working examples for clinical review only. No frequency, calculation or unit equivalence is authorized.
+
+- HbA1c · Glycated haemoglobin, Glycosylated Hb

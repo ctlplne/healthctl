@@ -35,26 +35,81 @@ ON CONFLICT (id) DO UPDATE SET last_attempt = now(),
   destination_kind = :'kind';
 SQL
 }
+suffix=dump
+if [ "${BACKUP_KEY_REQUIRED:-0}" = 1 ] || [ -n "${BACKUP_KEY_FILE:-}" ]; then
+    [ -r "${BACKUP_KEY_FILE:-}" ] || fail_config "supply a separate backup encryption key"
+    command -v healthctl-archive >/dev/null || fail_config "stage the hospital backup image"
+    # The hospital image uses Alpine ash. A failed upstream dump or
+    # authentication step must also fail the downstream pipeline.
+    set -o pipefail
+    suffix=dump.sealed
+fi
+dump_database() {
+    pg_dump -Fc --no-owner --no-acl --exclude-table-data=public.sessions --exclude-table-data=public.installation_access --exclude-table-data=public.org_login_attempts --exclude-table-data=public.brief_access --exclude-table-data=public.consultation_briefs --exclude-table-data=public.visit_answer_checks --exclude-table-data=public.chatgpt_vault
+}
+# A quiescent installation can hand a final archive to a second operator.
+# Keep the source read-only and all earlier snapshots intact. The operator
+# command authenticates and checks the entire stream before publication.
+if [ "${1:-}" = sealed-export ]; then
+    [ "$suffix" = dump.sealed ] || fail_config "final export requires a separate backup key"
+    dump_database | healthctl-archive seal 3<"$BACKUP_KEY_FILE"
+    exit 0
+fi
+snapshot() {
+    if [ "$suffix" = dump.sealed ]; then
+        dump_database | healthctl-archive seal 3<"$BACKUP_KEY_FILE" > "$tmp" &&
+        healthctl-archive open 3<"$BACKUP_KEY_FILE" < "$tmp" | pg_restore --exit-on-error --file=/dev/null
+    else
+        dump_database > "$tmp" && pg_restore --exit-on-error --file=/dev/null < "$tmp"
+    fi
+}
+# Never pass a directory listing or an arbitrary filename to the retention
+# loop. Only the scheduler's own regular, UTC-named files are candidates.
+rotate() (
+    export LC_ALL=C
+    for path in clinical-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z."$suffix"; do
+        if [ -f "$path" ] && [ ! -L "$path" ]; then printf '%s\n' "$path"; fi
+    done | sort -r | awk -v keep="$BACKUP_KEEP" -v now="$stamp" '
+        {
+            t=substr($0,10,16)
+            y=substr(t,1,4)+0; m=substr(t,5,2)+0; d=substr(t,7,2)+0
+            leap=(y%4==0 && (y%100!=0 || y%400==0))
+            days=(m==2 ? 28+leap : (m==4 || m==6 || m==9 || m==11 ? 30 : 31))
+            if (t>now || y<1 || m<1 || m>12 || d<1 || d>days) next
+            if (substr(t,10,2)+0>23 || substr(t,12,2)+0>59 || substr(t,14,2)+0>59) next
+            if (++count>keep) print
+        }
+    ' | while IFS= read -r candidate; do
+        if [ -f "$candidate" ] && [ ! -L "$candidate" ] &&
+           [ -n "$(find "./$candidate" -type f -mtime "+$BACKUP_KEEP_DAYS" -print)" ]; then
+            rm -f "./$candidate"
+        fi
+    done
+)
 while :; do
     stamp=$(date -u '+%Y%m%dT%H%M%SZ')
-    tmp=$(mktemp .clinical-XXXXXX)
-    trap 'rm -f "$tmp"' EXIT HUP INT TERM
-    if pg_dump -Fc --no-owner --no-acl --exclude-table-data=public.sessions --exclude-table-data=public.brief_access --exclude-table-data=public.chatgpt_vault > "$tmp" && pg_restore --list "$tmp" >/dev/null; then
-        mv "$tmp" "clinical-$stamp.dump"
+    tmp=
+    trap 'if [ -n "$tmp" ]; then rm -f "$tmp"; fi' EXIT
+    trap 'exit 1' HUP INT TERM
+    # On a full target mktemp itself may fail. Preserve the old files and
+    # last successful time, report this attempt, and retry on the next cycle.
+    target="clinical-$stamp.$suffix"
+    if tmp=$(mktemp .clinical-XXXXXX) && snapshot &&
+       [ ! -e "$target" ] && [ ! -L "$target" ] &&
+       ln "$tmp" "$target" && [ ! -L "$target" ] && [ "$target" -ef "$tmp" ]; then
+        rm -f "$tmp"
         trap - EXIT HUP INT TERM
         # Retention by age: a snapshot is removed only when it is older than
         # BACKUP_KEEP_DAYS and not among the newest BACKUP_KEEP. Only files
         # created by this scheduler have this fixed name format.
-        ls -1r clinical-????????T??????Z.dump | tail -n "+$((BACKUP_KEEP + 1))" | while IFS= read -r candidate; do
-            if [ -n "$(find "./$candidate" -mtime "+$BACKUP_KEEP_DAYS" 2>/dev/null)" ]; then rm -f "./$candidate"; fi
-        done
+        rotate
         echo "Backup completed $stamp"
         status ok
         rc=0
     else
-        rm -f "$tmp"
+        if [ -n "$tmp" ]; then rm -f "$tmp"; fi
         trap - EXIT HUP INT TERM
-        echo "backup: FAILED at $stamp: pg_dump or its verification failed; the previous snapshots are unchanged" >&2
+        echo "backup: FAILED at $stamp: could not write, verify or publish the snapshot; the previous snapshots are unchanged" >&2
         status dump_failed
         rc=1
     fi

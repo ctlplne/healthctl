@@ -44,7 +44,7 @@ func NewChatGPTIntegration(db *store.Store) *ChatGPTIntegration {
 }
 
 func (s *Server) localPlanOrigin(r *http.Request) string {
-	if s.ChatGPT == nil || s.PublicOrigin != "" || s.Secure || r.TLS != nil {
+	if s.ChatGPT == nil || s.Models.SiteManaged() || s.PublicOrigin != "" || s.Secure || r.TLS != nil {
 		return ""
 	}
 	for _, key := range []string{"Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"} {
@@ -74,7 +74,7 @@ func (s *Server) chatGPTRoutes(m *http.ServeMux) {
 			if s.localPlanOrigin(r) == "" {
 				return problem{403, "Open your personal healthctl installation at its 127.0.0.1 address to use a ChatGPT plan."}
 			}
-			return handler(w, r, owner)
+			return handler(w, r, planOwner(owner))
 		})
 	}
 	local("POST /api/chatgpt/start", s.planStart)
@@ -111,7 +111,7 @@ func (s *Server) planStatus(w http.ResponseWriter, r *http.Request, owner int) e
 	views := []planAccountView{}
 	local := s.localPlanOrigin(r) != ""
 	if local {
-		accounts, err := s.Store.PlanAccounts(r.Context(), owner)
+		accounts, err := s.Store.PlanAccounts(r.Context(), planOwner(owner))
 		if err != nil {
 			return err
 		}
@@ -335,7 +335,7 @@ func (s *Server) planModels(w http.ResponseWriter, r *http.Request, _ int) error
 }
 
 // Token resolves only the registration explicitly pinned in the encounter.
-// The application's data model permits exactly one owner (owners.id = 1).
+// The installation owner remains the sole plan credential holder.
 func (x *ChatGPTIntegration) Token(parent context.Context, id string) (string, error) {
 	if err := parent.Err(); err != nil {
 		return "", err

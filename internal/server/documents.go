@@ -38,7 +38,7 @@ func (s *Server) timeline(w http.ResponseWriter, r *http.Request, owner int) err
 	if err != nil {
 		return err
 	}
-	emit(w, 200, object{"encounters": rows})
+	emit(w, 200, object{"encounters": rows, "aliases": clinical.ComparisonAliases()})
 	return nil
 }
 

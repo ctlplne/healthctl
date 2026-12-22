@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"errors"
 	"net"
 	"net/http"
@@ -43,6 +44,9 @@ var errReauth = errors.New("reauthentication required")
 func (s *Server) sensitive(fn apiHandler) apiHandler {
 	return func(w http.ResponseWriter, r *http.Request, owner int) error {
 		if time.Since(authenticatedAt(r.Context())) > recentAuth {
+			if c := callerOf(r.Context()); s.Identity != nil && c.Owner == 1 && c.Account != 0 {
+				return problem{403, "Sign out, then use organization sign-in again to refresh MFA. Reopen the visit before continuing."}
+			}
 			return errReauth
 		}
 		return fn(w, r, owner)
@@ -58,8 +62,11 @@ func (s *Server) reauth(w http.ResponseWriter, r *http.Request, owner int) error
 		return err
 	}
 	var hash []byte
-	query, id := "SELECT password_hash FROM owners WHERE id=$1", owner
+	query, id := "SELECT password_hash FROM owners WHERE id=$1", 1
 	if c := callerOf(r.Context()); c.Account != 0 {
+		if c.Owner == 1 && s.Identity != nil {
+			return errForbidden
+		}
 		query, id = "SELECT password_hash FROM clinic_accounts WHERE id=$1", c.Account
 	}
 	if err := s.Store.DB.QueryRowContext(r.Context(), query, id).Scan(&hash); err != nil {
@@ -79,7 +86,7 @@ func (s *Server) reauth(w http.ResponseWriter, r *http.Request, owner int) error
 }
 
 func (s *Server) logoutEverywhere(w http.ResponseWriter, r *http.Request, owner int) error {
-	if _, err := s.Store.DB.ExecContext(r.Context(), "DELETE FROM sessions WHERE owner_id=$1", owner); err != nil {
+	if _, err := s.Store.DB.ExecContext(r.Context(), "DELETE FROM sessions WHERE owner_id=$1 OR ($1<>2 AND account_id IS NULL AND visit_id IS NULL AND owner_id<>2)", owner); err != nil {
 		return err
 	}
 	s.setCookie(w, "", -1)
@@ -172,6 +179,18 @@ func (s *Server) clearAttempts(r *http.Request) {
 type setupCode struct {
 	once sync.Once
 	code string
+}
+
+// UseSetupCode installs a private, high-entropy bootstrap code before the
+// HTTP service starts. It never sends the value to the application logger.
+func (s *Server) UseSetupCode(code string) bool {
+	raw, err := hex.DecodeString(code)
+	if err != nil || len(raw) < 16 || len(raw) > 64 {
+		return false
+	}
+	applied := false
+	s.setup1.once.Do(func() { s.setup1.code = strings.ToUpper(code); applied = true })
+	return applied
 }
 
 func (s *Server) setupCodeRequired() bool { return s.PublicOrigin != "" }

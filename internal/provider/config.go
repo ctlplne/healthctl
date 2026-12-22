@@ -22,7 +22,6 @@ import (
 const (
 	openAIBase    = "https://api.openai.com/v1"
 	anthropicBase = "https://api.anthropic.com/v1"
-	appVersion    = "0.2.0"
 )
 
 type Config struct {
@@ -54,6 +53,9 @@ type Metadata struct {
 }
 
 type Client struct {
+	reserve      func(context.Context, string) (bool, error)
+	comparison   func(Config, string) (string, error)
+	routing      *routingPolicy
 	chatGPTToken func(context.Context, string) (string, error)
 	remoteOnly   bool
 	allowed      map[string]bool
@@ -202,7 +204,8 @@ func (c *Client) Validate(cfg Config) error {
 	if !validModel(cfg.Model) {
 		return errors.New("enter a model identifier supplied by your provider")
 	}
-	return nil
+	_, err := c.permitTask(cfg, "probe")
+	return err
 }
 
 func validModel(model string) bool {

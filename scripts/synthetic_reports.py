@@ -1,7 +1,10 @@
 """Create compact fictional reports for end-to-end tests using the standard library."""
 
 import io
+import json
+import secrets
 import zipfile
+from urllib.request import Request
 
 
 def pdf(objects):
@@ -49,15 +52,17 @@ def digital():
     )
 
 
-def scanned(jpeg, width, height):
+def scanned(jpeg, width, height, mixed=False):
+    font = b"/Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >>" if mixed else b""
+    digital_line = b" BT /F1 18 Tf 40 300 Td (Additional digital line) Tj ET" if mixed else b""
     attrs = f"/Type /XObject /Subtype /Image /Width {width} /Height {height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode".encode()
     return pdf(
         [
             b"<< /Type /Catalog /Pages 2 0 R >>",
             b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
-            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 720] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 540 720] /Resources << /XObject << /Im0 4 0 R >> " + font + b" >> /Contents 5 0 R >>",
             stream(jpeg, attrs),
-            stream(b"q 540 0 0 720 0 0 cm /Im0 Do Q"),
+            stream(b"q 540 0 0 720 0 0 cm /Im0 Do Q" + digital_line),
         ]
     )
 
@@ -88,3 +93,34 @@ def word():
             )
         z.writestr("word/document.xml", xml + "</w:tbl></w:body></w:document>")
     return out.getvalue()
+
+
+def file_request(c, e, filename, data, key=None):
+    boundary = secrets.token_hex(16)
+    body = bytearray()
+    for name, value in {
+        "requestId": key or secrets.token_hex(12),
+        "revision": str(e["revision"]),
+        "belongsTo": "self",
+        "purpose": "A fictional test",
+        "priority": "Discuss changes",
+    }.items():
+        body.extend(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+        )
+    body.extend(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n\r\n'.encode()
+        + data
+        + f"\r\n--{boundary}--\r\n".encode()
+    )
+    req = Request(
+        c.url + "/encounters/" + e["id"] + "/documents",
+        data=body,
+        method="POST",
+        headers={
+            "Content-Type": "multipart/form-data; boundary=" + boundary,
+            "X-CSRF-Token": c.csrf,
+        },
+    )
+    with c.browser.open(req, timeout=90) as res:
+        return json.load(res)

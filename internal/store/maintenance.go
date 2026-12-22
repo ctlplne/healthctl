@@ -72,7 +72,7 @@ func (s *Store) RecoverOwner(ctx context.Context, password []byte) error {
 		if n == 0 {
 			return errors.New("no owner is registered")
 		}
-		for _, q := range []string{"DELETE FROM sessions", "DELETE FROM brief_access", "DELETE FROM chatgpt_vault", "DELETE FROM login_budget", "DELETE FROM login_attempts", "INSERT INTO audit_events(owner_id,event) VALUES(1,'owner_recovered')"} {
+		for _, q := range []string{"DELETE FROM sessions", "DELETE FROM brief_access", "DELETE FROM consultation_briefs", "DELETE FROM visit_answer_checks", "DELETE FROM chatgpt_vault", "DELETE FROM login_budget", "DELETE FROM login_attempts", "INSERT INTO audit_events(owner_id,event) VALUES(1,'owner_recovered')"} {
 			if _, err = tx.ExecContext(ctx, q); err != nil {
 				return err
 			}
@@ -123,6 +123,12 @@ func (s *Store) Rotate(ctx context.Context, key []byte) error {
 				return nil, errors.New("failed to verify an encrypted record")
 			}
 			return box.Seal(nil, nil, plain, aad), nil
+		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM consultation_briefs"); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM visit_answer_checks"); err != nil {
+			return err
 		}
 		if err := resealRecords(ctx, tx, reseal); err != nil {
 			return err
@@ -226,6 +232,21 @@ func resealRecords(ctx context.Context, tx *sql.Tx, reseal func(payload, aad []b
 			return err
 		}
 		lastPatient = id
+	}
+	if err := rotateResults(ctx, tx, reseal); err != nil {
+		return err
+	}
+	if err := rotateCalculations(ctx, tx, reseal); err != nil {
+		return err
+	}
+	if err := rotateMeasurements(ctx, tx, reseal); err != nil {
+		return err
+	}
+	if err := rotateHouseholds(ctx, tx, reseal); err != nil {
+		return err
+	}
+	if err := rotateDocuments(ctx, tx, reseal); err != nil {
+		return err
 	}
 	// The installation has one owner. Its live subscription credentials are
 	// sealed under the data key too.

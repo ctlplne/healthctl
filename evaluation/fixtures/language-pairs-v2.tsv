@@ -1,0 +1,300 @@
+L2-001	plain	My BP reading kal se thoda alag hai.	My BP reading has been slightly different since yesterday.
+L2-001	prefix	My note for the visit — My BP reading kal se thoda alag hai.	My note for the visit — My BP reading has been slightly different since yesterday.
+L2-001	suffix	My BP reading kal se thoda alag hai. I have the paper copy.	My BP reading has been slightly different since yesterday. I have the paper copy.
+L2-002	plain	Is baar fasting sugar report nahi mili.	I did not get the fasting sugar report this time.
+L2-002	prefix	My note for the visit — Is baar fasting sugar report nahi mili.	My note for the visit — I did not get the fasting sugar report this time.
+L2-002	suffix	Is baar fasting sugar report nahi mili. I have the paper copy.	I did not get the fasting sugar report this time. I have the paper copy.
+L2-003	plain	Meri latest lab slip ghar par hai.	I left my latest lab slip at home.
+L2-003	prefix	My note for the visit — Meri latest lab slip ghar par hai.	My note for the visit — I left my latest lab slip at home.
+L2-003	suffix	Meri latest lab slip ghar par hai. I have the paper copy.	I left my latest lab slip at home. I have the paper copy.
+L2-004	plain	Mujhe report ka date yaad nahi.	I do not remember the date on the report.
+L2-004	prefix	My note for the visit — Mujhe report ka date yaad nahi.	My note for the visit — I do not remember the date on the report.
+L2-004	suffix	Mujhe report ka date yaad nahi. I have the paper copy.	I do not remember the date on the report. I have the paper copy.
+L2-005	plain	Pichli baar bhi weight same tha.	My weight was the same last time also.
+L2-005	prefix	My note for the visit — Pichli baar bhi weight same tha.	My note for the visit — My weight was the same last time also.
+L2-005	suffix	Pichli baar bhi weight same tha. I have the paper copy.	My weight was the same last time also. I have the paper copy.
+L2-006	plain	Maine pulse subah check ki thi.	I checked my pulse in the morning.
+L2-006	prefix	My note for the visit — Maine pulse subah check ki thi.	My note for the visit — I checked my pulse in the morning.
+L2-006	suffix	Maine pulse subah check ki thi. I have the paper copy.	I checked my pulse in the morning. I have the paper copy.
+L2-007	plain	Do din se thermometer kaam nahi kar raha.	My thermometer has been out of order for two days.
+L2-007	prefix	My note for the visit — Do din se thermometer kaam nahi kar raha.	My note for the visit — My thermometer has been out of order for two days.
+L2-007	suffix	Do din se thermometer kaam nahi kar raha. I have the paper copy.	My thermometer has been out of order for two days. I have the paper copy.
+L2-008	plain	BP machine meri nahi hai.	The BP machine belongs to someone else.
+L2-008	prefix	My note for the visit — BP machine meri nahi hai.	My note for the visit — The BP machine belongs to someone else.
+L2-008	suffix	BP machine meri nahi hai. I have the paper copy.	The BP machine belongs to someone else. I have the paper copy.
+L2-009	plain	Is reading mein decimal clear nahi hai.	The decimal point in this reading is not clear.
+L2-009	prefix	My note for the visit — Is reading mein decimal clear nahi hai.	My note for the visit — The decimal point in this reading is not clear.
+L2-009	suffix	Is reading mein decimal clear nahi hai. I have the paper copy.	The decimal point in this reading is not clear. I have the paper copy.
+L2-010	plain	Sample kab diya tha ye yaad nahi.	I cannot recall when I gave the sample.
+L2-010	prefix	My note for the visit — Sample kab diya tha ye yaad nahi.	My note for the visit — I cannot recall when I gave the sample.
+L2-010	suffix	Sample kab diya tha ye yaad nahi. I have the paper copy.	I cannot recall when I gave the sample. I have the paper copy.
+L2-011	plain	Loose motions kal raat se hain.	I have had loose motions since last night.
+L2-011	prefix	From my kitchen diary — Loose motions kal raat se hain.	From my kitchen diary — I have had loose motions since last night.
+L2-011	suffix	Loose motions kal raat se hain. This is what I remember.	I have had loose motions since last night. This is what I remember.
+L2-012	plain	Abhi pet mein gas nahi hai.	I have no gas in my stomach now.
+L2-012	prefix	From my kitchen diary — Abhi pet mein gas nahi hai.	From my kitchen diary — I have no gas in my stomach now.
+L2-012	suffix	Abhi pet mein gas nahi hai. This is what I remember.	I have no gas in my stomach now. This is what I remember.
+L2-013	plain	Khana khane ke baad acidity hoti hai.	I get acidity after meals.
+L2-013	prefix	From my kitchen diary — Khana khane ke baad acidity hoti hai.	From my kitchen diary — I get acidity after meals.
+L2-013	suffix	Khana khane ke baad acidity hoti hai. This is what I remember.	I get acidity after meals. This is what I remember.
+L2-014	plain	Lunch ke baad kuch bhi nahi khaya.	I did not have anything after lunch.
+L2-014	prefix	From my kitchen diary — Lunch ke baad kuch bhi nahi khaya.	From my kitchen diary — I did not have anything after lunch.
+L2-014	suffix	Lunch ke baad kuch bhi nahi khaya. This is what I remember.	I did not have anything after lunch. This is what I remember.
+L2-015	plain	Mujhe doodh suit nahi karta.	Milk does not suit me.
+L2-015	prefix	From my kitchen diary — Mujhe doodh suit nahi karta.	From my kitchen diary — Milk does not suit me.
+L2-015	suffix	Mujhe doodh suit nahi karta. This is what I remember.	Milk does not suit me. This is what I remember.
+L2-016	plain	Breakfast roz ghar pe karti hoon.	I have breakfast at home every day.
+L2-016	prefix	From my kitchen diary — Breakfast roz ghar pe karti hoon.	From my kitchen diary — I have breakfast at home every day.
+L2-016	suffix	Breakfast roz ghar pe karti hoon. This is what I remember.	I have breakfast at home every day. This is what I remember.
+L2-017	plain	Aaj nausea nahi hua.	I had no nausea today.
+L2-017	prefix	From my kitchen diary — Aaj nausea nahi hua.	From my kitchen diary — I had no nausea today.
+L2-017	suffix	Aaj nausea nahi hua. This is what I remember.	I had no nausea today. This is what I remember.
+L2-018	plain	Pet ka pain ruk ruk ke aata hai.	My stomach pain comes and goes.
+L2-018	prefix	From my kitchen diary — Pet ka pain ruk ruk ke aata hai.	From my kitchen diary — My stomach pain comes and goes.
+L2-018	suffix	Pet ka pain ruk ruk ke aata hai. This is what I remember.	My stomach pain comes and goes. This is what I remember.
+L2-019	plain	Kal se bhook kam lag rahi hai.	My appetite has been lower since yesterday.
+L2-019	prefix	From my kitchen diary — Kal se bhook kam lag rahi hai.	From my kitchen diary — My appetite has been lower since yesterday.
+L2-019	suffix	Kal se bhook kam lag rahi hai. This is what I remember.	My appetite has been lower since yesterday. This is what I remember.
+L2-020	plain	Paani kitna piya yaad nahi hai.	I cannot recall how much water I drank.
+L2-020	prefix	From my kitchen diary — Paani kitna piya yaad nahi hai.	From my kitchen diary — I cannot recall how much water I drank.
+L2-020	suffix	Paani kitna piya yaad nahi hai. This is what I remember.	I cannot recall how much water I drank. This is what I remember.
+L2-021	plain	Mere right knee mein stiffness hai.	I feel stiffness in my right knee.
+L2-021	prefix	During my walk — Mere right knee mein stiffness hai.	During my walk — I feel stiffness in my right knee.
+L2-021	suffix	Mere right knee mein stiffness hai. I can give more details.	I feel stiffness in my right knee. I can give more details.
+L2-022	plain	Walking se dard badhta hai.	My pain increases when I walk.
+L2-022	prefix	During my walk — Walking se dard badhta hai.	During my walk — My pain increases when I walk.
+L2-022	suffix	Walking se dard badhta hai. I can give more details.	My pain increases when I walk. I can give more details.
+L2-023	plain	Heel pe swelling nahi dikhti.	I cannot see any swelling on the heel.
+L2-023	prefix	During my walk — Heel pe swelling nahi dikhti.	During my walk — I cannot see any swelling on the heel.
+L2-023	suffix	Heel pe swelling nahi dikhti. I can give more details.	I cannot see any swelling on the heel. I can give more details.
+L2-024	plain	Left shoulder mein kal tak pain tha.	My left shoulder hurt till yesterday.
+L2-024	prefix	During my walk — Left shoulder mein kal tak pain tha.	During my walk — My left shoulder hurt till yesterday.
+L2-024	suffix	Left shoulder mein kal tak pain tha. I can give more details.	My left shoulder hurt till yesterday. I can give more details.
+L2-025	plain	Haath upar karne mein dikkat hai.	I find it difficult to raise my arm.
+L2-025	prefix	During my walk — Haath upar karne mein dikkat hai.	During my walk — I find it difficult to raise my arm.
+L2-025	suffix	Haath upar karne mein dikkat hai. I can give more details.	I find it difficult to raise my arm. I can give more details.
+L2-026	plain	Gardan ka pain ab kam hai.	My neck pain is less now.
+L2-026	prefix	During my walk — Gardan ka pain ab kam hai.	During my walk — My neck pain is less now.
+L2-026	suffix	Gardan ka pain ab kam hai. I can give more details.	My neck pain is less now. I can give more details.
+L2-027	plain	Seedhi chadhne par pair dukhne lagta hai.	My leg begins to ache when I climb stairs.
+L2-027	prefix	During my walk — Seedhi chadhne par pair dukhne lagta hai.	During my walk — My leg begins to ache when I climb stairs.
+L2-027	suffix	Seedhi chadhne par pair dukhne lagta hai. I can give more details.	My leg begins to ache when I climb stairs. I can give more details.
+L2-028	plain	Kamar mein koi nayi problem nahi hui.	I have no new problem with my back.
+L2-028	prefix	During my walk — Kamar mein koi nayi problem nahi hui.	During my walk — I have no new problem with my back.
+L2-028	suffix	Kamar mein koi nayi problem nahi hui. I can give more details.	I have no new problem with my back. I can give more details.
+L2-029	plain	Subah fingers tight lagti hain.	My fingers feel tight in the morning.
+L2-029	prefix	During my walk — Subah fingers tight lagti hain.	During my walk — My fingers feel tight in the morning.
+L2-029	suffix	Subah fingers tight lagti hain. I can give more details.	My fingers feel tight in the morning. I can give more details.
+L2-030	plain	Pair mud gaya tha office jaate waqt.	I twisted my foot on the way to office.
+L2-030	prefix	During my walk — Pair mud gaya tha office jaate waqt.	During my walk — I twisted my foot on the way to office.
+L2-030	suffix	Pair mud gaya tha office jaate waqt. I can give more details.	I twisted my foot on the way to office. I can give more details.
+L2-031	plain	Medicine ka naam mujhe pata nahi.	I do not know the name of the medicine.
+L2-031	prefix	When checking the packet — Medicine ka naam mujhe pata nahi.	When checking the packet — I do not know the name of the medicine.
+L2-031	suffix	Medicine ka naam mujhe pata nahi. I will bring the packet.	I do not know the name of the medicine. I will bring the packet.
+L2-032	plain	Tablet strip mere bag mein hai.	I have the tablet strip in my bag.
+L2-032	prefix	When checking the packet — Tablet strip mere bag mein hai.	When checking the packet — I have the tablet strip in my bag.
+L2-032	suffix	Tablet strip mere bag mein hai. I will bring the packet.	I have the tablet strip in my bag. I will bring the packet.
+L2-033	plain	Maine aaj koi capsule nahi liya.	I took no capsule today.
+L2-033	prefix	When checking the packet — Maine aaj koi capsule nahi liya.	When checking the packet — I took no capsule today.
+L2-033	suffix	Maine aaj koi capsule nahi liya. I will bring the packet.	I took no capsule today. I will bring the packet.
+L2-034	plain	Last dose kab li thi yaad nahin.	I am not sure when I took the last dose.
+L2-034	prefix	When checking the packet — Last dose kab li thi yaad nahin.	When checking the packet — I am not sure when I took the last dose.
+L2-034	suffix	Last dose kab li thi yaad nahin. I will bring the packet.	I am not sure when I took the last dose. I will bring the packet.
+L2-035	plain	Prescription pe strength samajh nahi aati.	I cannot make out the strength on the prescription.
+L2-035	prefix	When checking the packet — Prescription pe strength samajh nahi aati.	When checking the packet — I cannot make out the strength on the prescription.
+L2-035	suffix	Prescription pe strength samajh nahi aati. I will bring the packet.	I cannot make out the strength on the prescription. I will bring the packet.
+L2-036	plain	Ye syrup pehle bhi liya tha.	I took this syrup earlier also.
+L2-036	prefix	When checking the packet — Ye syrup pehle bhi liya tha.	When checking the packet — I took this syrup earlier also.
+L2-036	suffix	Ye syrup pehle bhi liya tha. I will bring the packet.	I took this syrup earlier also. I will bring the packet.
+L2-037	plain	Raat ki tablet lena bhool gayi.	I forgot to take the night tablet.
+L2-037	prefix	When checking the packet — Raat ki tablet lena bhool gayi.	When checking the packet — I forgot to take the night tablet.
+L2-037	suffix	Raat ki tablet lena bhool gayi. I will bring the packet.	I forgot to take the night tablet. I will bring the packet.
+L2-038	plain	Kya ye dono brand alag hain?	Are these two brands different?
+L2-038	prefix	When checking the packet — Kya ye dono brand alag hain?	When checking the packet — Are these two brands different?
+L2-038	suffix	Kya ye dono brand alag hain? I will bring the packet.	Are these two brands different? I will bring the packet.
+L2-039	plain	Abhi koi supplement nahi le raha hoon.	I am not taking any supplements at present.
+L2-039	prefix	When checking the packet — Abhi koi supplement nahi le raha hoon.	When checking the packet — I am not taking any supplements at present.
+L2-039	suffix	Abhi koi supplement nahi le raha hoon. I will bring the packet.	I am not taking any supplements at present. I will bring the packet.
+L2-040	plain	Maine purana packet sambhal ke rakha hai.	I kept the old packet safely.
+L2-040	prefix	When checking the packet — Maine purana packet sambhal ke rakha hai.	When checking the packet — I kept the old packet safely.
+L2-040	suffix	Maine purana packet sambhal ke rakha hai. I will bring the packet.	I kept the old packet safely. I will bring the packet.
+L2-041	plain	Meri skin par chhote spots hain.	I have small spots on my skin.
+L2-041	prefix	In my phone notes — Meri skin par chhote spots hain.	In my phone notes — I have small spots on my skin.
+L2-041	suffix	Meri skin par chhote spots hain. I can describe the change.	I have small spots on my skin. I can describe the change.
+L2-042	plain	Itching sirf shaam ko hoti hai.	I feel itching only in the evening.
+L2-042	prefix	In my phone notes — Itching sirf shaam ko hoti hai.	In my phone notes — I feel itching only in the evening.
+L2-042	suffix	Itching sirf shaam ko hoti hai. I can describe the change.	I feel itching only in the evening. I can describe the change.
+L2-043	plain	Rash aaj nazar nahi aa raha.	I cannot see the rash today.
+L2-043	prefix	In my phone notes — Rash aaj nazar nahi aa raha.	In my phone notes — I cannot see the rash today.
+L2-043	suffix	Rash aaj nazar nahi aa raha. I can describe the change.	I cannot see the rash today. I can describe the change.
+L2-044	plain	Right palm pe dryness mehsoos hoti hai.	My right palm feels dry.
+L2-044	prefix	In my phone notes — Right palm pe dryness mehsoos hoti hai.	In my phone notes — My right palm feels dry.
+L2-044	suffix	Right palm pe dryness mehsoos hoti hai. I can describe the change.	My right palm feels dry. I can describe the change.
+L2-045	plain	Nail ka colour badal gaya hai.	The colour of my nail has changed.
+L2-045	prefix	In my phone notes — Nail ka colour badal gaya hai.	In my phone notes — The colour of my nail has changed.
+L2-045	suffix	Nail ka colour badal gaya hai. I can describe the change.	The colour of my nail has changed. I can describe the change.
+L2-046	plain	Ye patch kabhi kabhi halka ho jata hai.	This patch becomes lighter sometimes.
+L2-046	prefix	In my phone notes — Ye patch kabhi kabhi halka ho jata hai.	In my phone notes — This patch becomes lighter sometimes.
+L2-046	suffix	Ye patch kabhi kabhi halka ho jata hai. I can describe the change.	This patch becomes lighter sometimes. I can describe the change.
+L2-047	plain	Naye soap se koi farak nahi pada.	I noticed no difference with the new soap.
+L2-047	prefix	In my phone notes — Naye soap se koi farak nahi pada.	In my phone notes — I noticed no difference with the new soap.
+L2-047	suffix	Naye soap se koi farak nahi pada. I can describe the change.	I noticed no difference with the new soap. I can describe the change.
+L2-048	plain	Maine photo do din pehle li thi.	I took the photo two days back.
+L2-048	prefix	In my phone notes — Maine photo do din pehle li thi.	In my phone notes — I took the photo two days back.
+L2-048	suffix	Maine photo do din pehle li thi. I can describe the change.	I took the photo two days back. I can describe the change.
+L2-049	plain	Us jagah par jalan nahi hai.	I have no burning sensation in that area.
+L2-049	prefix	In my phone notes — Us jagah par jalan nahi hai.	In my phone notes — I have no burning sensation in that area.
+L2-049	suffix	Us jagah par jalan nahi hai. I can describe the change.	I have no burning sensation in that area. I can describe the change.
+L2-050	plain	Kapde badalne ke baad bhi itching thi.	I felt itching even after changing clothes.
+L2-050	prefix	In my phone notes — Kapde badalne ke baad bhi itching thi.	In my phone notes — I felt itching even after changing clothes.
+L2-050	suffix	Kapde badalne ke baad bhi itching thi. I can describe the change.	I felt itching even after changing clothes. I can describe the change.
+L2-051	plain	Raat ko neend baar baar toot jati hai.	My sleep gets disturbed many times at night.
+L2-051	prefix	In my sleep diary — Raat ko neend baar baar toot jati hai.	In my sleep diary — My sleep gets disturbed many times at night.
+L2-051	suffix	Raat ko neend baar baar toot jati hai. I noted the time.	My sleep gets disturbed many times at night. I noted the time.
+L2-052	plain	Sleep schedule abhi theek nahi hai.	My sleep schedule is irregular at present.
+L2-052	prefix	In my sleep diary — Sleep schedule abhi theek nahi hai.	In my sleep diary — My sleep schedule is irregular at present.
+L2-052	suffix	Sleep schedule abhi theek nahi hai. I noted the time.	My sleep schedule is irregular at present. I noted the time.
+L2-053	plain	Kal poori raat achhi neend aayi.	I slept well all through last night.
+L2-053	prefix	In my sleep diary — Kal poori raat achhi neend aayi.	In my sleep diary — I slept well all through last night.
+L2-053	suffix	Kal poori raat achhi neend aayi. I noted the time.	I slept well all through last night. I noted the time.
+L2-054	plain	Office se aake thakan lagti hai.	I feel tired after returning from office.
+L2-054	prefix	In my sleep diary — Office se aake thakan lagti hai.	In my sleep diary — I feel tired after returning from office.
+L2-054	suffix	Office se aake thakan lagti hai. I noted the time.	I feel tired after returning from office. I noted the time.
+L2-055	plain	Din mein neend nahi aati hai.	I do not feel sleepy during the day.
+L2-055	prefix	In my sleep diary — Din mein neend nahi aati hai.	In my sleep diary — I do not feel sleepy during the day.
+L2-055	suffix	Din mein neend nahi aati hai. I noted the time.	I do not feel sleepy during the day. I noted the time.
+L2-056	plain	Shift change ke baad se thaka hua hoon.	I have felt tired since my shift changed.
+L2-056	prefix	In my sleep diary — Shift change ke baad se thaka hua hoon.	In my sleep diary — I have felt tired since my shift changed.
+L2-056	suffix	Shift change ke baad se thaka hua hoon. I noted the time.	I have felt tired since my shift changed. I noted the time.
+L2-057	plain	Aaj rest karne ka time nahi mila.	I did not get time to rest today.
+L2-057	prefix	In my sleep diary — Aaj rest karne ka time nahi mila.	In my sleep diary — I did not get time to rest today.
+L2-057	suffix	Aaj rest karne ka time nahi mila. I noted the time.	I did not get time to rest today. I noted the time.
+L2-058	plain	Subah jaldi uthna mushkil lagta hai.	I find it hard to wake up early.
+L2-058	prefix	In my sleep diary — Subah jaldi uthna mushkil lagta hai.	In my sleep diary — I find it hard to wake up early.
+L2-058	suffix	Subah jaldi uthna mushkil lagta hai. I noted the time.	I find it hard to wake up early. I noted the time.
+L2-059	plain	Weekend pe bhi same problem hoti hai.	I have the same problem on weekends too.
+L2-059	prefix	In my sleep diary — Weekend pe bhi same problem hoti hai.	In my sleep diary — I have the same problem on weekends too.
+L2-059	suffix	Weekend pe bhi same problem hoti hai. I noted the time.	I have the same problem on weekends too. I noted the time.
+L2-060	plain	Neend kitni hui mujhe maloom nahi.	I do not know how much sleep I got.
+L2-060	prefix	In my sleep diary — Neend kitni hui mujhe maloom nahi.	In my sleep diary — I do not know how much sleep I got.
+L2-060	suffix	Neend kitni hui mujhe maloom nahi. I noted the time.	I do not know how much sleep I got. I noted the time.
+L2-061	plain	Papa ko BP ki problem hai.	My father has a BP problem.
+L2-061	prefix	From my family notes — Papa ko BP ki problem hai.	From my family notes — My father has a BP problem.
+L2-061	suffix	Papa ko BP ki problem hai. I am checking the dates.	My father has a BP problem. I am checking the dates.
+L2-062	plain	Meri maa ko sugar nahi hai.	My mother does not have sugar.
+L2-062	prefix	From my family notes — Meri maa ko sugar nahi hai.	From my family notes — My mother does not have sugar.
+L2-062	suffix	Meri maa ko sugar nahi hai. I am checking the dates.	My mother does not have sugar. I am checking the dates.
+L2-063	plain	Bhai ka test hua tha mera nahi.	My brother had the test and I did not.
+L2-063	prefix	From my family notes — Bhai ka test hua tha mera nahi.	From my family notes — My brother had the test and I did not.
+L2-063	suffix	Bhai ka test hua tha mera nahi. I am checking the dates.	My brother had the test and I did not. I am checking the dates.
+L2-064	plain	Woh keh rahi hain ki pain kam hai.	She says her pain has reduced.
+L2-064	prefix	From my family notes — Woh keh rahi hain ki pain kam hai.	From my family notes — She says her pain has reduced.
+L2-064	suffix	Woh keh rahi hain ki pain kam hai. I am checking the dates.	She says her pain has reduced. I am checking the dates.
+L2-065	plain	Meri behen ko bhi allergy hoti hai.	My sister also gets an allergy.
+L2-065	prefix	From my family notes — Meri behen ko bhi allergy hoti hai.	From my family notes — My sister also gets an allergy.
+L2-065	suffix	Meri behen ko bhi allergy hoti hai. I am checking the dates.	My sister also gets an allergy. I am checking the dates.
+L2-066	plain	Unko loose motions kab se hain pata nahi.	I am not sure when their loose motions started.
+L2-066	prefix	From my family notes — Unko loose motions kab se hain pata nahi.	From my family notes — I am not sure when their loose motions started.
+L2-066	suffix	Unko loose motions kab se hain pata nahi. I am checking the dates.	I am not sure when their loose motions started. I am checking the dates.
+L2-067	plain	Mere husband apni report lana bhool gaye.	My husband forgot to bring his report.
+L2-067	prefix	From my family notes — Mere husband apni report lana bhool gaye.	From my family notes — My husband forgot to bring his report.
+L2-067	suffix	Mere husband apni report lana bhool gaye. I am checking the dates.	My husband forgot to bring his report. I am checking the dates.
+L2-068	plain	Maine unka temperature check nahi kiya.	I have not checked their temperature.
+L2-068	prefix	From my family notes — Maine unka temperature check nahi kiya.	From my family notes — I have not checked their temperature.
+L2-068	suffix	Maine unka temperature check nahi kiya. I am checking the dates.	I have not checked their temperature. I am checking the dates.
+L2-069	plain	Hamare ghar mein kisi aur ko cough nahi hai.	Nobody else at home has a cough.
+L2-069	prefix	From my family notes — Hamare ghar mein kisi aur ko cough nahi hai.	From my family notes — Nobody else at home has a cough.
+L2-069	suffix	Hamare ghar mein kisi aur ko cough nahi hai. I am checking the dates.	Nobody else at home has a cough. I am checking the dates.
+L2-070	plain	Family history ke baare mein zyada nahi jaanta.	I know very little about the family history.
+L2-070	prefix	From my family notes — Family history ke baare mein zyada nahi jaanta.	From my family notes — I know very little about the family history.
+L2-070	suffix	Family history ke baare mein zyada nahi jaanta. I am checking the dates.	I know very little about the family history. I am checking the dates.
+L2-071	plain	Naak subah se block hai.	My nose has been blocked since morning.
+L2-071	prefix	At home — Naak subah se block hai.	At home — My nose has been blocked since morning.
+L2-071	suffix	Naak subah se block hai. I had written it down.	My nose has been blocked since morning. I had written it down.
+L2-072	plain	Mujhe pehle cold tha ab nahi hai.	I had a cold earlier but it is gone now.
+L2-072	prefix	At home — Mujhe pehle cold tha ab nahi hai.	At home — I had a cold earlier but it is gone now.
+L2-072	suffix	Mujhe pehle cold tha ab nahi hai. I had written it down.	I had a cold earlier but it is gone now. I had written it down.
+L2-073	plain	Dust mein sneezing badh jaati hai.	I sneeze more in dusty places.
+L2-073	prefix	At home — Dust mein sneezing badh jaati hai.	At home — I sneeze more in dusty places.
+L2-073	suffix	Dust mein sneezing badh jaati hai. I had written it down.	I sneeze more in dusty places. I had written it down.
+L2-074	plain	Gale mein irritation kal se ho rahi hai.	My throat has felt irritated since yesterday.
+L2-074	prefix	At home — Gale mein irritation kal se ho rahi hai.	At home — My throat has felt irritated since yesterday.
+L2-074	suffix	Gale mein irritation kal se ho rahi hai. I had written it down.	My throat has felt irritated since yesterday. I had written it down.
+L2-075	plain	Cough sirf raat mein aata hai.	I get a cough only at night.
+L2-075	prefix	At home — Cough sirf raat mein aata hai.	At home — I get a cough only at night.
+L2-075	suffix	Cough sirf raat mein aata hai. I had written it down.	I get a cough only at night. I had written it down.
+L2-076	plain	Ab bukhar jaisa feel nahi ho raha.	I do not feel feverish anymore.
+L2-076	prefix	At home — Ab bukhar jaisa feel nahi ho raha.	At home — I do not feel feverish anymore.
+L2-076	suffix	Ab bukhar jaisa feel nahi ho raha. I had written it down.	I do not feel feverish anymore. I had written it down.
+L2-077	plain	Kaan mein pain hai par discharge nahi hai.	I have ear pain without any discharge.
+L2-077	prefix	At home — Kaan mein pain hai par discharge nahi hai.	At home — I have ear pain without any discharge.
+L2-077	suffix	Kaan mein pain hai par discharge nahi hai. I had written it down.	I have ear pain without any discharge. I had written it down.
+L2-078	plain	Mujhe awaaz thodi different lagti hai.	My voice seems a little different to me.
+L2-078	prefix	At home — Mujhe awaaz thodi different lagti hai.	At home — My voice seems a little different to me.
+L2-078	suffix	Mujhe awaaz thodi different lagti hai. I had written it down.	My voice seems a little different to me. I had written it down.
+L2-079	plain	Cold drink ke baad gala kharab hua.	My throat felt sore after a cold drink.
+L2-079	prefix	At home — Cold drink ke baad gala kharab hua.	At home — My throat felt sore after a cold drink.
+L2-079	suffix	Cold drink ke baad gala kharab hua. I had written it down.	My throat felt sore after a cold drink. I had written it down.
+L2-080	plain	Sardi ko kitne din hue yaad nahi.	I cannot remember how long I have had this cold.
+L2-080	prefix	At home — Sardi ko kitne din hue yaad nahi.	At home — I cannot remember how long I have had this cold.
+L2-080	suffix	Sardi ko kitne din hue yaad nahi. I had written it down.	I cannot remember how long I have had this cold. I had written it down.
+L2-081	plain	Pichle month train se travel kiya tha.	I travelled by train last month.
+L2-081	prefix	Looking back on this week — Pichle month train se travel kiya tha.	Looking back on this week — I travelled by train last month.
+L2-081	suffix	Pichle month train se travel kiya tha. I kept a short diary.	I travelled by train last month. I kept a short diary.
+L2-082	plain	Office ka AC roz chalta hai.	The AC in my office runs daily.
+L2-082	prefix	Looking back on this week — Office ka AC roz chalta hai.	Looking back on this week — The AC in my office runs daily.
+L2-082	suffix	Office ka AC roz chalta hai. I kept a short diary.	The AC in my office runs daily. I kept a short diary.
+L2-083	plain	Ghar ke paas construction chal raha hai.	There is construction work near my house.
+L2-083	prefix	Looking back on this week — Ghar ke paas construction chal raha hai.	Looking back on this week — There is construction work near my house.
+L2-083	suffix	Ghar ke paas construction chal raha hai. I kept a short diary.	There is construction work near my house. I kept a short diary.
+L2-084	plain	Maine haal hi mein city change ki hai.	I shifted to a different city recently.
+L2-084	prefix	Looking back on this week — Maine haal hi mein city change ki hai.	Looking back on this week — I shifted to a different city recently.
+L2-084	suffix	Maine haal hi mein city change ki hai. I kept a short diary.	I shifted to a different city recently. I kept a short diary.
+L2-085	plain	Job mein zyada time khade rehna padta hai.	I spend most of the day standing at work.
+L2-085	prefix	Looking back on this week — Job mein zyada time khade rehna padta hai.	Looking back on this week — I spend most of the day standing at work.
+L2-085	suffix	Job mein zyada time khade rehna padta hai. I kept a short diary.	I spend most of the day standing at work. I kept a short diary.
+L2-086	plain	Koi recent travel nahi kiya hai.	I have not travelled recently.
+L2-086	prefix	Looking back on this week — Koi recent travel nahi kiya hai.	Looking back on this week — I have not travelled recently.
+L2-086	suffix	Koi recent travel nahi kiya hai. I kept a short diary.	I have not travelled recently. I kept a short diary.
+L2-087	plain	Ghar mein koi pet nahi hai.	We do not keep a pet at home.
+L2-087	prefix	Looking back on this week — Ghar mein koi pet nahi hai.	Looking back on this week — We do not keep a pet at home.
+L2-087	suffix	Ghar mein koi pet nahi hai. I kept a short diary.	We do not keep a pet at home. I kept a short diary.
+L2-088	plain	Main pehle night shift mein kaam karta tha.	I used to do night shifts.
+L2-088	prefix	Looking back on this week — Main pehle night shift mein kaam karta tha.	Looking back on this week — I used to do night shifts.
+L2-088	suffix	Main pehle night shift mein kaam karta tha. I kept a short diary.	I used to do night shifts. I kept a short diary.
+L2-089	plain	Pichle hafte bahar ka khana khaya tha.	I had outside food last week.
+L2-089	prefix	Looking back on this week — Pichle hafte bahar ka khana khaya tha.	Looking back on this week — I had outside food last week.
+L2-089	suffix	Pichle hafte bahar ka khana khaya tha. I kept a short diary.	I had outside food last week. I kept a short diary.
+L2-090	plain	Factory mein bahut noise hota hai.	There is a lot of noise in the factory.
+L2-090	prefix	Looking back on this week — Factory mein bahut noise hota hai.	Looking back on this week — There is a lot of noise in the factory.
+L2-090	suffix	Factory mein bahut noise hota hai. I kept a short diary.	There is a lot of noise in the factory. I kept a short diary.
+L2-091	plain	Mujhe purani visit ki details chahiye.	I need the details of my earlier visit.
+L2-091	prefix	Before my appointment — Mujhe purani visit ki details chahiye.	Before my appointment — I need the details of my earlier visit.
+L2-091	suffix	Mujhe purani visit ki details chahiye. I have a question about this.	I need the details of my earlier visit. I have a question about this.
+L2-092	plain	Agli appointment kab hai pata nahi.	I do not know when my next appointment is.
+L2-092	prefix	Before my appointment — Agli appointment kab hai pata nahi.	Before my appointment — I do not know when my next appointment is.
+L2-092	suffix	Agli appointment kab hai pata nahi. I have a question about this.	I do not know when my next appointment is. I have a question about this.
+L2-093	plain	Is baar koi naya symptom nahi hai.	I have no new symptoms this time.
+L2-093	prefix	Before my appointment — Is baar koi naya symptom nahi hai.	Before my appointment — I have no new symptoms this time.
+L2-093	suffix	Is baar koi naya symptom nahi hai. I have a question about this.	I have no new symptoms this time. I have a question about this.
+L2-094	plain	Doctor se ek aur baat poochni hai.	I have one more question for the doctor.
+L2-094	prefix	Before my appointment — Doctor se ek aur baat poochni hai.	Before my appointment — I have one more question for the doctor.
+L2-094	suffix	Doctor se ek aur baat poochni hai. I have a question about this.	I have one more question for the doctor. I have a question about this.
+L2-095	plain	Meri file mein ek page missing hai.	There is one page missing from my file.
+L2-095	prefix	Before my appointment — Meri file mein ek page missing hai.	Before my appointment — There is one page missing from my file.
+L2-095	suffix	Meri file mein ek page missing hai. I have a question about this.	There is one page missing from my file. I have a question about this.
+L2-096	plain	Pehle checkup mein kya bola tha yaad nahi.	I cannot recall what was said at the earlier checkup.
+L2-096	prefix	Before my appointment — Pehle checkup mein kya bola tha yaad nahi.	Before my appointment — I cannot recall what was said at the earlier checkup.
+L2-096	suffix	Pehle checkup mein kya bola tha yaad nahi. I have a question about this.	I cannot recall what was said at the earlier checkup. I have a question about this.
+L2-097	plain	Aaj sirf follow up ke liye aayi hoon.	I came only for a follow up today.
+L2-097	prefix	Before my appointment — Aaj sirf follow up ke liye aayi hoon.	Before my appointment — I came only for a follow up today.
+L2-097	suffix	Aaj sirf follow up ke liye aayi hoon. I have a question about this.	I came only for a follow up today. I have a question about this.
+L2-098	plain	Maine discharge summary abhi nahi padhi.	I have not read the discharge summary yet.
+L2-098	prefix	Before my appointment — Maine discharge summary abhi nahi padhi.	Before my appointment — I have not read the discharge summary yet.
+L2-098	suffix	Maine discharge summary abhi nahi padhi. I have a question about this.	I have not read the discharge summary yet. I have a question about this.
+L2-099	plain	Date galat likhi hai form mein.	The date on the form is incorrect.
+L2-099	prefix	Before my appointment — Date galat likhi hai form mein.	Before my appointment — The date on the form is incorrect.
+L2-099	suffix	Date galat likhi hai form mein. I have a question about this.	The date on the form is incorrect. I have a question about this.
+L2-100	plain	Mujhe is question ka jawab nahi dena.	I prefer not to answer this question.
+L2-100	prefix	Before my appointment — Mujhe is question ka jawab nahi dena.	Before my appointment — I prefer not to answer this question.
+L2-100	suffix	Mujhe is question ka jawab nahi dena. I have a question about this.	I prefer not to answer this question. I have a question about this.

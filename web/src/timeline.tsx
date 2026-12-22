@@ -1,3 +1,4 @@
+import { Comparisons } from './comparison'
 import { useEffect, useState } from 'react'
 import { CalendarDays, History as HistoryIcon } from 'lucide-react'
 import { api } from './api'
@@ -218,6 +219,7 @@ export function Timeline({
   act?: Mutate
   onOpen?: (id: string) => void
 }) {
+  const [aliases, setAliases] = useState<Record<string,string> | null>(null)
   const [entries, setEntries] = useState<Encounter[]>([]),
     [loaded, setLoaded] = useState(false),
     [error, setError] = useState(''),
@@ -227,7 +229,8 @@ export function Timeline({
   const load = async () => {
     setError('')
     try {
-      const r = await api<{ encounters: Encounter[] }>('/timeline')
+      const r = await api<{ encounters: Encounter[]; aliases?: Record<string,string> }>('/timeline')
+      setAliases(r.aliases || null)
       setEntries(r.encounters || [])
       setLoaded(true)
     } catch (err) {
@@ -288,6 +291,7 @@ export function Timeline({
           description="Find a dated encounter, episode, medication or allergy."
         />
       )}
+      {!current && loaded && <Comparisons aliases={aliases} entries={entries} onOpen={onOpen} />}
       <section className="panel">
         <div className="topic-mark">
           <CalendarDays size={17} />

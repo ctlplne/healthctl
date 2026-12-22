@@ -30,6 +30,15 @@ describe('groupWarnings', () => {
     expect(urgent.messages).toHaveLength(2)
   })
 
+  it('separates language help from prompt checks without downgrading an urgent mixed notice', () => {
+    const help = { ...w('unread text', 'Ask for help reading this.', 'check'), rule: 'unread_language' }
+    const urgent = { ...w('older entry'), languageQuote: 'unchecked part' }
+    const groups = groupWarnings([help, w('review', 'Check this.', 'check'), urgent, help])
+    expect(groups.map(g => g.level)).toEqual(['urgent', 'check', 'language'])
+    expect(groups.map(g => g.messages)).toEqual([[urgent.message], ['Check this.'], [help.message]])
+    expect(groupWarnings([{ ...help, level: undefined }])[0].level).toBe('urgent')
+  })
+
   it('leaves out warnings that were cleared', () => {
     expect(groupWarnings([w('face drooped', undefined, undefined, false)])).toEqual([])
   })

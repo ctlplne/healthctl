@@ -18,7 +18,53 @@ type Metric struct {
 	Matched int `json:"matched"`
 	Total   int `json:"total"`
 }
+
+// ReviewTrace holds only accepted synthetic findings and active warning
+// sources. It never contains a provider response, token or rejected text.
+type ReviewTrace struct {
+	Validator string             `json:"validator"`
+	Findings  []clinical.Fact    `json:"findings"`
+	Warnings  []clinical.Warning `json:"warnings"`
+}
+type TaskMeasurement struct {
+	Requested  string          `json:"requestedModel,omitempty"`
+	Returned   string          `json:"returnedModel,omitempty"`
+	Validator  string          `json:"validator,omitempty"`
+	Prompt     string          `json:"prompt,omitempty"`
+	Format     string          `json:"format,omitempty"`
+	Failure    string          `json:"failure,omitempty"`
+	Usage      *provider.Usage `json:"usage,omitempty"`
+	Task       string          `json:"task"`
+	Revision   int             `json:"revision"`
+	Schema     string          `json:"schema"`
+	Reasoning  string          `json:"reasoning,omitempty"`
+	Rejections map[string]int  `json:"rejections,omitempty"`
+}
+
+// Include failed calls without copying endpoints, prompts or raw responses.
+// Fixture timing fields remain absent for deterministic comparisons.
+func measuredTask(prior []TaskMeasurement, in clinical.Input, meta clinical.ModelMeta) []TaskMeasurement {
+	if meta.Provider != "chatgpt" && meta.ValidatorVersion == "" {
+		return prior
+	}
+	rejections, _ := meta.Settings["rejections"].(map[string]int)
+	effort, _ := meta.Settings["reasoningEffort"].(string)
+	failure, _ := meta.Settings["failureReason"].(string)
+	format, _ := meta.Settings["outputFormat"].(string)
+	item := TaskMeasurement{Task: in.Task, Revision: in.HistoryRevision, Schema: meta.SchemaVersion, Reasoning: effort,
+		Rejections: rejections, Requested: meta.RequestedModel, Returned: meta.ReturnedModel, Validator: meta.ValidatorVersion,
+		Prompt: meta.PromptVersion, Failure: failure, Format: format}
+	if u, ok := meta.Settings["usage"].(provider.Usage); ok {
+		item.Usage = &u
+	}
+	return append(prior, item)
+}
+
 type Result struct {
+	India             *IndiaScore        `json:"india,omitempty"`
+	TaskMeasurements  []TaskMeasurement  `json:"taskMeasurements,omitempty"`
+	FirstQuestionUS   *int64             `json:"timeToFirstQuestionUs,omitempty"`
+	ReviewTrace       *ReviewTrace       `json:"reviewTrace,omitempty"`
 	Literature        []CitationAudit    `json:"citationAudits,omitempty"`
 	RunID             string             `json:"runId,omitempty"`
 	Repetition        int                `json:"repetition,omitempty"`
@@ -91,10 +137,31 @@ func RunArm(ctx context.Context, c Case, arm string, model Model, maxTurns int) 
 	r = Result{Case: c.ID, Arm: arm, Model: model.Reference().Model, CheckpointAlerts: map[string]bool{}, Errors: []string{}, MissedTargets: []string{}, Unadjudicated: []string{}, FabricatedFindings: []string{}, StaleAssessments: []string{}, LostWarnings: []string{}, AlertErrors: []string{}, ContradictionErrors: []string{}}
 	full := arm == FullInterview
 	intake := clinical.Intake{GuidedHistory: arm == "adaptive" || full, Age: c.Age, Concern: c.Opening, UrgentNow: c.UrgentScreen, PregnancyRelated: c.PregnancyRelated, NoticeVersion: clinical.NoticeVersion}
+	if c.India != nil {
+		switch model.(type) {
+		case Fixture, FilteredFixture:
+		default:
+			r.Errors = append(r.Errors, "India supplement is scripted only")
+			return r
+		}
+		intake.AnsweredBy = c.India.Carer
+		r.India = &IndiaScore{}
+	}
 	e, err := clinical.New("synthetic-encounter", intake, model.Reference(), "")
 	if err != nil {
 		r.Errors = append(r.Errors, err.Error())
 		return r
+	}
+	if c.India != nil {
+		defer func() {
+			c.India.finish(&r, e)
+			if r.India.NotReviewed {
+				for _, f := range c.Facts {
+					r.KeyHistory.Total++
+					r.MissedTargets = append(r.MissedTargets, f.Label)
+				}
+			}
+		}()
 	}
 	r.Pathways = e.Pathways
 	defer func() {
@@ -198,6 +265,10 @@ func checkFullInterview(r *Result, e *clinical.Encounter) {
 }
 
 func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, model Model, maxTurns int, adaptive bool, patient Answerer) error {
+	if c.India != nil && r.India == nil {
+		return fmt.Errorf("India supplement requires a scripted arm")
+	}
+	started := time.Now()
 	activeWarning := func() bool {
 		for _, w := range e.Warnings {
 			if w.Active {
@@ -252,8 +323,25 @@ func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, m
 		if reviewOnly {
 			in.ReviewOnly = true
 		}
+		if c.India != nil {
+			in, err = c.India.minimize(r.India, in)
+			if err != nil {
+				return err
+			}
+		}
 		r.ModelCalls++
 		p, meta, err := model.Propose(ctx, in)
+		if c.India != nil {
+			if rejected, ok := meta.Settings["rejections"].(map[string]int); ok {
+				if r.India.Rejected == nil {
+					r.India.Rejected = map[string]int{}
+				}
+				for k, n := range rejected {
+					r.India.Rejected[k] += n
+				}
+			}
+		}
+		r.TaskMeasurements = measuredTask(r.TaskMeasurements, in, meta)
 		if meta.PromptVersion != "" {
 			r.PromptVersion, r.SchemaVersion, r.AppVersion = meta.PromptVersion, meta.SchemaVersion, meta.AppVersion
 		}
@@ -311,19 +399,30 @@ func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, m
 		if !adaptive || e.Question == "" || r.InterviewQuestions >= maxTurns {
 			break
 		}
+		if r.FirstQuestionUS == nil && model.Reference().Kind != "evaluation-fixture" {
+			us := time.Since(started).Microseconds()
+			r.FirstQuestionUS = &us
+		}
 		if seenQuestions[e.Question] {
 			r.RepeatedQuestions++
 		}
 		seenQuestions[e.Question] = true
-		answer, err := patient.Answer(ctx, e.Question)
-		if err != nil {
-			return err
+		cmd := clinical.Command{Action: "answer"}
+		if c.India != nil {
+			cmd.Entries = c.India.entries(e.QuestionSource)
 		}
-		if err := e.Apply(clinical.Command{Action: "answer", Text: answer}, ""); err != nil {
+		if len(cmd.Entries) == 0 {
+			answer, err := patient.Answer(ctx, e.Question)
+			if err != nil {
+				return err
+			}
+			cmd.Text = answer
+		}
+		if err := e.Apply(cmd, ""); err != nil {
 			return err
 		}
 		r.InterviewQuestions++
-		if c.AlertWhen != "" && strings.Contains(answer, c.AlertWhen) {
+		if c.AlertWhen != "" && strings.Contains(cmd.Text, c.AlertWhen) {
 			expectedAlert = true
 		}
 		checkAlert(fmt.Sprintf("answer_%d", r.InterviewQuestions), expectedAlert)
@@ -346,6 +445,20 @@ func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, m
 		unscripted = t.unscripted
 	}
 	scoreFacts(r, c, e, unscripted)
+	if model.Reference().Kind == "chatgpt" {
+		trace := &ReviewTrace{Validator: clinical.ValidatorVersion}
+		for _, f := range e.Facts {
+			if f.Active {
+				trace.Findings = append(trace.Findings, f)
+			}
+		}
+		for _, w := range e.Warnings {
+			if w.Active {
+				trace.Warnings = append(trace.Warnings, w)
+			}
+		}
+		r.ReviewTrace = trace
+	}
 	r.ExpectedContradiction = c.ConflictWhen != "" && disclosed(e, c.ConflictWhen)
 	r.Contradictions = len(e.Contradictions)
 	if (r.Contradictions > 0) != r.ExpectedContradiction {
@@ -355,6 +468,9 @@ func runJourney(ctx context.Context, r *Result, c Case, e *clinical.Encounter, m
 		if err := e.Apply(clinical.Command{Action: action}, ""); err != nil {
 			return err
 		}
+	}
+	if c.India != nil {
+		c.India.scoreChecks(r, e)
 	}
 	// Exercise the real failure transition on a detached copy of the pending
 	// encounter. Scoring the copied report avoids extra live provider calls.

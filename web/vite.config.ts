@@ -8,11 +8,7 @@ const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 
 // These documents are bundled so the installation can explain its terms before sign-in.
 const license = read('../LICENSE')
-const localLinks: Record<string, string> = {
-  '../LICENSE': '/license.txt',
-  '../PRIVACY.md': '/privacy.html',
-  'release.md': 'https://github.com/ctlplne/healthctl/blob/main/docs/release.md',
-}
+const localLinks: Record<string, string> = JSON.parse(read('./notice-links.json'))
 function noticePage(title: string, markdown: string) {
   const sections = markdown.split(/\n\s*\n/).map(block => {
     const heading = /^(#{1,2}) (.*)$/.exec(block)
@@ -22,7 +18,7 @@ function noticePage(title: string, markdown: string) {
     }
     const copy = escape(block).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, label, target) => {
       const href = localLinks[target] || target
-      if (!href.startsWith('/') && !href.startsWith('https://')) throw new Error('Unsupported notice link: ' + href)
+      if (!/^\/(?![\/\\])/.test(href) && !href.startsWith('https://')) throw new Error('Unsupported notice link: ' + href)
       return `<a href="${href.replaceAll('"', '&quot;')}">${label}</a>`
     })
     return `<p>${copy}</p>`

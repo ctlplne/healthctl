@@ -1,5 +1,7 @@
 # Intended use and release decisions
 
+The [1.0 engineering decision](v1/decision.md) retains the beta designation. Require an individually identified artifact and signature, source and rights review, clean installation and recovery, tested withdrawal, and a separate decision for each audience. [Website and video notes](v1/publication.md) are internal. No publication approval is implied.
+
 healthctl is a ctlplne studio product distributed as a free public preview (beta). It gathers a text-based symptom history from English-speaking adults and can suggest topics for the reporting user to raise with a qualified professional. A person may view the result before visiting a clinician. The application has no clinical signing or prescribing workflow. Source code, self-hosting, warnings and successful synthetic tests do not establish safety, clinical accuracy, regulatory status, or privacy compliance.
 
 The initial emergency policy is development content. Have qualified clinicians review its handling of missed and excessive alerts, uncertainty, correction and scope, and evaluate the user-facing presentation before real-world release. Local policies cover only a restricted set of phrases. An LLM can misread evidence, suggest unsupported explanations, or neglect important questions. The evidence validator cannot establish clinical truth. Qualify actual provider/model versions, including abstention, across realistic histories and accessibility needs. Clinician review of this software is distinct from a clinician reviewing any individual user report.
@@ -68,7 +70,7 @@ For each release keep a dated record with the commit, artifacts and digests, int
 
 ## Hospital pilot preparation (December 2026)
 
-Beta 7 adds an optional clinic mode and material for an English-only pilot with a hospital in India as design partner. No patient has used it. Open before any patient does: a named clinician's sign-off of every checklist, question and warning rule on the [review form](clinical-review-form.md); the hospital's own complaint list; counsel's answers to the [questions on Indian law](legal-brief-india.md), whose background summary comes from unverified secondary sources; a model provider the hospital has approved for patient text; a live-model run of prompt `clinical-v10`; and validation of the ABDM record against the ABDM profiles. [What is built and what is needed](history-gap-analysis.md)
+Beta 7 adds an optional clinic mode and material for an English-only pilot with a hospital in India as design partner. No patient has used it. Open before any patient does: a named clinician's sign-off of every checklist, question and warning rule on the [review form](clinical-review-form.md); the hospital's own complaint list; counsel's answers to the [questions on Indian law](legal-brief-india.md), whose background summary comes from unverified secondary sources; a model provider the hospital has approved for patient text; a live-model run of prompt `clinical-v10`; and site validation of the ABDM records, beyond the [three offline samples](abdm.md). [What is built and what is needed](history-gap-analysis.md)
 
 ## ChatGPT subscription qualification
 

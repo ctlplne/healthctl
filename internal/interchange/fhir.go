@@ -50,7 +50,7 @@ func FHIR(b Brief) resource {
 	subject, device := ref(patID), ref(deviceID)
 	sections := []resource{section("User concern and review status", []string{b.Concern, b.PreviewNotice, b.Notice, b.ModelGuidance, fmt.Sprintf("Age %d at intake. History revision %d, user confirmed: %t. %s", b.Age, b.HistoryRevision, b.Confirmed, b.ScopeReason)})}
 	if b.AnsweredBy != "" {
-		sections = append(sections, section("Who answered", []string{"Answered by the patient's " + b.AnsweredBy + ", not by the patient. Findings are that person's account."}))
+		sections = append(sections, section("Who answered", []string{"The person's " + b.AnsweredBy + " supplied these answers on their behalf. Findings reflect that account."}))
 	}
 	if b.Agenda != "" {
 		sections = append(sections, section("User question", []string{b.Agenda}))
@@ -102,18 +102,17 @@ func FHIR(b Brief) resource {
 	}
 	var lines []string
 	for _, w := range b.Warnings {
-		state := "Previously shown"
-		if w.Active {
-			state = "ACTIVE"
-		}
-		lines = append(lines, state+" — "+w.Message)
+		lines = append(lines, warningLine(w, " — "))
 	}
 	if len(lines) > 0 {
-		sections = append(sections, section("Urgent warnings shown", lines))
+		sections = append(sections, section("Warnings and language notices", lines))
 	}
 	lines = nil
 	for _, f := range b.Facts {
 		lines = append(lines, fmt.Sprintf("%s · %s · %s · %s · %s — %s", f.SourceType, f.Subject, f.Concept, f.Status, f.TimeContext, f.Quote))
+		if f.Medicine != nil && !f.SourceOutdated {
+			lines = append(lines, f.Medicine.Description)
+		}
 	}
 	for _, f := range b.Facts {
 		if f.Origin != nil {
@@ -177,7 +176,7 @@ func FHIR(b Brief) resource {
 		sections = append(sections, section("History completeness (counted by the app, not a quality measure)", append([]string{c.Summary}, openItems(c)...)))
 	}
 	if b.Assessment != nil {
-		lines = []string{fmt.Sprintf("Software-generated from patient-reported history. Not verified. Not a diagnosis. Listed alphabetically, not by likelihood. Topics version %d. Model %s / %s. %s", b.AssessmentVersion, b.Assessment.Provider.Provider, b.Assessment.Provider.RequestedModel, b.Assessment.Outcome)}
+		lines = []string{fmt.Sprintf("Software-generated from user-reported history. Not verified. Not a diagnosis. Listed alphabetically, not by likelihood. Topics version %d. Model %s / %s. %s", b.AssessmentVersion, b.Assessment.Provider.Provider, b.Assessment.Provider.RequestedModel, b.Assessment.Outcome)}
 		topics := []string{}
 		for _, item := range b.Assessment.Items {
 			topics = append(topics, item.Name+" — "+item.Explanation)
@@ -185,7 +184,7 @@ func FHIR(b Brief) resource {
 		sort.Strings(topics)
 		lines = append(lines, topics...)
 		lines = append(lines, b.Assessment.Outstanding...)
-		sections = append(sections, section("Topics the patient may raise (software-generated, not verified)", lines))
+		sections = append(sections, section("Topics the person may raise (software-generated, not verified)", lines))
 	}
 	lines = nil
 	for _, o := range b.Outcomes {

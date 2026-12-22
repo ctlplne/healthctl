@@ -199,9 +199,15 @@ func masks(text string) []cueSpan {
 
 // negationCues returns the active negation cues in text.
 func negationCues(text string) []cueSpan {
+	cues := spans(negationCue, text, 0, len(text))
+	if len(cues) == 0 {
+		// Masks can only remove a cue. The independent urgent sign screen
+		// still runs on every answer, including ones without negation.
+		return nil
+	}
 	mask := masks(text)
 	var out []cueSpan
-	for _, c := range spans(negationCue, text, 0, len(text)) {
+	for _, c := range cues {
 		if !overlaps(c, mask) {
 			out = append(out, c)
 		}
@@ -630,3 +636,423 @@ var historicalQuestion = regexp.MustCompile(`(?i)\b(?:ever|before|in the past|pr
 var eyeDenial = regexp.MustCompile(`(?i)\b(?:not|aren['’]t|weren['’]t|wasn['’]t|isn['’]t|never) (?:at all )?(?:look(?:ing)? )?yellow\b`)
 var conditionalPrinted = regexp.MustCompile(`(?i)\b(if|unless|when|should you|in case of|previously|resolved|no longer|not critical|no critical|noncritical|non-critical|not a critical|history of)\b`)
 var documentCurrent = regexp.MustCompile(`(?i)\b(now|currently|today|at present)\b`)
+
+// Source checking is stricter for model-supplied labels than for the
+// application's own descriptive fields (for example an activity baseline).
+// A question alone cannot establish an affirmative finding.
+var affirmativeReply = regexp.MustCompile(`(?i)^\s*(?:yes|yeah|once|twice)\b`)
+var qualifiedSeverity = regexp.MustCompile(`(?i)\b(?:severe|severely|worst|really bad|very bad)\b`)
+
+// These morphology and phrase variants apply only to source alignment.
+// They cannot change the warning rules, assign diagnosis codes or establish
+// negation. Keep them separate from the safety engine's cue sets.
+func supportsWord(word string, tokens []token, text string) bool {
+	for _, t := range tokens {
+		w := t.word
+		if w == word || sourceEquivalent(word, w) {
+			return true
+		}
+		if len(word) >= 3 && (w == word+"s" || w == word+"es" || w == word+"ed" || w == word+"ing" || word == w+"s" || (word == w+"ing" && word != "fainting") || (word == w+"ness" && word != "breathlessness") || word == w+"-sided") {
+			return true
+		}
+		if strings.HasSuffix(word, "ing") && len(word) >= 6 {
+			stem := strings.TrimSuffix(word, "ing")
+			if w == stem+"ed" || w == stem+"s" || w == stem+"e" {
+				return true
+			}
+		}
+		if strings.HasSuffix(word, "ness") && strings.TrimSuffix(word, "ness") == strings.TrimSuffix(w, "y")+"i" {
+			return true
+		}
+	}
+	for _, phrase := range sourceForms[word] {
+		if wholeWord(text, phrase) {
+			return true
+		}
+	}
+	return false
+}
+
+// Context cue groups deliberately over-match for screening. Only a
+// narrower set can attest to a label. In particular "pass" is not "passed
+// out", and neither "life" nor "thought" alone indicates self-harm.
+func sourceEquivalent(label, observed string) bool {
+	if !synonyms[label][observed] {
+		return false
+	}
+	for _, group := range sourceGroups {
+		if group[label] && group[observed] {
+			return true
+		}
+	}
+	return false
+}
+
+var sourceGroups = func() []map[string]bool {
+	var out []map[string]bool
+	for _, g := range []string{
+		"pain painful hurt hurts hurting ache aches aching sore soreness tender",
+		"breath breathe breathing", "breathless breathlessness", "vomit vomiting vomited",
+		"itch itching itchy", "dizzy dizziness lightheaded lightheadedness",
+		"tired tiredness fatigue exhausted exhaustion", "swell swelling swollen swelled swells",
+		"bleed bleeding bleeds", "blood bloody", "fainted fainting syncope", "fever feverish",
+		"nausea nauseous nauseated queasy", "radiating radiate radiates spread spreading spreads",
+		"seizure seizures convulsion convulsions", "confusion confused", "weakness weak weaker", "numbness numb",
+		"urination urinate urinating pee peeing urine", "stool stools poo", "suicidal suicide",
+		"sweating sweat sweaty", "speech speaking speak talking talk", "slurred slurring",
+		"difficulty trouble", "droop drooping droopy drooped", "facial face",
+	} {
+		set := map[string]bool{}
+		for _, word := range strings.Fields(g) {
+			set[word] = true
+		}
+		out = append(out, set)
+	}
+	return out
+}()
+
+var sourceForms = map[string][]string{
+	"collapse": {"collapsed", "collapsing", "collapses"}, "trouble": {"can't", "cannot", "unable to"},
+	"vomiting":  {"threw up", "throwing up", "throw up"},
+	"breathing": {"gasping for air"}, "pressure": {"feels crushed"},
+
+	"loss":           {"lost", "lose", "losing", "no appetite", "no sense of", "blacked out", "passed out"},
+	"consciousness":  {"blacked out", "passed out"},
+	"unresponsive":   {"wasn't responding", "not responding"},
+	"breathlessness": {"short of breath", "shortness of breath", "can't breathe", "cannot breathe", "can't catch my breath", "trouble breathing", "difficulty breathing", "struggling to breathe"},
+	"fainting":       {"pass out", "passed out", "passing out", "blacked out", "used to faint"},
+	"faintness":      {"feel faint", "felt faint", "feeling faint"},
+	"difficulty":     {"can't", "cannot", "couldn't", "unable to", "hard to", "difficult to", "gasping for air", "can barely", "hasn't been able to"},
+	"seizure":        {"a fit"}, "nausea": {"feel sick", "feeling sick"}, "suicide": {"kill myself", "kill herself", "kill himself", "end my life"},
+	"mild": {"a bit", "slightly"}, "intermittent": {"comes and goes"},
+	"palpitations": {"heart races", "heart racing", "heart is racing"},
+	"nocturia":     {"wake up at night needing to pee"},
+	"slurred":      {"slurring"}, "swallowing": {"swallow"},
+
+	"foot": {"feet"}, "near": {"nearly", "almost", "about to", "going to", "might"},
+	"standing": {"stand", "stood"}, "lying": {"lie", "lay"},
+	"heavy": {"heavier", "heavily", "a lot"}, "recurrent": {"again", "keep", "keeps"},
+	"uncontrolled": {"cannot stop", "can't stop", "won't stop", "will not stop"},
+	"vision":       {"see", "sight", "went double"}, "anxiety": {"anxious"}, "bloating": {"bloated"},
+	"tiredness": {"no energy"}, "low": {"no energy"}, "poor": {"badly", "not sleeping well"},
+	"sputum": {"phlegm"}, "heartbeat": {"heart is beating", "heart beats"},
+	"nosebleed": {"nose bleeds", "bleeding from my nose"}, "nosebleeds": {"nose bleeds"},
+	"spreading": {"going into", "spreading into"}, "finding": {"find"}, "words": {"word"},
+	"suicidal": {"ending my life", "end my life", "taking my own life", "kill myself", "kill herself", "wants to die", "want to die", "don't want to be alive"},
+	"thoughts": {"thought", "thinking", "wants to die", "wants to kill", "suicidal", "don't want to be alive", "want to die", "want to kill", "want to hurt", "wanted to hurt", "feel like hurting", "ending my life", "thoughts of"},
+	"intent":   {"going to end my life"}, "self-harm": {"harming yourself", "hurt myself", "hurting myself", "cut myself on purpose", "self-harmed"},
+	"attempt": {"tried"}, "overdose": {"overdosed"},
+	"testicular": {"testicle", "testicles"}, "thickened": {"thick", "thicker"},
+	"febrile": {"fever", "feverish"}, "transient": {"for a few minutes", "went away", "briefly"},
+	"self": {"myself", "yourself", "herself", "himself"}, "harm": {"harming", "harmed", "hurting"},
+	"unintentional": {"without trying", "unintentionally"}, "weight": {"kg", "kilograms", "pounds", "lbs"},
+	"rest":        {"sitting still", "just sitting", "at rest", "resting"},
+	"exertional":  {"climb", "climbing", "exertion", "exercise", "running", "walking uphill"},
+	"pleuritic":   {"when i breathe in", "every time i breathe in"},
+	"instability": {"gives way", "giving way"}, "rectal": {"from my bottom"},
+	"left-sided": {"left"}, "right-sided": {"right"}, "sided": {"side", "left", "right"},
+}
+
+// Compare names from the versioned vocabulary without treating an isolated
+// body location as proof of a symptom there.
+func quotedTerm(term conceptTerm, text string) bool {
+	tokens := tokenize(text)
+	for _, n := range term.names() {
+		name := strings.ToLower(n)
+		if name == "faint" || name == "a temperature" {
+			continue
+		}
+		if wholeWord(text, name) {
+			return true
+		}
+		match := true
+		words := 0
+		for _, word := range tokenize(name) {
+			if conceptStopwords[word.word] {
+				continue
+			}
+			words++
+			if !supportsWord(word.word, tokens, text) {
+				match = false
+				break
+			}
+		}
+		if words > 0 && match {
+			return true
+		}
+	}
+	return false
+}
+
+var unlocatedDenial = regexp.MustCompile(`(?i)^(?:(?:there's |there is |but |it )?(?:no|not|without|never|doesn't|does not) (?:pain|painful|hurt|swell|swelling|discharge|slurred|spread anywhere|in the morning|when i rest|when lying down|blood))$`)
+
+var sourcePhrases = map[string][]string{
+	"vision loss": {"vision went black", "couldn't see", "could not see"},
+
+	"hair loss":          {"hair falling out", "losing hair"},
+	"rectal bleeding":    {"blood from my bottom", "blood from the rectum"},
+	"near fainting":      {"about to faint", "almost fainted", "nearly fainted", "feel like fainting"},
+	"non-blanching rash": {"a rash that doesn't fade", "rash that does not fade"},
+	"leg numbness":       {"can't feel my legs", "cannot feel my legs"},
+	"chest pain":         {"chest is killing me", "chest hurts"},
+	"chest pressure":     {"chest feels crushed", "pressure on my chest"},
+	"drowsiness":         {"can't stay awake", "cannot stay awake"},
+}
+
+func explicitSupport(a Answer, f FindingProposal, external bool) bool {
+	quote := strings.ToLower(f.Quote)
+	label := strings.ToLower(strings.TrimSpace(f.Concept))
+	if external {
+		for _, word := range tokenize(label) {
+			q := word.word
+			if conceptQualifiers[q] && q != "severe" && q != "sudden" && q != "reported" && q != "self-reported" && q != "possible" && !supportsWord(q, tokenize(quote), quote) {
+				return false
+			}
+		}
+	}
+	for _, qualifier := range []string{"left", "right", "persistent", "constant"} {
+		if wholeWord(label, qualifier) && !wholeWord(quote, qualifier) {
+			return false
+		}
+	}
+	if wholeWord(label, "severe") && !qualifiedSeverity.MatchString(quote) || wholeWord(label, "sudden") && !wholeWord(quote, "sudden") && !wholeWord(quote, "suddenly") {
+		return false
+	}
+	term, known := lookupConcept(label)
+	if known && quotedTerm(term, quote) {
+		return true
+	}
+	if !external && !known {
+		return true
+	}
+	// These descriptions need the whole phrase. A lone "blood",
+	// "temperature", "pass" or "vision" must not confer the interpretation.
+	if label == "transient vision loss" && supportsWord("transient", tokenize(quote), quote) {
+		return explicitSupport(a, FindingProposal{Concept: "vision loss", Evidence: f.Evidence}, external)
+	}
+	for _, phrase := range sourcePhrases[label] {
+		if wholeWord(quote, phrase) {
+			return true
+		}
+	}
+	switch label {
+	case "overdose":
+		if f.Status == "uncertain" && wholeWord(quote, "too many pills") {
+			return true
+		}
+	case "tinnitus":
+		return wholeWord(quote, "ringing") && (wholeWord(quote, "ear") || wholeWord(quote, "ears"))
+	case "unintentional weight loss":
+		return wholeWord(quote, "lost") && supportsWord("weight", tokenize(quote), quote) && supportsWord("unintentional", tokenize(quote), quote)
+	case "self-harm":
+		return supportsWord("self-harm", tokenize(quote), quote)
+	case "timing", "onset", "duration", "symptom onset", "symptom timing", "symptom duration", "injury timing", "injury onset":
+		return openingTiming.MatchString(quote)
+	case "medication history", "medicine use", "medication use":
+		return wholeWord(quote, "pill") || wholeWord(quote, "tablet") || wholeWord(quote, "medicine") || wholeWord(quote, "medication")
+	}
+	// Do not move a symptom between sites on the strength of the word
+	// "pain" alone. Match the distinctive words of a supported name.
+	matches := func(text string) bool {
+		if known && quotedTerm(term, strings.ToLower(text)) {
+			return true
+		}
+		tokens := tokenize(text)
+		matched := false
+		for _, word := range tokenize(label) {
+			if conceptQualifiers[word.word] || conceptStopwords[word.word] {
+				continue
+			}
+			present := supportsWord(word.word, tokens, strings.ToLower(text))
+			if !present && external {
+				return false
+			}
+			matched = matched || present
+		}
+		return matched
+	}
+	if matches(quote) {
+		return true
+	}
+	if a.Kind == "reply" && (binaryQuestion.MatchString(strings.TrimSpace(a.Question)) || backgroundFor(a.Question) != nil) {
+		// "Yes" does not identify which of two alternatives was present.
+		switch f.Status {
+		case "explicitly_denied":
+			if bareDenial.MatchString(quote) && matches(a.Question+" "+quote) {
+				return true
+			}
+		case "reported_present":
+			if affirmativeReply.MatchString(quote) && matches(a.Question+" "+quote) {
+				if !wholeWord(a.Question, "or") && !wholeWord(a.Question, "and") {
+					return true
+				}
+				return len(conceptTargets(quote, 0, len(quote), label)) > 0
+			}
+		case "uncertain":
+			if !wholeWord(a.Question, "or") && !wholeWord(a.Question, "and") && matches(a.Question+" "+quote) {
+				return true
+			}
+		}
+	}
+	at := strings.Index(a.Text, f.Quote)
+	// A short negative predicate may refer to the subject of the same
+	// sentence. A named site in the denial must stand on its own.
+	if f.Status == "explicitly_denied" && at > 0 && at <= 96 && unlocatedDenial.MatchString(strings.Trim(quote, " .!")) {
+		prefix := a.Text[:at]
+		if !sentenceBreak.MatchString(prefix) && matches(prefix+" "+quote) {
+			return true
+		}
+	}
+	return at > 0 && (sameEpisodeAgain.MatchString(quote) || wholeWord(quote, "comes and goes")) && matches(a.Text[:at]+" "+quote)
+}
+
+// A quotation can match verbatim while the claim splices a modifier,
+// location, measurement or denial from one statement onto another.
+// This extra check may reject a finding. It never changes the stored
+// quotation, grants a new inference or affects the local warning screen.
+var assertionBreak = regexp.MustCompile("(?i)" + sentenceBreak.String() + "|" + clauseBreak.String() + `|,\s+|\b(?:and|or|plus|while|also|with)\b`)
+
+// Preserve a shared predicate or location in a single coordinated phrase.
+// Only join the connector inside that phrase, never adjacent clauses.
+const sourceAdjectives = `(?:sore|swollen|painful|numb|weak|red|itchy|stiff|hot|cold|tender)`
+const sourceSymptoms = `(?:numbness|weakness|pain|swelling|tingling)`
+const sourceSites = `(?:arms?|legs?|hands?|feet|chest|lips|tongue|face|jaw)`
+
+var sharedPredicate = regexp.MustCompile(`(?i)\b(?:comes and goes|` +
+	sourceAdjectives + ` and (?:` + sourceAdjectives + `|spreading)|` +
+	sourceSymptoms + ` (?:and|or) ` + sourceSymptoms + ` (?:in|of|around)|with (?:exercise|exertion|activity|a fever))\b`)
+var pairedSites = regexp.MustCompile(`(?i)\b(?:in |on |my |her |his |both |the )(?:my |his |her )?(?:left |right )?` + sourceSites + ` and ` + sourceSites + `(?:[.!?]|$| (?:are|were|went|felt|feel|have|became)\b)`)
+var shortReplyStart = regexp.MustCompile(`(?i)^\s*(?:yes|no|yeah|once|twice)$`)
+var postDenial = regexp.MustCompile(`(?i)^\s*(?:no|never|none)[.!]?\s*$`)
+
+func assertionParts(quote string) []string {
+	shared := append(sharedPredicate.FindAllStringIndex(quote, -1), pairedSites.FindAllStringIndex(quote, -1)...)
+	parts := []string{}
+	start := 0
+next:
+	for _, sep := range assertionBreak.FindAllStringIndex(quote, -1) {
+		for _, span := range shared {
+			if span[0] <= sep[0] && span[1] >= sep[1] {
+				continue next
+			}
+		}
+		if quote[sep[0]] == ',' && start == 0 && shortReplyStart.MatchString(quote[:sep[0]]) ||
+			quote[sep[0]] == '?' && postDenial.MatchString(quote[sep[1]:]) {
+			continue
+		}
+		parts = append(parts, quote[start:sep[0]])
+		start = sep[1]
+	}
+	return append(parts, quote[start:])
+}
+
+func sameAssertion(a Answer, f FindingProposal) bool {
+	parts := assertionParts(f.Quote)
+	// Ignore trailing punctuation without treating a single short reply
+	// as an independent statement divorced from its actual question.
+	nonempty := parts[:0]
+	for _, part := range parts {
+		if s := strings.TrimSpace(part); s != "" {
+			nonempty = append(nonempty, s)
+		}
+	}
+	if len(nonempty) <= 1 {
+		return assertionValues(a, f)
+	}
+	for _, part := range nonempty {
+		// Don't assign a repeated fragment to an arbitrary occurrence.
+		if strings.Count(a.Text, part) != 1 {
+			continue
+		}
+		candidate := f
+		candidate.Quote = part
+		if !assertionValues(a, candidate) || !explicitSupport(Answer{Text: part}, candidate, true) {
+			continue
+		}
+		// Retain the whole surrounding answer to determine who said what,
+		// whether this was hypothetical, and the scope of negation.
+		c, _ := quoteContext(a, candidate)
+		if c.Other != (f.Subject != "self") || c.Hypothetical {
+			continue
+		}
+		switch f.Status {
+		case "explicitly_denied":
+			if denialSupports(f.Concept, part, a) {
+				return true
+			}
+		case "uncertain":
+			if c.Uncertain || uncertaintyCue.MatchString(part) {
+				return true
+			}
+		case "reported_present":
+			if !c.Negated && !c.Uncertain && !(f.Subject == "self" && c.History == historyRemote && currentTime(f.TimeContext) && !pastEvent(a)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Match the pair in source order. Inspect the characters on both sides
+// in the original answer, including characters just outside the quote.
+// Splitting at the quote first would turn "37.8" into a valid "37".
+var quantityPrefix = regexp.MustCompile(`[\p{L}\p{N}+−<>≤≥/\-]$|[0-9][.,]$`)
+var quantitySuffix = regexp.MustCompile(`^[\p{L}\p{N}°%µ/²³]|^[.,][0-9]`)
+var timedAmount = regexp.MustCompile(`(?i)\b[0-9]+(?:\.[0-9]+)?\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|secs?|mins?|hrs?|wks?|mos?|yrs?)\b`)
+var yearLead = regexp.MustCompile(`(?i)\b(?:in|since|during)\s+([12][0-9]{3})[, ]*\s*$`)
+
+func assertionValues(a Answer, f FindingProposal) bool {
+	if f.Value == "" && f.Units == "" && f.TimeContext == "" {
+		return true
+	}
+	at := strings.Index(a.Text, f.Quote)
+	if at < 0 {
+		return false
+	}
+	if f.Value != "" || f.Units != "" {
+		expr := regexp.QuoteMeta(f.Value)
+		if f.Units != "" {
+			if expr != "" {
+				expr += `\s*`
+			}
+			expr += regexp.QuoteMeta(f.Units)
+		}
+		pair, err := regexp.Compile(expr)
+		if err != nil {
+			return false
+		}
+		found := false
+		for _, pos := range pair.FindAllStringIndex(f.Quote, -1) {
+			if !quantityPrefix.MatchString(a.Text[:at+pos[0]]) && !quantitySuffix.MatchString(a.Text[at+pos[1]:]) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	for _, amount := range timedAmount.FindAllString(f.TimeContext, -1) {
+		if !wholeWord(f.Quote, amount) {
+			return false
+		}
+	}
+	// A year in a directly preceding time phrase is local to the
+	// statement. Never borrow a duration from another symptom.
+	for _, n := range numericClaims(f.TimeContext) {
+		if match := yearLead.FindStringSubmatch(a.Text[:at]); match != nil && match[1] == n {
+			continue
+		}
+		found := false
+		for _, pos := range numbers.FindAllStringIndex(a.Text, -1) {
+			if pos[0] >= at && pos[1] <= at+len(f.Quote) && a.Text[pos[0]:pos[1]] == n {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
+}

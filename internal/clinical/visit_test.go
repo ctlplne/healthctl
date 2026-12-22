@@ -170,3 +170,39 @@ func TestFaintDenialPreservesExactEvidence(t *testing.T) {
 		t.Fatal("accepted a qualified negation")
 	}
 }
+
+func TestEarlierDiaryNoticeIsNotCurrentOrSentForInference(t *testing.T) {
+	e := intake(t, "Recurring episodes", false)
+	entry := DiaryEntry{ID: "diary-private", Onset: "2025-01-01T10:00:00Z", Text: "I sat down after my walk.", UrgentNow: true, Recorded: time.Date(2025, 1, 1, 10, 10, 0, 0, time.UTC)}
+	result, ok := ScreenDiary(entry, "Historical fictional destination")
+	if !ok {
+		t.Fatal("no explicit screen")
+	}
+	entry.Warning = &result
+	if err := e.IncludeDiary(entry, "Different fictional destination"); err != nil {
+		t.Fatal(err)
+	}
+	aid := e.Answers[len(e.Answers)-1].ID
+	verify := func(e *Encounter, aid string) {
+		t.Helper()
+		w := e.HandoffWarnings()
+		if len(w) != 1 || w[0].Message != result.Message || !w[0].CreatedAt.Equal(entry.Recorded) || w[0].Active || w[0].AnswerID != aid || w[0].PolicyVersion != result.PolicyVersion || w[0].ResolvedRevision != 0 || w[0].Quote != result.Quote {
+			t.Fatal("missing or misclassified diary warning")
+		}
+		if e.hasWarning() || e.hasAnyWarning() || len(e.inputHistory("interview").ActiveWarnings) != 0 {
+			t.Fatal("historical diary warning treated as current")
+		}
+	}
+	verify(e, aid)
+	if err := e.IncludeDiary(entry, ""); err == nil {
+		t.Fatal("duplicate source accepted")
+	}
+	e.ConfirmedRevision = e.HistoryRevision
+	prior := e.ID
+	next := intake(t, "Returning after the walk", false)
+	next.ID = "new-encounter"
+	if err := next.StartReturn(e, ReturnVisit{Source: prior, Revision: e.Revision, Consent: true, Entries: []string{aid}}, ""); err != nil {
+		t.Fatal(err)
+	}
+	verify(next, next.Answers[len(next.Answers)-1].ID)
+}

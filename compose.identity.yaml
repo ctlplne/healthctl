@@ -1,0 +1,10 @@
+# Optional HTTPS clinic overlay. The operator mounts the private identity
+# configuration and keeps the clinic owner as the local recovery account.
+services:
+  app:
+    environment:
+      HEALTHCTL_IDENTITY_FILE: /run/secrets/identity_configuration
+    secrets: [identity_configuration]
+secrets:
+  identity_configuration:
+    file: ./.secrets/identity.json

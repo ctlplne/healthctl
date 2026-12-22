@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"github.com/ctlplne/healthctl/internal/clinical"
+	"github.com/ctlplne/healthctl/internal/provider"
 	"github.com/ctlplne/healthctl/internal/sandbox"
 	"io"
 	"net/http"
@@ -29,9 +30,10 @@ func localSpeech() (string, string, bool) {
 	return name, model, err == nil && statErr == nil && info.Mode().IsRegular() && info.Size() > 0
 }
 
-func (s *Server) voice(w http.ResponseWriter, r *http.Request, _ int) error {
+func (s *Server) voice(w http.ResponseWriter, r *http.Request, owner int) error {
 	cli, model, local := localSpeech()
 	_, creds := s.Models.Status()
+	creds["openai"] = creds["openai"] && s.Models.CloudAudioAllowed()
 	if r.Method == "GET" {
 		emit(w, 200, object{"local": local, "openai": creds["openai"], "chatgptPlan": false})
 		return nil
@@ -64,7 +66,9 @@ func (s *Server) voice(w http.ResponseWriter, r *http.Request, _ int) error {
 	defer cancel()
 	var transcript string
 	if mode == "openai" {
-		transcript, err = s.Models.Transcribe(ctx, wav)
+		var m provider.Metadata
+		transcript, m, err = s.Models.TranscribeWithMetadata(ctx, wav)
+		s.recordOperation(ctx, owner, "", provider.Config{Kind: "openai", Model: provider.TranscriptionModel}, m, err, nil, "transcription", "dictation")
 		if err != nil {
 			return problem{422, err.Error()}
 		}

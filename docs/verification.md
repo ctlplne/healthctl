@@ -1,5 +1,7 @@
 # Original MVP verification and section 16 delivery
 
+**Historical commands for the original release.** These can build a speech model dependency. Use the [model-free test instructions](v1/decision.md#verification-and-limits) on the 1.0 development branch.
+
 This is the original milestone record. For the current installation commands, expanded test suites, and remaining release checks, see the [combined verification report](combined-verification.md).
 
 Verified locally on 21 November 2026 with fictional records. No user history or application was published. PostgreSQL and the rebuilt Go/React application ran in Docker Compose. The browser suite used an isolated QA installation, including a separately labeled synthetic API double and the application’s own demo workflows. Fresh installations prompted their owner to register.

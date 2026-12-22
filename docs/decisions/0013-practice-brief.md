@@ -1,0 +1,9 @@
+# A personal history for one assigned consultation
+
+Engineering decision · 21 December 2026 · extends [0007](0007-clinic-mode.md) for one explicit handoff.
+
+A view switch, role, record number, name match or shared installation cannot move a personal history into a practice. For two confirmed visits on the same private installation, allow a single time-limited disclosure for consultation preparation. The visit user pairs the confirmed destination with a one-time reference. The personal owner must supply the reference and matching registered name, preview the exact summary and recipient, verify the subject and approve that disclosure with recent authentication. The clinician must have an active assignment and recent authentication when opening it. Preserve clinic consent independently. The two histories never merge.
+
+Use a live view of the authorized source revision. Keep the entire original and any clinical files separate. No durable copy in the clinic, no model context, no assigned record search, no downloads from the transfer and no right to open a second personal record. Show active and earlier warnings, limitations, attribution and unresolved gaps in the preview and clinician view. A reference can neither sign in nor retrieve anything. Keep it out of URLs, logs and retained plaintext. Log operations and object references separately from clinical data.
+
+Migration 034 starts empty. Exclude household profiles, demonstration histories, fictional evaluation workspaces and unassigned visits. Close outstanding permission on withdrawal, source or visit edits, reassignment, identity or link changes, expiry, removal and recovery. A clinician read consumes the permission even when delivery of the response is interrupted. Another attempt requires fresh consent. A view cannot recall information already seen or copied. Scope excludes sharing between installations. Independent privacy and clinical review remain pending.

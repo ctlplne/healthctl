@@ -1,4 +1,4 @@
-import { detailLine } from './visitPrep'
+import { detailLine, questionLabel } from './visitPrep'
 import { regionalMeasurement, RegionContext } from './region'
 import { useContext, useEffect, useState } from 'react'
 import { ClipboardList, Download, KeyRound } from 'lucide-react'
@@ -8,10 +8,16 @@ import type { Assessment, Encounter, Fact, Fields } from './types'
 import { completenessLine } from './redflags'
 import { date, human } from './types'
 import { factSource } from './records'
-import { factDetail } from './report'
+import { factDetail, UrgencyReminder } from './report'
+import { noticeTitle } from './warnings'
 import type { Outcome } from './records'
 import type { Run } from './forms'
 export type Brief = {
+  guidance?: {
+    version: string
+    status: string
+    links: Array<{ id: string; title: string; publisher: string; url: string; verified: string }>
+  }
   agenda?: string
   changes?: Encounter['answers']
   feedback?: Encounter['feedback']
@@ -107,8 +113,7 @@ export function BriefBody({
       (f) =>
         f.sourceType !== 'report_entry' &&
         f.sourceType !== 'witness_observation',
-    ),
-    active = b.warnings?.filter((w) => w.active) || []
+    )
   const noticeHeading = b.notice.match(/^[^.]+\.(?:\s|$)/)?.[0] || b.notice
   const discuss = (b.priorities || []).filter(Boolean)
   const timeline = reported
@@ -156,7 +161,7 @@ export function BriefBody({
                 human(f.origin.reconciliationStatus || 'reviewed'),
                 f.origin.note,
               ].join(' · ')
-            : f.concept + ' · ' + f.quote,
+            : [f.concept, f.quote, !f.sourceOutdated && f.medicine?.description].filter(Boolean).join(' · '),
         ),
     ],
     ['Dated history', timeline],
@@ -182,14 +187,13 @@ export function BriefBody({
           {b.notice.slice(noticeHeading.length)}
         </p>
       </aside>
-      {!!active.length && (
-        <div className="report-alert-summary">
-          <strong>{active.some((w) => w.level !== 'check') ? 'Active urgent warning' : 'Active warning · get this checked promptly'}</strong>
-          {[...new Set(active.map((w) => w.message))].map((m) => (
-            <p key={m}>{m}</p>
-          ))}
-        </div>
-      )}
+      <UrgencyReminder warnings={b.warnings || []} />
+      {b.warnings?.filter(w => !w.active).map(w => (
+        <aside className="brief-notice diary-history" key={w.id}>
+          <strong>{noticeTitle(w)} · {date(w.createdAt, true)}</strong>
+          <p>{w.message}</p>
+        </aside>
+      ))}
       {region?.careDestination && (
         <p>
           <strong>Local care information</strong> · {region.careDestination}
@@ -197,7 +201,7 @@ export function BriefBody({
       )}
       <h2>Concern and priorities</h2>
       <p>{b.concern}</p>
-      {b.answeredBy && <p className="status">Answered by the patient’s {b.answeredBy}, not by the patient.</p>}
+      {b.answeredBy && <p className="status">The person’s {b.answeredBy} supplied these answers on their behalf.</p>}
       {b.agenda && (
         <p>
           <strong>Main question for the visit</strong> · {b.agenda}
@@ -208,7 +212,7 @@ export function BriefBody({
           <h3>What changed and who observed it</h3>
           <CompactList
             values={b.changes.map((a) =>
-              [a.question, a.text, detailLine(a)].filter(Boolean).join(' · '),
+              [questionLabel(a), a.text, detailLine(a)].filter(Boolean).join(' · '),
             )}
           />
         </section>
@@ -298,9 +302,9 @@ export function BriefBody({
           History completeness, counted by the app (not a quality measure): {completenessLine(e.completeness)}.
         </p>
       )}
-      <h3>Topics the patient may raise</h3>
-      <p className="status">Software-generated from patient-reported history. Not verified. Not a diagnosis.</p>
-      {b.assessment?.items?.length ? (
+      <h3>Topics the person may raise</h3>
+      <p className="status">Software-generated from user-reported history. Not verified. Not a diagnosis.</p>
+      {!b.scopeReason && !e.scopeReason && b.assessment?.items?.length ? (
         <p>
           {b.assessment.items.map((i) => i.name).sort((x, y) => x.localeCompare(y)).join(' · ')}{' '}
           <small>Listed alphabetically. Topics version {b.assessmentVersion}.</small>
@@ -317,6 +321,18 @@ export function BriefBody({
               .map((o) => o.date + ' · ' + human(o.source) + ' · ' + o.text)}
           />
         </>
+      )}
+      {b.guidance && (
+        <details className="guidance-links">
+          <summary>Guidance for this concern · India</summary>
+          <p>These publisher links match broad checklists. A link does not establish a diagnosis or support a finding. Check the population and current version.</p>
+          <p>Opening a link uses the internet. The publisher can see your address and the page you choose. No visit text is added to the address.</p>
+          <ul>{b.guidance.links.map(link => <li key={link.id}>
+            <a href={link.url} referrerPolicy="no-referrer" rel="noreferrer noopener" target="_blank">{link.publisher} · {link.title}</a>
+            <span className="metadata"> · Checked {link.verified}</span>
+          </li>)}</ul>
+          <p className="metadata">{b.guidance.version} · {b.guidance.status === 'development' ? 'Mapping awaiting clinical review' : 'Mapping reviewed'}</p>
+        </details>
       )}
     </article>
   )
@@ -525,6 +541,7 @@ export function Interop({
   run: Run
 }) {
   const base = '/encounters/' + e.id
+  const version = '?revision=' + e.revision
   const [grant, setGrant] = useState<Grant | null>(null),
     [preview, setPreview] = useState<Bundle | null>(null),
     [json, setJson] = useState<unknown>(null),
@@ -538,7 +555,7 @@ export function Interop({
       .catch((err) => setError(err.message))
   }, [base, e.revision])
   const issue = async () => {
-    const g = await api<Grant>(base + '/access', 'POST', {})
+    const g = await api<Grant>(base + '/access' + version, 'POST', {})
     setGrant({ ...g, active: true })
   }
   const revoked = async () => {
@@ -556,7 +573,7 @@ export function Interop({
         <button
           className="secondary"
           disabled={busy}
-          onClick={() => run(async () => setJson(await api(base + '/report')))}
+          onClick={() => run(async () => setJson(await api(base + '/report' + version)))}
         >
           Preview complete JSON
         </button>
@@ -564,7 +581,7 @@ export function Interop({
           className="secondary"
           disabled={busy}
           onClick={() =>
-            run(async () => setPreview(await api<Bundle>(base + '/fhir')))
+            run(async () => setPreview(await api<Bundle>(base + '/fhir' + version)))
           }
         >
           Preview FHIR document
@@ -601,11 +618,11 @@ export function Interop({
           </details>
           <a
             className="secondary"
-            href={'/api' + base + '/fhir'}
+            href={'/api' + base + '/fhir' + version}
             download="healthctl-r4.json"
             onClick={(ev) => {
               ev.preventDefault()
-              run(() => download(base + '/fhir', 'healthctl-r4.json'))
+              run(() => download(base + '/fhir' + version, 'healthctl-r4.json'))
             }}
           >
             <Download size={16} />
@@ -686,17 +703,18 @@ export function Appendix({ e, name }: { e: Encounter; name: string }) {
       {e.warnings.map((w) => (
         <aside key={w.id} className="report-alert-summary">
           <strong>
-            {w.active ? 'Active urgent warning' : 'Prior urgent warning'}
+            {noticeTitle(w)}{w.fromDiary && !w.active && ' · ' + date(w.createdAt, true)}
           </strong>
           <p>{w.message}</p>
         </aside>
       ))}
       <h2>Open questions and conflicts</h2>
+      {e.attributionCheck && <p>{e.attributionCheck.message}</p>}
       <CompactList values={[...(e.contradictions || []).map((c) => 'Conflict · ' + c.concept), ...(e.outstanding || []), ...notYetAsked(e)]} />
       <h2>Answer sources</h2>
       {e.answers.map((a) => (
         <section key={a.id}>
-          <h3>{a.question}</h3>
+          <h3>{questionLabel(a)}</h3>
           <p>
             {a.sourceOutdated
               ? 'Earlier answer linked to a superseded report entry'
@@ -705,7 +723,9 @@ export function Appendix({ e, name }: { e: Encounter; name: string }) {
                 : 'Superseded answer'}{' '}
             · {a.id} · {date(a.createdAt, true)}
           </p>
+          {a.by && <p>Answered by the person’s {a.by}</p>}
           <blockquote>{a.text}</blockquote>
+          {e.attributionCheck?.answerIds.includes(a.id) && <strong>Check who this answer describes</strong>}
         </section>
       ))}
       <h2>Finding sources</h2>
@@ -781,7 +801,7 @@ export function Appendix({ e, name }: { e: Encounter; name: string }) {
       <h2>Topic sources and versions</h2>
       {e.assessments.map((a) => (
         <section key={a.version}>
-          <h3>Topics version {a.version}</h3>
+          <h3>Topics version {a.version}{(e.scopeReason || a.historyRevision !== e.historyRevision) && ' · Outdated'}</h3>
           <p>
             History {a.historyRevision} · {a.provider.provider} ·{' '}
             {a.provider.returnedModel || a.provider.requestedModel} ·{' '}

@@ -1,0 +1,122 @@
+# Offline single-host reference. Stage all three images and the site directory
+# first. No build step, registry contact or published database port.
+x-pg: &pg postgres:16.15-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+x-client: &client
+  PGHOST: db
+  PGUSER: clinicalhistory
+  PGDATABASE: clinicalhistory
+  PGPASSWORD_FILE: /run/secrets/database_password
+services:
+  db:
+    image: *pg
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: clinicalhistory
+      POSTGRES_USER: clinicalhistory
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+    secrets: [database_password]
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [records]
+    healthcheck:
+      # Initialization opens a temporary Unix socket before the serving
+      # instance. A restore must wait for both the final listener and socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U clinicalhistory -d clinicalhistory && pg_isready -U clinicalhistory -d clinicalhistory"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    image: ${HEALTHCTL_IMAGE:?Stage the verified core image}
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      <<: *client
+      PGSSLMODE: disable
+      CLINICAL_LISTEN: ":8443"
+      HEALTHCTL_ROUTING_MODE: blocked
+      CLINICAL_CLINIC_MODE: "on"
+      CLINICAL_DISPLAY_NAME: healthctl
+      CLINICAL_CLINIC_NAME: ${HEALTHCTL_SITE_NAME:?Set the organization name}
+      CLINICAL_CLINIC_CONTACT: ${HEALTHCTL_SITE_CONTACT:?Set the operator contact}
+      CLINICAL_PUBLIC_ORIGIN: ${HEALTHCTL_SITE_ORIGIN:?Specify the HTTPS origin}
+      CLINICAL_SECURE_COOKIE: "true"
+      CLINICAL_DATA_KEY_FILE: /run/secrets/clinical_data_key
+      HEALTHCTL_TLS_CERT_FILE: /run/secrets/site_chain
+      HEALTHCTL_TLS_KEY_FILE: /run/secrets/site_key
+      HEALTHCTL_TLS_CA_FILE: /run/secrets/site_ca
+      HEALTHCTL_SETUP_CODE_FILE: /run/secrets/setup_code
+    secrets: [database_password, clinical_data_key, site_chain, site_key, site_ca, setup_code]
+    networks: [records, clinical]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 128
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "/app", "healthcheck"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  entrance:
+    image: ${HEALTHCTL_IMAGE:?Stage the verified core image}
+    pull_policy: never
+    command: [hospital-entrance]
+    depends_on:
+      app: {condition: service_healthy}
+    ports: ["127.0.0.1:${HEALTHCTL_SITE_PORT:-19443}:9443"]
+    networks: [clinical, loopback]
+    read_only: true
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    pids_limit: 64
+    mem_limit: 128m
+  backup:
+    image: ${HEALTHCTL_BACKUP_IMAGE:-healthctl-1-qa:hospital-backup}
+    pull_policy: never
+    restart: unless-stopped
+    depends_on:
+      app: {condition: service_healthy}
+    user: postgres
+    entrypoint: ["/bin/sh", "/opt/backup.sh"]
+    environment:
+      <<: *client
+      BACKUP_KEY_REQUIRED: "1"
+      BACKUP_KEY_FILE: /run/secrets/backup_key
+      BACKUP_KEEP: "7"
+      BACKUP_KEEP_DAYS: "30"
+      BACKUP_INTERVAL_HOURS: "24"
+    volumes:
+      - snapshots:/var/lib/postgresql/data
+    secrets: [database_password, backup_key]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [records]
+networks:
+  clinical:
+    internal: true
+  loopback: {}
+  records:
+    internal: true
+volumes:
+  database:
+  snapshots:
+secrets:
+  database_password:
+    file: ${HEALTHCTL_SITE_DIR:?Set the private site path}/database_password
+  backup_key:
+    file: ${HEALTHCTL_SITE_DIR}/backup_key
+  clinical_data_key:
+    file: ${HEALTHCTL_SITE_DIR}/clinical_data_key
+  setup_code:
+    file: ${HEALTHCTL_SITE_DIR}/setup_code
+  site_chain:
+    file: ${HEALTHCTL_SITE_DIR}/chain.pem
+  site_ca:
+    file: ${HEALTHCTL_SITE_DIR}/ca.pem
+  site_key:
+    file: ${HEALTHCTL_SITE_DIR}/key.pem

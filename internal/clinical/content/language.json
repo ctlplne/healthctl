@@ -1,0 +1,12 @@
+{
+  "review": { "status": "development", "reviewer": "", "reviewedOn": "" },
+  "version": "development-9",
+  "locale": "en-IN",
+  "population": "All English interview and draft users",
+  "owner": "Clinical lead, unassigned",
+  "sources": ["Authored synthetic language examples. No clinical authority."],
+  "reassessment": "Before activation and after any language, script or message change",
+  "distinctive": "mujhe muje mujko mereko mujhey mera meri mere humko mujheko maine hamara hamari unko unka unki unke apna apni bukhar bukhaar bhukhar zukam jukaam sardi khansi khaansi dard dardh davai dawai dawa dawaiyan saans ulti petme chakkar chakar lene jalan sujan soojan ghabrahat thakaan khujli pehle pehli zyada jyada takleef dikkat theek thik thoda thodi nahi nahin nhi nahee hoon",
+  "markers": "aa aata aati aate aayi aya aaya ab abhi aaj aj aur baar baad bahut bohot bhi bola chal din diye diya farak gaya gayi gya gyi hai hain hee hi hoti hota hote hua hui ho kal kam kar ke kha khana khane ki ko kuch koi kab kabhi lag li liya mein mai muj ne neend pada par pe raat raha rahe rahi rha rhi se sir tab tak tha thi theh teen toh wala wali ye yeh",
+  "notice": "Some words may need translation. The app could not check text that is not in English for urgent signs. Please write in English or ask for language assistance. If this may be urgent, tell clinic staff or seek local emergency care now."
+}

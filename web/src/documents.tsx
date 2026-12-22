@@ -286,8 +286,8 @@ export function SourceReview({
               >
                 {docs.map((d) => (
                   <option value={d.id} key={d.id}>
-                    {d.title || 'Report'} · {d.rows?.length || 0} source
-                    passages
+                    {d.title || 'Report'} · {d.rows?.length || 0} source{' '}
+                    {d.rows?.length === 1 ? 'passage' : 'passages'}
                   </option>
                 ))}
               </select>
@@ -383,6 +383,11 @@ function RowEditor({
           </label>
         ))}
       </div>
+      <p className="metadata">
+        A warning about your own comment stays active if you leave the comment blank,
+        withdraw the entry or change the report owner. To correct your statement,
+        enter the revised wording in Correction or disagreement.
+      </p>
       <label>
         Who does the finding describe?
         <select
@@ -420,7 +425,9 @@ function OriginalPage({
   kind,
   title,
   locator,
+  bounds,
 }: {
+  bounds?: ReportRow['region']
   url: string
   kind: string
   title: string
@@ -432,6 +439,21 @@ function OriginalPage({
     [enlarged, setEnlarged] = useState(false),
     [failed, setFailed] = useState(false)
   const src = '/api' + url + '/page/' + page
+  const container = useRef<HTMLDivElement>(null)
+  const selected = page === first ? bounds : undefined
+  const margin = selected ? Math.ceil(selected.pageWidth / 60) : 0
+  const frame = selected && {
+    x: selected.x - margin,
+    y: selected.y - margin,
+    width: selected.width + margin * 2,
+    height: selected.height + margin * 2,
+  }
+  const centerLine = () => {
+    const view = container.current
+    if (!view || !selected) return
+    view.scrollTop = (selected.y + selected.height / 2) * view.scrollHeight / selected.pageHeight - view.clientHeight / 2
+    view.scrollLeft = (selected.x + selected.width / 2) * view.scrollWidth / selected.pageWidth - view.clientWidth / 2
+  }
   return (
     <div className="original-page">
       <h4>Original page {page}</h4>
@@ -463,7 +485,10 @@ function OriginalPage({
           type="button"
           className="text-button"
           aria-pressed={enlarged}
-          onClick={() => setEnlarged(!enlarged)}
+          onClick={() => {
+            setEnlarged(!enlarged)
+            requestAnimationFrame(centerLine)
+          }}
         >
           {enlarged ? 'Fit page to width' : 'Enlarge page'}
         </button>
@@ -471,6 +496,9 @@ function OriginalPage({
           Open full-size page
         </a>
       </div>
+      {!failed && bounds && page === first && (
+        <p>The outline shows the approximate line read by OCR. Compare every digit and unit with the original before confirming.</p>
+      )}
       {failed ? (
         <p role="alert">
           This page could not be displayed. Check the page number or download
@@ -479,17 +507,33 @@ function OriginalPage({
       ) : (
         <div
           className="page-raster"
+          ref={container}
           role="region"
           aria-label="Original page image"
           tabIndex={0}
         >
-          <img
-            key={page}
-            className={enlarged ? 'enlarged' : ''}
-            src={src}
-            alt={title + ' · original page ' + page}
-            onError={() => setFailed(true)}
-          />
+          <div className={enlarged ? 'page-surface enlarged' : 'page-surface'}>
+            <img
+              key={page}
+              src={src}
+              alt={title + ' · original page ' + page}
+              onLoad={centerLine}
+              onError={() => setFailed(true)}
+            />
+            {bounds && page === first && (
+              <svg
+                className="ocr-outline"
+                viewBox={`0 0 ${bounds.pageWidth} ${bounds.pageHeight}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <rect {...frame}
+                  fill="none" stroke="white" strokeWidth={4} vectorEffect="non-scaling-stroke" />
+                <rect {...frame}
+                  fill="none" stroke="#005c55" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+              </svg>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -636,6 +680,12 @@ function DocumentReview({
             original report belongs to you.
           </Callout>
         )}
+        {e.warnings.some(w => w.active && w.documentId === doc.id && w.rule === 'report_review_comment') && (
+          <Callout title="A warning about your comment is still active">
+            This warning concerns what you wrote. Changing who owns the report
+            or withdrawing a row cannot clear it. Check the warning above.
+          </Callout>
+        )}
         <h3 className="subheading">Original passages and transcriptions</h3>
         <p className="lede">
           Check the printed digits, dates, units, and row alignment. A confirmed
@@ -724,6 +774,7 @@ function DocumentReview({
                       kind={doc.kind}
                       title={doc.title}
                       locator={row.locator}
+                      bounds={row.region}
                     />
                   )}
                 </>

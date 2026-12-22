@@ -11,7 +11,7 @@
   },
   "recognizedBy": "(?i)\\b(cough|coughing|breathless|breathing|wheez(?:e|ing)|noisy breathing|chest infection)\\b",
   "interviewGuidance": [
-    "The patient is under 18 and a parent or carer may be answering. Establish how the child is breathing, feeding and sleeping, and whether the cough or noisy breathing started suddenly.",
+    "The person is under 18 and a parent or carer may be answering. Establish how the child is breathing, feeding and sleeping, and whether the cough or noisy breathing started suddenly.",
     "Struggling to breathe, blue lips or being too breathless to feed or speak may need an immediate interruption."
   ],
   "requiredDetails": [

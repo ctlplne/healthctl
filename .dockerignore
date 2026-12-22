@@ -10,3 +10,5 @@ build
 *.dump
 
 **/__pycache__
+.upgrade
+*.dump.sealed

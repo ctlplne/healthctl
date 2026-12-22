@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/ctlplne/healthctl/internal/medicines"
 )
 
 // A background topic is one routine question the app asks in every guided
@@ -320,8 +322,25 @@ func (e *Encounter) entriesText(entries []map[string]string) (backgroundTopic, s
 		return *t, "", fmt.Errorf("Add up to %d entries", maxEntries)
 	}
 	var lines []string
+	choices := map[string]string{}
 	for _, entry := range entries {
+		if t.id == "medicines" {
+			name, selection := entry["name"], entry["selection"]
+			if _, err := medicines.Fixture.Choose(name, selection, "user"); err != nil {
+				return *t, "", err
+			}
+			// Repeated identical answers collapse into one finding. Refuse
+			// incompatible links to its single source.
+			line := entryLine(*t, entry)
+			if earlier, ok := choices[line]; ok && earlier != selection {
+				return *t, "", errors.New("Check the compositions on the repeated entry")
+			}
+			choices[line] = selection
+		}
 		for key, v := range entry {
+			if t.id == "medicines" && key == "selection" {
+				continue
+			}
 			if !slices.ContainsFunc(t.fields, func(f EntryField) bool { return f.ID == key }) {
 				return *t, "", errors.New("An entry has a field this question does not use")
 			}
@@ -342,10 +361,27 @@ func (e *Encounter) entriesText(entries []map[string]string) (backgroundTopic, s
 // recordEntries keeps the fields with the answer and records one finding per entry.
 func (e *Encounter) recordEntries(t backgroundTopic, entries []map[string]string) {
 	a := &e.Answers[len(e.Answers)-1]
-	a.Entries = entries
+	a.Entries = make([]map[string]string, 0, len(entries))
 	for _, entry := range entries {
+		words := map[string]string{}
+		for k, v := range entry {
+			if k != "selection" {
+				words[k] = v
+			}
+		}
+		a.Entries = append(a.Entries, words)
+		before := len(e.Facts)
 		e.recordFinding(FindingProposal{
 			Evidence: Evidence{a.ID, entryLine(t, entry)}, Concept: entryConcept(t, entry), Status: "reported_present", Subject: t.subject(),
 		}, "patient_answer", "", false)
+		if t.id == "medicines" && len(e.Facts) > before {
+			by := "user"
+			if a.By != "" {
+				by = "carer"
+			}
+			if link, err := medicines.Fixture.Choose(words["name"], entry["selection"], by); err == nil {
+				e.Facts[before].Medicine = &link
+			}
+		}
 	}
 }

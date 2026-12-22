@@ -1,5 +1,205 @@
 # Changelog
 
+## Unreleased · experimental beta
+
+- [Sign out before returning a clinic device](docs/user-guide.md#if-your-clinic-sent-you-a-link). Refuse conflicting intake submissions and keep the original destination on reopen.
+
+- [Check each masked handoff](evaluation/study/README.md#check-recorded-handoffs) against the original before grading. Show incomplete and abandoned assignments, preserve safety disagreements and withhold incomplete costs.
+
+- Require an explicit build selection for browser and recovery checks. [Restore verification](docs/v1/decision.md#verification-and-limits) now respects the model-free setting and keeps existing installation settings separate. Compare [disconnected observations](docs/v1/qualification.md#check-the-processes-separately) without exporting raw logs.
+
+- Stop the hardening check and CI safety step on [held-out warning discrepancies](docs/v1/safety.md#compare-individual-cases). Check that each required entry path, dictation draft and random sequence actually ran. The existing 12 misses still block release.
+
+- [Check a study plan against its original receipt](docs/v1/acceptance.md#local-observer-worksheet) before scoring. A stopped exercise keeps its stop decision even when nine personal attempts finish.
+
+- [Hide private clinic codes](docs/v1/follow-up.md#show-a-private-visit-link) after a tab switch, display timeout, failed check, replacement or revocation. Checking an existing display leaves idle sign-out intact.
+
+- [Compare original answers and findings](docs/v1/follow-up.md#compare-answers-with-findings) in the journal and assigned clinic history. Mark detailed interview answers without direct links in the full report.
+
+- Exercise a replacement QR invitation with a separate front desk account. Verify that an approved referral remains inaccessible to reception and that a fictional clinic reset ends both staff sessions.
+
+- Verify [all three Kubernetes configurations](docs/v1/site.md#maintenance-and-recovery-manifests) against one set of reviewed settings. Require an explicit registry and a separate image digest for the backup worker. Review and regenerate older manifests.
+
+- [Recalculate benchmark totals](docs/v1/live.md#reconcile-a-saved-run) from the individual results. Keep focused repeats separate, show missing measurements and flag each disagreement with a recorded total.
+
+- Run browser checks against a [verified Linux archive](docs/v1/preview.md#check-the-browser-against-a-retained-archive). Check [individual warning, wording and extraction discrepancies](docs/v1/safety.md#compare-individual-cases) when repeating synthetic evaluations. An unchanged failure remains open.
+
+- Limit [visit research](docs/evidence.md#compare-a-passage-with-this-visit) to the feature asked about. Compare each excerpt with the original answer and distinguish denials, uncertainty, conflicts and missing information. Repeat searches from earlier builds.
+
+- Exercise the [screen reader](docs/v1/decision.md#check-the-linux-screen-reader) from the skip link through report download. Compare sign-in announcements using desktop and browser keyboard navigation. Check that each current release decision matches the requirements matrix.
+
+- Reopen an existing synthetic lab in place. Use the protected upgrade command to apply new software. Block startup during maintenance or when previously installed components are missing.
+
+- Keep journal actions disabled until refreshed visits are ready. This prevents a missed click when starting a return visit after pausing an interview.
+
+- Refuse unknown migration histories before startup or rollback. Add a [native backup check](docs/v1/desktop.md#check-a-backup-before-rollback) for saved specialist permissions without switching the active journal.
+
+- Let an assigned clinician [ask about one confirmed answer](docs/v1/follow-up.md#review-one-confirmed-answer). Check the request in the visit, reply or correct the original through the existing history editor. Migration 040 starts empty.
+
+- Check every staged encounter before a managed downgrade. Refuse earlier specialist permissions and incomplete scans. See [recovery instructions](docs/operations.md#upgrades-and-rollback).
+
+- Keep child and pregnancy-related records history-only across intake, reopening, corrections and queued work. Retain reported history, old results and warnings. Show [two separate limitations](docs/v1/screens/specialist-scope.png). Keep affected backups away from earlier programs even when both switches are cleared.
+
+- Extend [disconnected checks](docs/v1/qualification.md#expanded-browser-observation) to include the browser process throughout the selected journeys. Keep unreachable calls and unclassified events in the failure count.
+
+- Count saved rejections as failed encounter jobs. Show [background capacity, delayed work and interrupted attempts](docs/v1/request-limits.md#read-a-local-operations-report) without exposing record text, names or provider addresses.
+
+- Separate urgent warnings, prompt checks, language limitations and earlier notices in the clinic list, personal history, reports, briefs and record downloads. Preserve earlier messages in the brief. See the [display rules](docs/v1/safety.md#reading-notice-states).
+
+- Added [disconnected browser and database checks](docs/v1/qualification.md#runtime-connection-checks) for fictional exercises. The browser attempted connections despite having no external route. Keep disconnected qualification open.
+
+- Extend local masking to decimal digits in regional scripts, spaced document numbers and more labeled birth dates. Preserve the original report and the byte positions of masked spans. Review the [remaining limits](PRIVACY.md).
+
+- Identify the [installed content](docs/v1/content.md) and the original version behind new warnings and topics. Compare local inventories, preserve decision history, and count affected or unverified items in a local export. A file review cannot authorize care.
+
+- Read back encrypted desktop archives before publishing. Check the full PostgreSQL dump and restrict [scheduled rotation](docs/v1/site.md#backup-upgrades-and-rotation) to valid, regular snapshot files. Report failed, missing, overdue and inconsistent backup dates. Show launcher controls and retry failed status checks in the journal.
+
+- Corrected [warning delivery](docs/decisions/0014-warning-delivery.md) for pasted spacing, repeated phrases, corrections and changes of report owner. A blank replacement note or withdrawn row cannot resolve a personal warning. Previous decisions are preserved. Development content remains unapproved.
+
+- Preserved older [citation records](docs/evidence.md#research-on-a-visit) when they match the active source exactly. Earlier excerpts open directly from the saved history.
+
+- Added [protected native updates](docs/v1/desktop.md#update-a-native-workspace) for the desktop preview. The controller checks the build and local inventory and requires an encrypted before-update copy. Retain the original app for independent recovery.
+
+- Applied the [age and population limits](docs/evidence.md#research-on-a-visit) before ranking reading attached to an assessment. Clinicians can see the attached scope before searching. Reopened citations must match their saved edition.
+
+- Added [carer attribution checks](docs/v1/follow-up.md#check-who-an-answer-describes) to review, reports and handoffs. Corrections retain earlier wording. Carer drafts now identify the reporter. Ambiguous carer concerns stay in the [ABDM narrative](docs/abdm.md) without an active condition.
+
+- Added [separate regional language checks](docs/v1/safety.md#regional-language-detection--series-2) that report each missed notice and matched phrase group. Hindi clinical use remains disabled.
+
+- Added a [two-process recovery drill](docs/v1/site.md#worker-recovery-drill) for live requests, queue pickup, interrupted responses and deliberate retries.
+
+- Fixed [ABDM downloads](docs/abdm.md) that included report rows in reported history, treated report questions as active conditions or omitted the fictional label. Added clinician disclosure, local identifier coding, warning metadata and a disconnected profile test with six rejection controls.
+
+- Wait for PostgreSQL to serve network connections as well as local connections before startup and recovery. Verify the temporary first-boot server cannot trigger a restore. Use the exact freshly staged runtime and reader for the Mac build.
+- Added a [single operator recovery replica and optional scheduled encrypted snapshots](docs/v1/site.md#maintenance-and-recovery-manifests) to the local Kubernetes renderer. Verify these settings with site operators before use.
+
+- Added [offline review tools](docs/v1/medicine-import.md) for coded products, explicit pairs and exact local label quotations. The examples use entirely fictional content.
+
+- Explain who “I” describes when a carer writes on someone else's behalf. Added the [India evaluation](docs/v1/india.md) separately from the original release comparison, including its failures.
+
+- Added a [final encrypted hospital export](docs/v1/site.md#retire-a-single-host-project) for the stopped single-host application. The database stays available to the operator. The new exercise restores the last registration and checks that a previous deletion stays in effect.
+
+- Migration 039 requires [review of the proposed assignment](docs/v1/follow-up.md#review-an-assignment) before saving changes to clinician or measurement access. Refresh the day after a conflict or restore. Reload older tabs before editing.
+
+- Added role and keyword filters to readiness checks. Report empty periods and missing prices separately from estimated zero. Migration 038 records connection checks, fictional interview checks and external dictation separately from encounter work. No change to daily reservations.
+
+- Recover an interrupted local recheck without sending the task again. A clinician can check their own receipt while assigned. The current task list, visit revisions and eligible handoffs come from one database snapshot.
+
+- Generate scanned text and highlight positions in one recognition pass. Keep a plain-text comparison and exercise the same report with restricted CPU time.
+
+- Migration 037 saves the first visit, registration, audit and retry receipt together. A repeated submission cannot issue another private link. Front desk and owner searches keep names out of the URL. Switching day or search clears older results.
+
+- Recheck active sources when returning a search or opening a citation. Discard results for changed search modes or visit revisions. Display the access check time and hide expired snapshots.
+
+- Kept queue failures and saved retry instructions in one transaction and released the recovery reader before opening new writes. A user still decides whether to retry.
+- Added [document comparison and approval replay](docs/v1/follow-up.md#compare-a-document-before-approving). Checked the clinician’s current assignment, department and sources together with print and copy authorization. Editing the question discards late results for the old wording.
+
+- Display emergency guidance while saving a diary entry, correcting a screening answer or retrying a safety check. Clear the journal on **End every session** and keep **Reload workspace** available after dismissing a settings error.
+
+- Added [local diary search](docs/v1/follow-up.md#find-and-reuse-an-episode) by words and start date. Retained earlier notices in selected history and exports, protected consent during a diary loading failure and fixed retries after contact changes. Kept language limitations visible alongside urgent messages.
+
+- Replaced destructive Docker rollback with a [sealed pre-upgrade archive and staged database switch](docs/operations.md#upgrades-and-rollback). Retain the newer database offline. Keep the archive key separate. Added isolated lab upgrade and rollback commands.
+
+- Added an [owner departure review](docs/v1/follow-up.md#before-an-account-leaves) for assignments, open rechecks and incoming handoffs. It leaves the removal action available and excludes clinical details. Assigned authors can now change or end a task handoff in one transaction without rewriting history.
+
+- Added [fixed calculator examples](docs/v1/calculations.md) for fictional-clinic clinicians and distinguished repeat reads in the calculation audit trail. Separated focused browser outputs from native reader sources and added Playwright collection to the hardening checks.
+
+- Fixed rehearsal totals on busy installations. A [local feedback download](docs/v1/desktop.md#review-a-fictional-exercise-before-sharing) now keeps the exact reviewed snapshot and stops on unexpected fields or changed results.
+- Expanded [history origins](docs/v1/desktop.md#read-a-history-export) and print metadata. Distinguished unfinished downloads, bound web exports to the reviewed encounter revision and eliminated repeated checklist scans.
+
+- Bound the sign-in check when the database is unreachable and separated Kubernetes liveness from database readiness. Added [network partition and WAL recovery drills](docs/v1/site.md#database-isolation-and-wal-recovery). The browser keeps timeouts active through response completion, checks workspace changes before retrying and explains how to verify interrupted writes.
+
+- Added a [running build identifier](docs/v1/preview.md#identify-the-running-build) to operations, the server version command and new assessment metadata. Kept the base version and existing records unchanged.
+
+- Added optional [Windows printed report packaging](docs/v1/desktop.md) with a separately approved inventory, version checks, private tool paths and a restore drill. The default Windows preview accepts text without invoking installed PDF or image tools. The combined test report now preserves nested build errors.
+
+- Added [signed update staging](docs/v1/updates.md) for a connected operator host and explicit unsigned inventory preparation. The offline checker and the app remain independent of a mirror. Verified disconnected replacement, local service loss, restoration and rollback with synthetic fixtures.
+
+- External interview findings now check that qualifiers, quoted values, units, timing and speaker belong to the same statement. Validator-7 preserves the original wording and existing warnings. Review earlier findings against the original answers.
+
+- Added a [local independent operation worksheet](docs/v1/acceptance.md#local-observer-worksheet) for all four audiences. It preserves missing starts, assistance, recovery objectives and stopped exercises. No trials have been conducted.
+
+- Added [per-task daily request limits](docs/v1/request-limits.md) and usage checks. Migration 035 preserves existing operation limits and pauses restored caps for review. Migration 036 closes outstanding consultation permissions and unread emergency cover. A household switch now invalidates these permissions and old previews.
+
+- Added [one-read consultation summaries](docs/v1/transfer.md) for two confirmed histories on one installation. Migration 034 starts with no grants. Use matching backup tools to omit temporary permissions with sessions.
+
+- Updated wording for people attending a visit and those answering on their behalf. Added checks for screens, labels, report writers and guides. Existing FHIR and SMART identifiers and quoted source text are preserved.
+
+- Return visits show the original finding’s subject and source. Changing a selection resets consent and dropping a change clears its hidden note. Earlier record identifiers stay local during model requests.
+- Model calls now use the same database lease for direct and background requests. A second replica can recover interrupted work without reissuing requests. Expired workers cannot commit after waiting for a write.
+
+- Saved visit links now show a loading status until the requested record is verified. A failed load offers a retry or an explicit return to the journal. Session expiry clears prior journal rows.
+
+- Added an [offline file collector](docs/v1/audit.md) for verified audit exports. It rejects duplicate fields, incomplete pages and gaps. Updated the recovery drill to preserve the tested image throughout maintenance and to exercise a stopped provider before urgent review and optional topics.
+
+Added a separate [fictional practice startup](docs/v1/decision.md), model-free Linux application archives with software inventories, and verification of the staged image during upgrade and restore. Updated access, privacy, operation and release notes.
+
+- Clinicians can name one colleague to receive a follow-up task after the owner reassigns the visit. Older tasks remain private. The operations page counts open tasks without an eligible assignee. See the [handoff and offboarding procedure](docs/v1/follow-up.md).
+
+- A full database write now returns safe recovery instructions with a support event ID. The private-site drill measures restore and failover against two configurable time limits.
+
+- Added a content review deadline and ranked local topic and feature aliases for reference browsing. Chart links now exclude conflicting passages, past symptoms and report measurements. Older citations retain their original text with a status notice.
+
+- Native Apple silicon preview reads PDFs and English printed images with an included helper. Scanned suggestions stay uncertain and require review. Updated package checks, notices and original-file recovery tests.
+
+- Private site backups now require a separate archive key and backup image. See the [site upgrade steps](docs/v1/site.md) before restarting the scheduler. Added authenticated restore into an empty recovery project, full destination reporting and a same-host standby rehearsal.
+
+- Added a test-only connection observer for the model-free disconnected setup, restart, restore and printed reader drill.
+
+- Added a continuous fictional report-first visit rehearsal that closes the original tab during processing and follows a family-history correction through the revised export and brief.
+
+- Migration 032 closes outstanding emergency grants. Take a new backup after migration. Portable restores retain the event without restoring sign-in or temporary access.
+
+- Added logged one-time emergency summaries for a second clinician in the same department. The owner verifies the request, the covering clinician confirms the visit and a separate auditor records a decision. Updated the visit notice.
+
+- Migration 030 requires owner review before older registrations can be used with directory departments. Existing directory-linked visit assignments and invitations close. Follow the [migration steps](docs/v1/identity.md).
+
+- Compare accepted test-lab results across assigned visits and record clinician-approved local rechecks with dated outcomes. Alias grouping stays disabled pending review.
+
+- Native preview launchers can check local resources before setup. Long operations display elapsed seconds.
+
+- Added an India publisher directory for signed-in briefs. Seven link-only mappings await clinical review. No source text is included.
+
+- Added clinic account administrator, auditor and clinical lead permissions. On upgrade, existing clinic invitations expire and visit sessions close. Saved answers remain. Reissue authorized links. New invitations end when their latest issuer is removed or disabled.
+
+- Added a signed data inventory and a separately built comparison harness. Recorded provider repair counts and per-task measurements. Neither local model is qualified.
+
+- Printed rows can highlight their approximate location on the original scan. Each recognized entry starts uncertain. Added an isolated 30-panel OCR exercise and a check for the zoomed 360 px view.
+
+- Managed deployments can pin task, region, configuration, returned model and expiry. Hospital templates block model traffic by default. Validator-6 narrows evidence matching for symptoms, denials and uncertainty. History and print explain source rejections.
+
+- Migration 026 adds local privacy requests, a public office contact and a separate incident workflow. No automatic disclosure, deletion or notification. Closed request metadata expires after 30 days.
+
+- Added an offline Windows build procedure with strict PostgreSQL staging and a shared desktop service test. No Windows runtime is bundled in the repository.
+
+- Added focused synthetic replays, accepted-source traces and offline reconciliation. Tightened model finding checks and the SAML assurance profile. Retained body-system labels in the reviewed history.
+
+- Added a model-free native Apple silicon preview, a local component staging verifier, SAML sign-in and migration 025 for timed fictional exercises. Local help and mobile installation assets are bundled.
+
+- Migration 024 adds owner-only reconciliation on restore, link revocation and queue cancellation. Added private site preflight, HTTPS Compose, a Kubernetes app renderer and aggregate operations checks.
+
+- Migration 023 adds optional OIDC sign-in and a limited SCIM Users interface for clinic staff. Directory mode disables local staff passwords. A monitoring download fix preserves individual event lines.
+- Migration 022 backfills the primary installation audit chain and adds protected checkpoints and a minimal monitoring export. Store checkpoints separately.
+- Migration 021 adds test-only lab results, supersession, local acknowledgments and document invalidation. Assigned clinicians can download FHIR observations and a preliminary ABDM health document with an embedded PDF.
+- Migration 020 records private, revision-bound calculations. Only the fictional BMI exercise is enabled. Synthetic plan tests pin the saved model and count generation attempts.
+- Migration 019 adds a measurements-only role and optional clinician registration privileges. Existing staff receive no added rights. The clinician must renew a draft after a history or measurement revision. No automatic interpretation of readings is available.
+
+- Migration 018 stages managed references until review. New interactive rights expire by workspace and date. Lookups explain their matching method and show coverage gaps.
+
+- Added optional fictional product lookup, staged CSV validation and separate clinician checks. Payload 3 stores checks with the encrypted history. Use the pre-upgrade snapshot for rollback. No real product data or clinical approval is included.
+
+- Added household journals for an authorized carer, per-profile erasure and comparison of confirmed rows with matching printed labels and units. Backups can still contain deleted profiles.
+- Added a separate macOS development build without bundled models. Keep normal speech verification for the distribution build.
+
+- Froze the beta 7 synthetic comparator and opened a 1.0 acceptance and failure register.
+
+- Added four starting points, a scripted fictional clinic with a reset and report, QR invitations and revocation. An existing clinician must be assigned before viewing any earlier visit after migration 015. Review these assignments after upgrade.
+- Separated the journal from clinic records. Added visit research, clinician-owned encrypted drafts and revision-specific approval. These features remain experimental.
+- Added renewable job leases and stopped requeuing healthy requests on every process start. Indexed clinical vocabulary without changing precedence.
+
+- Added a personal included-request benchmark with no fallback, local identifier masking before generation, and checks on quoted source spans. Review all text before submitting. Masking may miss identifiers.
+- Added source ranges in a separate clinical-history/2 download, retaining the earlier format. Development policy 8 flags some Hindi written in Latin letters. Hindi clinical use is unsupported.
+
 ## 0.2.0-beta.7: topics to raise at your visit, fuller histories and clinic mode
 
 The optional "assessment" is now presented as **Topics to raise at your visit**. Wording only: the history, safety screen and stored data are unchanged. The legal and regulatory position of this feature has not been reviewed.

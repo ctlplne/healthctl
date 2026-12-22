@@ -16,6 +16,8 @@ type Applicability struct {
 	MaxAge int    `json:"maxAge"`
 }
 type Passage struct {
+	ManifestHash  string         `json:"manifestHash,omitempty"`
+	License       *Access        `json:"license,omitempty"`
 	Applicability *Applicability `json:"applicability,omitempty"`
 	Conditions    []string       `json:"conditions,omitempty"`
 	Features      []Feature      `json:"features,omitempty"`
@@ -40,22 +42,29 @@ type Passage struct {
 	Topics        []string       `json:"topics"`
 }
 type Pack struct {
-	ID       string    `json:"id"`
-	Version  string    `json:"version"`
-	Title    string    `json:"title"`
-	Passages []Passage `json:"passages"`
+	Links    []GuidanceLink `json:"links,omitempty"`
+	Access   *Access        `json:"access,omitempty"`
+	ID       string         `json:"id"`
+	Version  string         `json:"version"`
+	Title    string         `json:"title"`
+	Passages []Passage      `json:"passages"`
 }
 type Collection struct {
-	ID          string `json:"id"`
-	Version     string `json:"version"`
-	Title       string `json:"title"`
-	Origin      string `json:"origin"`
-	Status      string `json:"status"`
-	Reason      string `json:"reason"`
-	InstalledAt string `json:"installedAt"`
-	Passages    int    `json:"passages"`
+	ReviewBlocked bool    `json:"reviewBlocked,omitempty"`
+	Access        *Access `json:"access,omitempty"`
+	ContentHash   string  `json:"contentHash"`
+	Usable        bool    `json:"usable"`
+	ID            string  `json:"id"`
+	Version       string  `json:"version"`
+	Title         string  `json:"title"`
+	Origin        string  `json:"origin"`
+	Status        string  `json:"status"`
+	Reason        string  `json:"reason"`
+	InstalledAt   string  `json:"installedAt"`
+	Passages      int     `json:"passages"`
 }
 type Result struct {
+	Trace         *Trace    `json:"trace,omitempty"`
 	CorpusVersion string    `json:"corpusVersion"`
 	Outcome       string    `json:"outcome"`
 	Reason        string    `json:"reason"`

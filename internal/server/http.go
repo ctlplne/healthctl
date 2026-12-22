@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/ctlplne/healthctl/internal/clinical"
@@ -27,6 +28,10 @@ import (
 )
 
 type Server struct {
+	DesktopArchive                        bool // launcher-specific recovery guidance only
+	ReviewPending                         atomic.Bool
+	CertificateExpiry                     time.Time
+	Identity                              *Identity
 	Lifetime                              context.Context
 	Store                                 *store.Store
 	Models                                *provider.Client
@@ -84,6 +89,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) error {
 }
 func (s *Server) respondErr(w http.ResponseWriter, err error) {
 	var p problem
+	var state interface{ SQLState() string }
 	switch {
 	case errors.As(err, &p):
 		emit(w, p.code, object{"error": p.message})
@@ -97,6 +103,15 @@ func (s *Server) respondErr(w http.ResponseWriter, err error) {
 		emit(w, 409, object{"error": "Review the current prior visit and selected findings before starting again."})
 	case errors.Is(err, store.ErrProviderChanged):
 		emit(w, 409, object{"error": "The default provider changed. Review its destination before starting."})
+	case errors.As(err, &state) && state.SQLState() == "53100":
+		// Never return the PostgreSQL diagnostic. It can include file and record details.
+		id := token(8)
+		s.Logger.Printf("event=storage_full id=%s", id)
+		emit(w, 503, object{"error": "Storage is full. Ask the operator to restore space. Reload and check the saved record before retrying.", "eventId": id})
+	case errors.Is(err, errSessionStore):
+		id := token(8)
+		s.Logger.Printf("event=session_store_unavailable id=%s", id)
+		emit(w, http.StatusServiceUnavailable, object{"error": "Unable to check your sign-in. Wait for the installation to reconnect. Reload and check what was saved before trying again.", "eventId": id})
 	default:
 		id := token(8)
 		s.Logger.Printf("event=internal_failure id=%s", id)
@@ -108,6 +123,10 @@ type apiHandler func(http.ResponseWriter, *http.Request, int) error
 
 func (s *Server) route(m *http.ServeMux, pattern string, protected bool, fn apiHandler) {
 	m.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
+		if s.ReviewPending.Load() && !reviewRoute(pattern) {
+			emit(w, 423, object{"error": "Restore review in progress. The owner must reconcile deletions, accounts and retention from the journal."})
+			return
+		}
 		var owner int
 		if protected {
 			c, err := s.who(r)
@@ -117,8 +136,20 @@ func (s *Server) route(m *http.ServeMux, pattern string, protected bool, fn apiH
 			}
 			r = r.WithContext(context.WithValue(context.WithValue(r.Context(), authKey{}, c.authenticated), callerKey{}, c))
 			owner = c.Owner
+			if s.ReviewPending.Load() && owner != 0 && c.Role != roleOwner {
+				s.respondErr(w, errForbidden)
+				return
+			}
+			if !s.ClinicMode && owner != 0 && owner != evaluationID && (strings.Contains(pattern, "/api/clinic/") || strings.Contains(pattern, "/api/visit")) {
+				s.respondErr(w, sql.ErrNoRows)
+				return
+			}
 			if owner == 0 {
 				emit(w, 401, object{"error": "Sign in to access your workspace."})
+				return
+			}
+			if scope := r.Header.Get("X-Healthctl-Actor"); scope != "" && scope != c.actorScope() {
+				emit(w, 409, object{"error": "This tab belongs to another workspace or sign-in. Reload before continuing."})
 				return
 			}
 			if r.Method != "GET" && r.Method != "HEAD" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-CSRF-Token")), []byte(csrf(c.raw))) != 1 {
@@ -143,6 +174,7 @@ func (s *Server) Handler() http.Handler {
 		s.startWorkers()
 	}
 	m := http.NewServeMux()
+	s.route(m, "POST /api/disclosure/preview", true, s.previewDisclosure)
 	s.route(m, "GET /api/session", false, s.session)
 	s.route(m, "POST /api/setup", false, s.setup)
 	s.route(m, "POST /api/login", false, s.login)
@@ -170,8 +202,12 @@ func (s *Server) Handler() http.Handler {
 	s.chatGPTRoutes(m)
 	s.interchangeRoutes(m)
 	s.evidenceRoutes(m)
+	s.route(m, "POST /api/medicines/search", true, s.medicineSearch)
 	s.installationRoutes(m)
+	s.workspaceRoutes(m)
+	s.profileRoutes(m)
 	s.clinicRoutes(m)
+	s.orgRoutes(m)
 	m.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { emit(w, 404, object{"error": "Unknown API operation."}) })
 	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200); io.WriteString(w, "ok\n") })
 	m.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
@@ -208,6 +244,7 @@ func (s *Server) Handler() http.Handler {
 		http.ServeFile(w, r, path)
 	})
 	cross := http.NewCrossOriginProtection().Handler(m)
+	samlPost := s.samlPostHandler()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
@@ -229,6 +266,17 @@ func (s *Server) Handler() http.Handler {
 		}
 		if !trusted {
 			emit(w, 403, object{"error": "Unrecognized application hostname."})
+			return
+		}
+		if s.ReviewPending.Load() {
+			_, pattern := m.Handler(r)
+			if strings.Contains(pattern, "/scim/") || strings.Contains(pattern, "/auth/callback") || strings.Contains(pattern, "/ehr/callback") {
+				w.WriteHeader(423)
+				return
+			}
+		}
+		if samlPost != nil && r.Method == "POST" && r.URL.EscapedPath() == samlPath {
+			samlPost.ServeHTTP(w, r)
 			return
 		}
 		cross.ServeHTTP(w, r)

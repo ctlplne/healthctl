@@ -1,0 +1,17 @@
+# Optional overlay for a reviewed HTTPS service on the private clinical
+# network. Does not add internet access or configure any credential.
+services:
+  app:
+    environment:
+      HEALTHCTL_ROUTING_MODE: restricted
+      HEALTHCTL_ROUTING_FILE: /run/site-routing/policy.json
+      HEALTHCTL_ROUTING_REGION: ${HEALTHCTL_ROUTING_REGION:?Supply the reviewed processing region}
+      HEALTHCTL_ROUTING_SHA256: ${HEALTHCTL_ROUTING_SHA256:?Supply the independently verified routing digest}
+      CLINICAL_ALLOWED_ENDPOINTS: ${HEALTHCTL_ROUTING_ENDPOINT:?Supply the approved HTTPS base}
+    volumes:
+      - type: bind
+        source: ${HEALTHCTL_SITE_DIR:?Supply a private site directory}/routing
+        target: /run/site-routing
+        read_only: true
+        bind:
+          create_host_path: false

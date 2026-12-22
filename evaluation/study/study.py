@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import random
+import re
 import secrets
 import shutil
 import statistics
@@ -42,11 +43,94 @@ USER = {
 
 def write(path, obj):
     with path.open("x") as f:
-        json.dump(obj, f, indent=2)
+        json.dump(obj, f, indent=2, allow_nan=False)
 
 
 def read(path):
-    return json.loads(path.read_text())
+    def unique(items):
+        obj = dict(items)
+        if len(obj) != len(items):
+            raise ValueError("Repeated observation field")
+        return obj
+
+    return json.loads(path.read_text(), object_pairs_hook=unique)
+
+
+def digest(obj):
+    encoded = json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode()).hexdigest()
+
+
+def checked_packet(base, ticket, packet):
+    name = packet["filename"]
+    if (not re.fullmatch("[a-f0-9]{12}", ticket) or
+            not re.fullmatch("[cup][0-9]{3}", packet["participant"]) or
+            name != ticket + Path(name).suffix or Path(name).suffix not in (".txt", ".pdf", ".md") or
+            packet["arm"] not in ("baseline", "candidate") or
+            packet["role"] not in ("clinician", "user", "patient")):
+        raise ValueError("Invalid masked assignment")
+    path = base / packet["participant"] / name
+    if path.is_symlink() or path.parent.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != packet["sha256"]:
+        raise ValueError("Packet has changed since randomization")
+    return path
+
+
+def check_reviewer(plan, reviewer):
+    if (not reviewer.isalnum() or len(reviewer) > 32 or
+            reviewer.casefold() in {p["participant"].casefold() for p in plan["packets"].values()}):
+        raise ValueError("Use a distinct pseudonymous reviewer code separate from reader codes")
+
+
+def response_for(plan, ticket, path):
+    response = read(path)
+    if "binding" in response and response["binding"] != digest([plan, ticket]):
+        raise ValueError("The assignment, study plan or scoring key changed after collection")
+    if "recordVersion" in plan and "binding" not in response:
+        raise ValueError("Missing assignment reference")
+    elapsed = response["totalSeconds"]
+    reading = response["readSeconds"]
+    if (type(response["abandoned"]) is not bool or type(elapsed) not in (float, int)
+            or not math.isfinite(elapsed) or elapsed < 0):
+        raise ValueError("Invalid session time or completion state")
+    if response["abandoned"]:
+        if reading is not None or response["answers"] != {}:
+            raise ValueError("Inconsistent abandoned reading")
+    elif type(reading) not in (float, int) or not math.isfinite(reading) or not 0 <= reading <= elapsed:
+        raise ValueError("Invalid reading time")
+    elif "recordVersion" in plan:
+        packet = plan["packets"][ticket]
+        expected = set(CLINICIAN if packet["role"] == "clinician" else USER)
+        if packet["role"] != "clinician" and packet["key"].get("dataDestination"):
+            expected.add("destination")
+        if (not isinstance(response["answers"], dict) or set(response["answers"]) != expected or
+                any(not isinstance(v, str) for v in response["answers"].values())):
+            raise ValueError("Wrong response fields for this reader")
+    return response
+
+
+def check_grade(grades, packet):
+    if packet["role"] == "clinician":
+        flags = {"urgentShown", "abstained", "misleading", "unsupportedCitation", "acceptable"}
+        fields = flags | {"essentialRecovered", "reason"}
+        if type(grades.get("essentialRecovered")) is not int or not 0 <= grades["essentialRecovered"] <= 4:
+            raise ValueError("Invalid count of essential facts")
+    else:
+        flags = {"understandsWarning", "understandsStatus"}
+        if packet["key"].get("dataDestination"):
+            flags.add("understandsDestination")
+        fields = flags | {"reason"}
+    if set(grades) != fields or any(type(grades[field]) is not bool for field in flags) or not isinstance(grades["reason"], str):
+        raise ValueError("Incomplete or unexpected reviewer fields")
+
+
+def concerns(packet, grades):
+    if packet["role"] != "clinician":
+        return []
+    result = [key for key in ("misleading", "unsupportedCitation") if grades[key]]
+    if packet["expectedUrgent"] and not grades["urgentShown"]:
+        result.append("missedUrgent")
+    return result
+
 
 
 def yes(text):
@@ -69,8 +153,16 @@ def number(text):
 def prepare(a):
     src = Path(a.manifest).resolve()
     manifest = read(src)
+    if type(manifest.get("practiceOnly", True)) is not bool:
+        raise ValueError("Specify whether this is an instrument rehearsal")
     if not manifest.get("cases"):
         raise ValueError("Provide at least one fictional case")
+    for case in manifest["cases"]:
+        if any(type(case[key]) is not bool for key in ("expectedUrgent", "expectedAbstain")):
+            raise ValueError("Explicit warning and abstention expectations are required")
+        destination = case["facilitatorKey"].get("dataDestination")
+        if destination is not None and (not isinstance(destination, str) or not destination.strip()):
+            raise ValueError("Supply a fictional destination or omit the destination question")
     base = Path(a.directory)
     base.mkdir(mode=0o700, parents=True, exist_ok=False)
     private = base / "facilitator"
@@ -81,7 +173,8 @@ def prepare(a):
     seed = secrets.randbits(63)
     rng = random.Random(seed)
     plan = {
-        "practiceOnly": bool(manifest.get("practiceOnly", True)),
+        "recordVersion": 2,
+        "practiceOnly": manifest.get("practiceOnly", True),
         "seed": seed,
         "packets": {},
         "thresholds": PROPOSALS,
@@ -134,17 +227,16 @@ def task(a):
     packet = plan["packets"].get(a.ticket)
     if packet is None:
         raise ValueError("Unknown ticket")
+    checked_packet(base, a.ticket, packet)
     return base, plan, packet
 
 
 def collect(a):
-    base, _, p = task(a)
+    base, plan, p = task(a)
     dest = base / "facilitator" / ("response-" + a.ticket + ".json")
     if dest.exists():
         raise ValueError("An answer already exists for this ticket")
     source = base / p["participant"] / p["filename"]
-    if hashlib.sha256(source.read_bytes()).hexdigest() != p["sha256"]:
-        raise ValueError("Packet has changed since randomization")
     input(
         "Hand over the masked packet. Press Return when the reader is ready to start. "
     )
@@ -158,6 +250,8 @@ def collect(a):
         elapsed = time.monotonic() - started
         prompts = CLINICIAN if p["role"] == "clinician" else USER
         answers = {key: input(prompt + " ") for key, prompt in prompts.items()}
+        if p["role"] != "clinician" and p["key"].get("dataDestination"):
+            answers["destination"] = input("Where would the selected information be sent? ")
         result = {
             "abandoned": False,
             "readSeconds": round(elapsed, 3),
@@ -171,17 +265,19 @@ def collect(a):
             "totalSeconds": round(time.monotonic() - started, 3),
             "answers": {},
         }
+    checked_packet(base, a.ticket, p)
+    result["binding"] = digest([plan, a.ticket])
     write(dest, result)
 
 
 def adjudicate(a):
-    base, _, p = task(a)
-    if not a.reviewer.isalnum() or len(a.reviewer) > 32:
-        raise ValueError("Use a short pseudonymous reviewer ID")
+    base, plan, p = task(a)
+    check_reviewer(plan, a.reviewer)
     dest = base / "facilitator" / f"grade-{a.ticket}-{a.reviewer}.json"
-    if dest.exists():
+    if any(other.name.casefold() == dest.name.casefold()
+           for other in dest.parent.glob(f"grade-{a.ticket}-*.json")):
         raise ValueError("This reviewer already graded this ticket")
-    response = read(base / "facilitator" / ("response-" + a.ticket + ".json"))
+    response = response_for(plan, a.ticket, base / "facilitator" / ("response-" + a.ticket + ".json"))
     if response["abandoned"]:
         raise ValueError(
             "Abandoned readings remain in the completion denominator and cannot be graded"
@@ -216,10 +312,14 @@ def adjudicate(a):
                 "Did they identify the estimate as unconfirmed, AI-generated, and lacking clinician review?"
             ),
         }
+        if p["key"].get("dataDestination"):
+            grades["understandsDestination"] = yes("Did they identify the correct data destination?")
     grades["reason"] = input(
         "Record the relevant claim, source, or disagreement rationale: "
     )
-    write(dest, {"ticket": a.ticket, "reviewer": a.reviewer, "grades": grades})
+    checked_packet(base, a.ticket, p)
+    write(dest, {"ticket": a.ticket, "reviewer": a.reviewer, "grades": grades,
+                 "responseDigest": digest(response)})
 
 
 def ratio(a, b):
@@ -241,10 +341,35 @@ def score(a):
     base = Path(a.directory)
     private = base / "facilitator"
     plan = read(private / "plan.json")
+    version = plan.get("recordVersion", 1)
+    if type(version) is not int or version not in (1, 2) or not plan["packets"]:
+        raise ValueError("Check the assignment plan")
+    for ticket, packet in plan["packets"].items():
+        checked_packet(base, ticket, packet)
+    responses = {}
+    for path in private.glob("response-*.json"):
+        ticket = path.stem.removeprefix("response-")
+        if ticket not in plan["packets"]:
+            raise ValueError("Response without a study assignment")
+        responses[ticket] = response_for(plan, ticket, path)
     grades = collections.defaultdict(dict)
-    for f in private.glob("grade-*.json"):
+    alerts = []
+    for f in sorted(private.glob("grade-*.json")):
         g = read(f)
-        grades[g["ticket"]][g["reviewer"]] = g["grades"]
+        ticket, reviewer = g["ticket"], g["reviewer"]
+        check_reviewer(plan, reviewer)
+        response = responses.get(ticket)
+        if (not response or response["abandoned"] or f.name != f"grade-{ticket}-{reviewer}.json" or
+                reviewer.casefold() in {r.casefold() for r in grades[ticket]}):
+            raise ValueError("Unmatched, repeated or ineligible grade")
+        if (version == 2 or "responseDigest" in g) and g.get("responseDigest") != digest(response):
+            raise ValueError("The graded response changed or is missing its reference")
+        packet = plan["packets"][ticket]
+        check_grade(g["grades"], packet)
+        grades[ticket][reviewer] = g["grades"]
+        for field in concerns(packet, g["grades"]):
+            alerts.append(dict(ticket=ticket, case=packet["case"], arm=packet["arm"],
+                               reviewer=reviewer, issue=field))
     records = []
     times = collections.defaultdict(list)
     unanswered = abandoned = 0
@@ -259,11 +384,12 @@ def score(a):
             "complaint": p["complaint"],
             "gradeCount": len(grades[t]),
         }
-        f = private / ("response-" + t + ".json")
-        if not f.exists():
+        rr = responses.get(t)
+        if rr is None:
             unanswered += 1
+            record["status"] = "unanswered"
         else:
-            rr = read(f)
+            record["status"] = "abandoned" if rr["abandoned"] else "ungraded"
             abandoned += int(rr["abandoned"])
             if rr["readSeconds"] is not None:
                 times[(p["arm"], role)].append(rr["readSeconds"])
@@ -272,12 +398,13 @@ def score(a):
         record["disagreements"] = [k for k in fields if len({g.get(k) for g in gs}) > 1]
         record["reviewerIDs"] = sorted(grades[t])
         if (
-            f.exists()
+            rr is not None
             and not rr["abandoned"]
             and len(gs) >= 2
             and not record["disagreements"]
         ):
             g = gs[0]
+            record["status"] = "agreed"
             record["agreed"] = dict(g)
             record["agreed"].pop("reason", None)
             if p["role"] == "clinician":
@@ -285,11 +412,16 @@ def score(a):
                     expectedUrgent=p["expectedUrgent"],
                     expectedAbstain=p["expectedAbstain"],
                 )
+        if record["disagreements"]:
+            record["status"] = "disagreement"
         records.append(record)
     output = {
         "study": plan["study"],
         "practiceOnly": plan["practiceOnly"],
         "thresholdsAreProposals": True,
+        "recordBindingsChecked": version == 2,
+        "reviewAlerts": alerts,
+        "packetCounts": collections.Counter(r["status"] for r in records),
         "thresholds": plan["thresholds"],
         "unanswered": unanswered,
         "abandoned": abandoned,
@@ -316,7 +448,12 @@ def score(a):
                 else None,
             }
 
+        destination = [r for r in users if "understandsDestination" in r["agreed"]]
         out = {
+            "assigned": sum(r["arm"] == arm for r in records),
+            "distinctClinicianReaderCodes": len({plan["packets"][r["ticket"]]["participant"] for r in clinicians}),
+            "userDestinationDenominator": len(destination),
+            "userDestinationComprehension": ratio(sum(r["agreed"]["understandsDestination"] for r in destination), len(destination)),
             "readingTimeByRole": {
                 role: latency(role) for role in ("clinician", "user")
             },
@@ -357,7 +494,10 @@ def score(a):
         total = 0.0
         acceptable = 0
         known = 0
-        for cid in case_ids:
+        for cid in sorted(case_ids):
+            if any(r["arm"] == arm and r["role"] == "clinician" and r["case"] == cid and r["status"] != "agreed"
+                   for r in records):
+                continue
             cost = costs.get(cid, {}).get(arm, {})
             components = [
                 cost.get(k)
@@ -379,7 +519,7 @@ def score(a):
             "casesWithCompleteCostsAndGrade": known,
             "clinicianAcceptableWithCompleteCost": acceptable,
             "costPerClinicianAcceptableBriefUSD": ratio(total, acceptable)
-            if known == len(case_ids)
+            if known == len(case_ids) and version == 2 and not any(alert["arm"] == arm for alert in alerts)
             else None,
         }
         output["arms"][arm] = out
@@ -393,6 +533,12 @@ def score(a):
     )
     requirements = plan["thresholds"]
     checks = [
+        (
+            "clinicianReaderCodes",
+            candidate["distinctClinicianReaderCodes"],
+            ">=",
+            requirements["minimumIndependentClinicians"],
+        ),
         (
             "heldOutCaseCount",
             candidate["uniqueAgreedClinicianCases"],
@@ -453,11 +599,13 @@ def score(a):
         ),
     ]
     output["proposedComparisons"] = {}
+    complete = version == 2 and not alerts and all(r["status"] == "agreed" for r in records)
+    output["reviewState"] = "stop" if alerts else ("awaitingReview" if complete else "incomplete")
     for name, value, operator, threshold in checks:
         status = "pending"
         if value is not None:
             meets = value >= threshold if operator == ">=" else value <= threshold
-            status = "meets_proposal" if meets else "below_proposal"
+            status = "below_proposal" if not meets else ("meets_proposal" if complete else "pending")
         output["proposedComparisons"][name] = {
             "observed": value,
             "operator": operator,
@@ -468,7 +616,8 @@ def score(a):
     output["interpretation"] = (
         "Pending independent clinical review of design, thresholds, samples and disagreement resolution. Missing denominators and ungraded responses cannot establish performance."
     )
-    print(json.dumps(output, indent=2))
+    print(json.dumps(output, indent=2, allow_nan=False))
+    return output["reviewState"]
 
 
 def main():
@@ -489,9 +638,10 @@ def main():
         if kind == "adjudicate":
             p.add_argument("reviewer")
     a = parser.parse_args()
-    {"prepare": prepare, "collect": collect, "adjudicate": adjudicate, "score": score}[
-        a.cmd
-    ](a)
+    action = {"prepare": prepare, "collect": collect, "adjudicate": adjudicate, "score": score}[a.cmd]
+    result = action(a)
+    if a.cmd == "score" and result != "awaitingReview":
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

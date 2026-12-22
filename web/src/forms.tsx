@@ -1,3 +1,7 @@
+import { activeTitle } from './warnings'
+import { CarerGuidance } from './carer'
+import { LocalHelp } from './help'
+import { Disclosure } from './disclosure'
 import { Diary, ReturnPicker, emptySelection } from './diary'
 import { ReadBack, VoiceInput } from './voice'
 import { useState } from 'react'
@@ -21,6 +25,7 @@ import { Destination, PlanSettings, ManageUsage } from './chatgpt'
 import {
   Brand,
   Callout,
+  ImmediateWarning,
   ContextBox,
   DemoTag,
   Empty,
@@ -66,7 +71,7 @@ export function Auth({
         password,
         ...(setup && session.setupCodeRequired ? { setupCode } : {}),
       })
-      updateToken(s.csrf)
+      updateToken(s.csrf, s.actorScope)
       setPassword('')
       onLogin(s)
     })
@@ -119,20 +124,20 @@ export function Auth({
               ? 'This account manages the model connection and your saved encounters.'
               : 'Sign in to open your encounters and model settings.'}
           </p>
+          <LocalHelp />
           <form onSubmit={submit}>
             {setup && session.setupCodeRequired && (
               <label>
                 One-time setup code
                 <input
                   required
-                  autoComplete="off"
+                  autoComplete="off" type="password"
                   value={setupCode}
                   onChange={(e) => setSetupCode(e.target.value)}
                   aria-describedby="setup-code-hint"
                 />
                 <small id="setup-code-hint">
-                  This installation is reachable from the internet, so creating the owner needs the code printed in the
-                  server log (event=setup_code).
+                  Enter the one-time code from the private operator file. The server logs its location at setup.
                 </small>
               </label>
             )}
@@ -174,7 +179,17 @@ export function Auth({
             <button className="primary full" disabled={busy}>
               {setup ? 'Create owner account' : 'Sign in'}
             </button>
+            {busy && <p role="status">Opening your workspace…</p>}
           </form>
+          {!setup && session.orgLogin && <>
+            <p>Staff and clinicians use their organization account with MFA. The local form remains available for owner recovery and fictional practice.</p>
+            <button type="button" className="secondary full" disabled={busy} onClick={()=>run(async()=>{
+              const {url}=await api<{url:string}>('/org/begin','POST',{})
+              const target=new URL(url)
+              if(target.protocol!=='https:')throw Error('Check the organization sign-in address.')
+              window.location.assign(target.href)
+            })}>Sign in with organization</button>
+          </>}
           {!setup && <ForgotPassword />}
           <div className="auth-notice">
             <Notice text={session.notice} />
@@ -189,6 +204,8 @@ export function Auth({
 }
 
 export function Journal({
+  busy,
+  emergency,
   rows,
   onOpen,
   onNew,
@@ -198,6 +215,8 @@ export function Journal({
   onSettings,
   settings,
 }: {
+  busy: boolean
+  emergency: string
   rows: EncounterRow[]
   onOpen: (id: string) => void
   onNew: () => void
@@ -208,7 +227,7 @@ export function Journal({
   settings: Settings
 }) {
   const [diary, setDiary] = useState(false)
-  if (diary) return <Diary onClose={() => setDiary(false)} onVisit={settings.provider?.kind && settings.provider.kind !== 'demo' ? onReturn : undefined} />
+  if (diary) return <Diary emergency={emergency} onClose={() => setDiary(false)} onVisit={!busy && settings.provider?.kind && settings.provider.kind !== 'demo' ? onReturn : undefined} />
   const p = settings.provider
   return (
     <>
@@ -227,17 +246,18 @@ export function Journal({
             Describe your symptoms, review your history, and prepare a report
             for your next visit.
           </p>
-          <button className="primary" onClick={p?.kind ? onNew : onSettings}>
+          <button disabled={busy} className="primary" onClick={p?.kind ? onNew : onSettings}>
             {p?.kind ? <Plus size={17} /> : <Settings2 size={17} />}{' '}
             {p?.kind ? 'New encounter' : 'Configure a provider'}
           </button>
           {!p?.kind && (
-            <button className="secondary report-first-action" onClick={onDemo}>
+            <button disabled={busy} className="secondary report-first-action" onClick={onDemo}>
               <FlaskConical size={17} /> Try the offline demo
             </button>
           )}
           {p?.kind && (
             <button
+              disabled={busy}
               className="secondary report-first-action"
               onClick={onReport}
             >
@@ -246,6 +266,7 @@ export function Journal({
             </button>
           )}
           <button
+            disabled={busy}
             className="secondary report-first-action"
             onClick={() => setDiary(true)}
           >
@@ -253,6 +274,7 @@ export function Journal({
           </button>
           {p?.kind && p.kind !== 'demo' && (
             <button
+              disabled={busy}
               className="secondary report-first-action"
               onClick={() => onReturn()}
             >
@@ -275,6 +297,7 @@ export function Journal({
           ) : (
             rows.map((row) => (
               <button
+                disabled={busy}
                 key={row.id}
                 className="journal-row"
                 onClick={() => onOpen(row.id)}
@@ -293,7 +316,7 @@ export function Journal({
                   {(row.demo || row.provider?.kind === 'demo') && <DemoTag />}
                   {row.warning && (
                     <span className={'tag warning-tag ' + row.warning}>
-                      {row.warning === 'emergency' ? 'Urgent warning' : 'Get checked promptly'}
+                      {row.warning === 'language' ? activeTitle.language : row.warning === 'check' ? 'Get checked promptly' : 'Urgent warning'}
                     </span>
                   )}
                   <span className="tag">
@@ -321,8 +344,12 @@ export function ProviderEditor({
   onSave: (p: Provider) => Promise<void>
   chatgptSelection?: string
 }) {
+  const routing = settings.routing
+  const blocked = routing?.state === 'blocked'
   const [config, setConfig] = useState<Provider>(
-    chatgptSelection !== undefined
+    blocked || (routing && settings.provider?.kind === 'chatgpt')
+      ? { ...providerDefaults(), kind: 'demo', model: 'synthetic' }
+      : !routing && chatgptSelection !== undefined
       ? settings.provider?.kind === 'chatgpt' &&
         settings.provider.endpoint === chatgptSelection
         ? settings.provider
@@ -392,6 +419,20 @@ export function ProviderEditor({
           Where your data goes when you connect a model
         </a>
       </p>
+      {routing && (
+        <Callout title={blocked ? 'This installation blocks model traffic' : 'Site routing restrictions apply'}>
+          {blocked ? (
+            <p>Scripted practice and saved histories are available. Ask the operator to check the site policy, region, file digest and expiry before using a model.</p>
+          ) : (
+            <p>
+              The operator declared region {routing.region}. The policy expires {routing.expires && date(routing.expires, true)}.
+              {' '}Permitted tasks for the saved configuration include {routing.tasks.join(', ') || 'no model tasks'}.
+              {' '}Check the exact model and settings with the operator. A region label cannot confirm where a provider processes data.
+            </p>
+          )}
+          <p>Personal subscription and cloud transcription connections are disabled. Saving a selection affects new histories only.</p>
+        </Callout>
+      )}
       <div className="settings-layout">
         <section className="panel form-panel">
           <h2>
@@ -404,7 +445,9 @@ export function ProviderEditor({
                 value={config.kind}
                 onChange={(e) => changeKind(e.target.value as ProviderKind)}
               >
-                {Object.entries(kinds).map(([v, n]) => (
+                {Object.entries(kinds)
+                  .filter(([v]) => blocked ? v === 'demo' : !routing || v !== 'chatgpt')
+                  .map(([v, n]) => (
                   <option key={v} value={v}>
                     {n}
                   </option>
@@ -628,8 +671,11 @@ export function IntakeForm({
     [narrativeFirst, setNarrativeFirst] = useState(!demo),
     [focused, setFocused] = useState(false),
     [agenda, setAgenda] = useState('')
+  const bringingHistory = returnMode && (!!selection.source || selection.diaryIds.length > 0)
+  const needsConsent = bringingHistory && !selection.consent
   const submit = (e: FormEvent) => {
     e.preventDefault()
+    if (needsConsent) return
     run(() =>
       onCreate({
         concern: concern.trim(),
@@ -639,7 +685,7 @@ export function IntakeForm({
         narrativeFirst: practice || narrativeFirst,
         demoPractice: practice,
         agenda,
-        ...(returnMode && (selection.source || selection.diaryIds.length)
+        ...(bringingHistory
           ? { returnVisit: selection }
           : {}),
         pregnancyRelated: pregnancy === 'yes',
@@ -699,6 +745,7 @@ export function IntakeForm({
               maxLength={4000}
               rows={3}
               value={concern}
+              aria-describedby={(session.profileId ?? 1)>2 || answeredBy.trim() ? 'carer-guidance' : undefined}
               onChange={(e) => {
                 setConcern(e.target.value)
                 if (demo && e.target.value !== demoCase) setDemoCase('')
@@ -766,7 +813,7 @@ export function IntakeForm({
               onChange={(e) => setAge(e.target.value)}
             />
           </label>
-          <label>
+          {(session.profileId ?? 1)>2 ? <p>The authorized carer shown above will be recorded with each answer.</p> : <label>
             If you are answering for someone else, who are you to them? (optional)
             <input
               type="text"
@@ -777,10 +824,11 @@ export function IntakeForm({
               onChange={(e) => setAnsweredBy(e.target.value)}
             />
             <small>
-              Leave this empty if you are the patient. If you fill it in, give the patient’s age above and answer every
-              question about the patient, not about yourself.
+              Leave this empty if you are answering for yourself. Otherwise, give the age of the person attending
+              the visit and answer each question about them.
             </small>
-          </label>
+          </label>}
+          {((session.profileId ?? 1)>2 || answeredBy.trim()) && <CarerGuidance words={concern} />}
           <fieldset>
             <legend>Is the concern related to pregnancy?</legend>
             <Radios name="pregnancy" value={pregnancy} change={setPregnancy} />
@@ -789,12 +837,8 @@ export function IntakeForm({
             <legend>Are you reporting a possible emergency right now?</legend>
             <Radios name="urgent" value={urgent} change={setUrgent} />
           </fieldset>
-          {urgent === 'yes' && (
-            <Callout alert title="Seek local emergency care immediately.">
-              {session.emergency ||
-                'Do not wait for this interview to seek help.'}
-            </Callout>
-          )}
+          {urgent === 'yes' && <ImmediateWarning emergency={session.emergency} />}
+      {!demo && <Disclosure text={[concern,agenda,answeredBy].filter(Boolean).join('\n')} />}
           <Notice text={session.notice} />
           <label className="check">
             <input
@@ -809,7 +853,7 @@ export function IntakeForm({
             </span>
           </label>
           <div className="actions">
-            <button className="primary" disabled={busy}>
+            <button className="primary" disabled={busy || needsConsent}>
               {reportFirst
                 ? 'Create encounter and add report'
                 : 'Start interview'}

@@ -9,11 +9,35 @@ import (
 	"mime/multipart"
 	"net/http"
 	"strings"
+	"time"
 )
+
+const TranscriptionModel = "gpt-4o-transcribe"
 
 // Transcribe uses only an operator's platform API credential. Subscription
 // grants authorize a different API surface and must never reach this endpoint.
 func (c *Client) Transcribe(ctx context.Context, wav []byte) (string, error) {
+	text, _, err := c.TranscribeWithMetadata(ctx, wav)
+	return text, err
+}
+
+// TranscribeWithMetadata counts a dispatch only after reservation. The
+// transcription API provides no trusted pricing or usage in this format.
+func (c *Client) TranscribeWithMetadata(ctx context.Context, wav []byte) (string, Metadata, error) {
+	started := time.Now()
+	m := Metadata{Provider: "openai", RequestedModel: TranscriptionModel, SchemaVersion: "transcript-text-1"}
+	text, err := c.transcribe(ctx, wav, &m.Usage)
+	m.Usage.DurationMS = time.Since(started).Milliseconds()
+	if err != nil {
+		m.FailureReason = failureReason(err)
+	}
+	return text, m, err
+}
+
+func (c *Client) transcribe(ctx context.Context, wav []byte, usage *Usage) (string, error) {
+	if !c.CloudAudioAllowed() {
+		return "", ErrRouting
+	}
 	key, err := c.credential(Config{Kind: "openai"})
 	if err != nil || key == "" {
 		return "", errors.New("Configure the OpenAI API key to enable cloud transcription.")
@@ -27,7 +51,7 @@ func (c *Client) Transcribe(ctx context.Context, wav []byte) (string, error) {
 	if _, err = file.Write(wav); err != nil {
 		return "", err
 	}
-	for _, field := range [][2]string{{"model", "gpt-4o-transcribe"}, {"language", "en"}, {"response_format", "json"}} {
+	for _, field := range [][2]string{{"model", TranscriptionModel}, {"language", "en"}, {"response_format", "json"}} {
 		if err = writer.WriteField(field[0], field[1]); err != nil {
 			return "", err
 		}
@@ -41,6 +65,10 @@ func (c *Client) Transcribe(ctx context.Context, wav []byte) (string, error) {
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Content-Type", writer.FormDataContentType())
+	if err = c.reserveAttempt(ctx, "transcription"); err != nil {
+		return "", err
+	}
+	usage.Requests++
 	res, err := c.httpClients["official"].Do(req)
 	if err != nil {
 		return "", errors.New("The transcription service could not be reached. You can retry this recording.")

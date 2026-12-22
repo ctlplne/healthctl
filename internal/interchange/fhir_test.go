@@ -53,7 +53,7 @@ func TestExportedTopicsAreLabelledAndUnranked(t *testing.T) {
 	}}}
 	raw, _ := json.Marshal(FHIR(FromEncounter(e)))
 	text := string(raw)
-	for _, want := range []string{"Topics the patient may raise (software-generated, not verified)", "Not a diagnosis", "Listed alphabetically, not by likelihood"} {
+	for _, want := range []string{"Topics the person may raise (software-generated, not verified)", "Not a diagnosis", "Listed alphabetically, not by likelihood"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("export is missing %q", want)
 		}

@@ -1,5 +1,7 @@
 package clinical
 
+import "strings"
+
 func (e *Encounter) disclosed() map[string]ReportExtract {
 	rows := map[string]ReportExtract{}
 	for _, r := range e.ReportReviews {
@@ -63,6 +65,16 @@ func (e *Encounter) inputHistory(task string) Input {
 		case f.AnswerID != "" && !shownAnswers[f.AnswerID]:
 			continue
 		}
+		// A model cites the current finding ID. The separate visit and
+		// source locators belong in the local provenance trail only.
+		if o := f.Origin; o != nil {
+			f.Origin = &FactOrigin{
+				Category: o.Category, ReconciliationStatus: o.ReconciliationStatus,
+				OriginalStatus: o.OriginalStatus, OriginalTimeContext: o.OriginalTimeContext,
+				Date: o.Date, Note: o.Note, SourceType: o.SourceType,
+			}
+		}
+		f.Medicine = nil // Keep local matches out of model prompts.
 		in.Facts = append(in.Facts, f)
 		shownFacts[f.ID] = true
 	}
@@ -94,13 +106,21 @@ func (e *Encounter) inputHistory(task string) Input {
 			if !ok {
 				continue
 			}
-			w.Evidence = Evidence{Quote: x.Quote}
 			if w.Rule == "report_review_comment" {
-				w.Quote = x.Note
+				// An approved replacement row does not reauthorize a
+				// warning about a note the person previously withdrew.
+				if w.Quote == "" || strings.TrimSpace(x.Note) == "" || !strings.Contains(r.Row.Note, w.Quote) {
+					continue
+				}
+				w.Evidence = Evidence{Quote: x.Note}
+			} else {
+				w.Evidence = Evidence{Quote: x.Quote}
 			}
 		} else if w.AnswerID != "" && !shownAnswers[w.AnswerID] {
 			continue
 		}
+		// Edition identifiers belong in the local audit record only.
+		w.ContentEdition = ""
 		in.ActiveWarnings = append(in.ActiveWarnings, w)
 	}
 	for _, f := range e.Facts {

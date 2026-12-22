@@ -59,6 +59,15 @@ internal static class Package
 
 internal sealed class Workspace
 {
+#if HEALTHCTL_QA_CORE
+    private const string ImagePrefix = "healthctl-local/qa-core:";
+    private const string BuildTarget = "--target core ";
+    private const string WorkspaceName = "model-free-qa";
+#else
+    private const string ImagePrefix = "healthctl-local/app:";
+    private const string BuildTarget = "";
+    private const string WorkspaceName = "workspace";
+#endif
     private readonly string root;
     private readonly Action<string> progress;
     private string docker, work;
@@ -68,7 +77,7 @@ internal sealed class Workspace
     {
         this.progress = progress;
         root = Environment.GetEnvironmentVariable("HEALTHCTL_DESKTOP_STATE") ??
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "healthctl", "workspace");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "healthctl", WorkspaceName);
     }
 
     private static string FindDocker()
@@ -181,7 +190,7 @@ internal sealed class Workspace
             if (Run("info --format {{.OSType}}", "Start Docker Desktop, wait for the engine, and try again.") != "linux")
                 throw new IOException("Switch Docker Desktop to Linux containers, then try again.");
             var settings = Settings();
-            string image = "healthctl-local/app:" + release[0];
+            string image = ImagePrefix + release[0];
             environment["HEALTHCTL_APP_IMAGE"] = image;
             environment["HEALTHCTL_DB_IMAGE"] = release[1];
             environment["CLINICAL_PORT"] = settings[1];
@@ -191,7 +200,7 @@ internal sealed class Workspace
             {
                 progress("Building healthctl from the included source. The first launch needs internet and can take several minutes…");
                 using (var source = Package.Open("source.tar.gz"))
-                    Run("build --tag " + image + " -", "The app build failed. Check internet access and Docker disk space, then retry.", false, source);
+                    Run("build " + BuildTarget + "--build-arg REVISION=" + release[0] + " --tag " + image + " -", "The app build failed. Check internet access and Docker disk space, then retry.", false, source);
             }
             if (Run("image inspect --format {{.Id}} " + release[1], "", true) == null)
             {
@@ -241,7 +250,7 @@ internal sealed class Workspace
                 work = unpacked.FullName;
             }
             var settings = Settings();
-            environment["HEALTHCTL_APP_IMAGE"] = "healthctl-local/app:" + version;
+            environment["HEALTHCTL_APP_IMAGE"] = ImagePrefix + version;
             environment["HEALTHCTL_DB_IMAGE"] = release[1];
             environment["CLINICAL_PORT"] = settings[1];
             environment["CLINICAL_DATA_KEY"] = settings[2];
@@ -302,7 +311,7 @@ internal sealed class Workspace
         var release = Package.Manifest();
         if (File.Exists(Path.Combine(root, "workspace.conf"))) Delete();
         docker = FindDocker();
-        Run("image rm healthctl-local/app:" + release[0], "", true);
+        Run("image rm " + ImagePrefix + release[0], "", true);
         if (Directory.Exists(root)) Directory.Delete(root, true);
         return "healthctl's workspace and images were removed. You can now delete the launcher.";
     }

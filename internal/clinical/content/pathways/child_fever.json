@@ -11,7 +11,7 @@
   },
   "recognizedBy": "(?i)\\b(fever|fevers|feverish|high temperature|a temperature|running a temperature|hot to touch|chills)\\b",
   "interviewGuidance": [
-    "The patient is under 18 and a parent or carer may be answering. Establish the child's age in months or years if not given, how long the fever has lasted, any measured temperature, and how the child is feeding, drinking and behaving.",
+    "The person is under 18 and a parent or carer may be answering. Establish the child's age in months or years if not given, how long the fever has lasted, any measured temperature, and how the child is feeding, drinking and behaving.",
     "A fever in a baby under 3 months, or with drowsiness, a fit, a non-fading rash or trouble breathing, may need an immediate interruption."
   ],
   "requiredDetails": [

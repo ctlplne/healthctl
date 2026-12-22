@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/ctlplne/healthctl/internal/clinical"
+	"github.com/ctlplne/healthctl/internal/privacy"
 	"io"
 	"net"
 	"net/http"
@@ -99,5 +100,71 @@ func TestCompatibleLoopbackApprovedReportOnly(t *testing.T) {
 	text := <-received
 	if !strings.Contains(text, "Selected fictional marker") || !strings.Contains(text, "Trace") || strings.Contains(text, "_SENTINEL") {
 		t.Fatal("selected extract missing or unselected sentinel shared")
+	}
+}
+
+func TestRedactionOnRepair(t *testing.T) {
+	c, cfg := newFixtureClient(t)
+	calls := 0
+	c.fixtureTransport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		data, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, secret := range []string{"Fictional Mira", "1234-5678-9012", "ABCDF5432P", "@example.invalid", "R-49990"} {
+			if strings.Contains(string(data), secret) {
+				t.Fatalf("identifier transmitted on attempt %d", calls)
+			}
+		}
+		if !strings.Contains(string(data), "5.4 mg/dL") {
+			t.Fatal("quantity omitted")
+		}
+		return response(200, envelope(cfg.Kind, proposal)), nil
+	})
+	in := clinical.Input{Task: "interview", Concern: "Fictional Mira reports 5.4 mg/dL", Background: "1234-5678-9012", Agenda: "ABCDF5432P", ReportEntries: []clinical.ReportExtract{{Quote: "synthetic@example.invalid", Note: "R-49990"}}}
+	_, m, err := c.Generate(t.Context(), cfg, "interview", in.WithRedaction(privacy.New("Fictional Mira", "R-49990")), func(raw []byte) error {
+		if calls == 1 {
+			return errors.New("invalid proposal")
+		}
+		return nil
+	})
+	if err != nil || calls != 2 || m.Settings["redactionCount"] != 5 || m.Settings["redactionVersion"] != privacy.Version {
+		t.Fatalf("wrong receipt or retry count %d: %v %v", calls, m.Settings, err)
+	}
+}
+
+func TestRegionalRedactionOnRepair(t *testing.T) {
+	c, cfg := newFixtureClient(t)
+	calls := 0
+	c.fixtureTransport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		data, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, value := range []string{"০১২৩", "4567", "౪౫౬౭", "July 14", "1989", "೬೭೮೯", "ABCDE", "૦૧૨૩", "०१२३", "7890", "੪੫੬੭", "8901", "১৫৬৭৮", "Regional Fiction"} {
+			if strings.Contains(string(data), value) {
+				t.Fatalf("unmasked regional example on request %d", calls)
+			}
+		}
+		for _, value := range []string{"4.8 mg/dL", "૧૨૦/૮૦ mmHg", "৩৮ °C", privacy.Placeholder} {
+			if !strings.Contains(string(data), value) {
+				t.Fatalf("quantity or mask lost on request %d", calls)
+			}
+		}
+		return response(200, envelope(cfg.Kind, proposal)), nil
+	})
+	in := clinical.Input{Task: "interview", Concern: "Date of birth July 14, 1989 · 4.8 mg/dL", Background: "ABHA number: 00  ০১২৩  4567  ೬೭೮೯", Agenda: "Regional Fiction · ৩৮ °C",
+		ReportEntries: []clinical.ReportExtract{{Quote: "૧૨૦/૮૦ mmHg", Note: "Aadhaar: ०१२३ - ౪౫౬౭ - 8901"}},
+		Answers:       []clinical.Answer{{Text: "PAN: ABCDE ૦૧૨૩ F", Entries: []map[string]string{{"contact": "01523  ১৫৬৭৮", "number": "01  1234  ੪੫੬੭  7890"}}}}}
+	_, meta, err := c.Generate(t.Context(), cfg, "interview", in.WithRedaction(privacy.New("Regional Fiction")), func(raw []byte) error {
+		if calls == 1 {
+			return errors.New("invalid proposal")
+		}
+		return nil
+	})
+	if err != nil || calls != 2 || meta.Settings["redactionCount"] != 7 || meta.Settings["redactionVersion"] != privacy.Version {
+		t.Fatalf("wrong attempt or receipt %d %+v %v", calls, meta.Settings, err)
 	}
 }

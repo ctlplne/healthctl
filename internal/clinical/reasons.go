@@ -8,12 +8,14 @@ import (
 )
 
 // ValidatorVersion identifies the rules that accepted or rejected a proposal.
-const ValidatorVersion = "validator-3"
+const ValidatorVersion = "validator-7"
 
 // Reason codes name every way the validator can reject part of a proposal.
 // They are fixed application strings with no user or model text, so they are
 // safe to store, log and send back to a model in a repair request.
 const (
+	ReasonUnanchored             = "concept_not_in_source"
+	ReasonRedacted               = "redacted_span"
 	ReasonQuoteNotFound          = "quote_not_found"
 	ReasonQuoteAmbiguous         = "quote_ambiguous"
 	ReasonSuperseded             = "superseded_by_user"
@@ -55,6 +57,7 @@ const (
 
 // reasonHints are the fixed explanations sent back with a repair request.
 var reasonHints = map[string]string{
+	ReasonUnanchored:             "use only a finding named in this quote, keeping timing-only replies separate",
 	ReasonQuoteNotFound:          "quote a contiguous span that exists in the cited active answer",
 	ReasonUnknownIntent:          "use one intent from the application catalog, with a topic only where the intent needs one",
 	ReasonChoiceSymptom:          "remove choices that name a symptom or urgent sign the user has not reported",

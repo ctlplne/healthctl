@@ -1,0 +1,5 @@
+{
+  "../LICENSE": "/license.txt",
+  "../PRIVACY.md": "/privacy.html",
+  "release.md": "https://github.com/ctlplne/healthctl/blob/main/docs/release.md"
+}

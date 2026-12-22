@@ -1,0 +1,4 @@
+id,left,right,severity,citation,quote,section_id
+box,Demo Amber,Demo Indigo,serious,Fictional test box,Example amber and example indigo trigger the test box.,box-id
+contra,Demo Coral,Demo Lime,check,Fictional test exclusion,Example coral and example lime appear in this fictional exclusion.,contra-id
+pair,Demo Pearl,Demo Jade,check,Fictional test pair,Example pearl and example jade trigger a fictional pair.,pair-id

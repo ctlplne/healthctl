@@ -1,0 +1,15 @@
+{
+  "review": {"status":"development","reviewer":"","reviewedOn":""},
+  "pack": {
+    "id":"in-guidance","version":"in-guidance-development-1","title":"India · publisher directories",
+    "links":[
+      {"kind":"link","id":"bp","publisher":"ICMR","title":"Adult hypertension workflow","verified":"2026-12-21","checklists":["blood_pressure_followup"],"url":"https://www.icmr.gov.in/icmrobject/uploads/STWs/1778941063_hypertensioninadults_final.pdf"},
+      {"kind":"link","id":"diabetes","publisher":"ICMR","title":"Type 2 diabetes workflow","verified":"2026-12-21","checklists":["diabetes_followup"],"url":"https://www.icmr.gov.in/icmrobject/uploads/STWs/1726567245_diabetes_mellitus_type_2.pdf"},
+      {"kind":"link","id":"amr","publisher":"NCDC","title":"Antimicrobial resistance programme and guidance directory","verified":"2026-12-21","checklists":["fever"],"url":"https://ncdc.mohfw.gov.in/includes/About/CentresAndDivision/BacterialDisease.php"},
+      {"kind":"link","id":"child-sepsis","publisher":"ICMR","title":"Paediatric sepsis workflow · children only","verified":"2026-12-21","checklists":["child_fever"],"url":"https://www.icmr.gov.in/icmrobject/uploads/STWs/1725952338_paediatrics_sepsis_and_septic_shock_in_children.pdf"},
+      {"kind":"link","id":"tb","publisher":"Central TB Division","title":"National TB programme guidelines directory","verified":"2026-12-21","checklists":["respiratory"],"url":"https://tbcindia.mohfw.gov.in/guidelines/"},
+      {"kind":"link","id":"urinary","publisher":"ICMR","title":"Urinary tract infection workflow","verified":"2026-12-21","checklists":["urinary"],"url":"https://www.icmr.gov.in/icmrobject/uploads/STWs/1784807340_uti.pdf"},
+      {"kind":"link","id":"kidney","publisher":"ICMR","title":"Chronic kidney disease workflow","verified":"2026-12-21","checklists":["urinary"],"url":"https://www.icmr.gov.in/icmrobject/uploads/STWs/1784807344_chronickidneydisease-updated.pdf"}
+    ]
+  }
+}

@@ -1,4 +1,9 @@
+import { ServiceDesk } from './requests'
+import { LocalHelp } from './help'
+import { Operations, RecoveryReview } from './operations'
+import { Household } from './household'
 import { useEffect, useRef, useState } from 'react'
+import { StartingPoints } from './workspaces'
 import { SafetyBoundary } from './boundary'
 import { InstallationSafety } from './safety'
 import { createRoot } from 'react-dom/client'
@@ -67,9 +72,7 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
   const [page, setPage] = useState<Page>(() =>
       new URLSearchParams(location.search).get('desktop') === 'settings'
         ? 'settings'
-        : startRoute.page === 'record'
-          ? 'journal'
-          : startRoute.page,
+        : startRoute.page,
     ),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -88,21 +91,54 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
     lastSubmission = useRef<{ key: string; id: string } | null>(null)
   const syncSession = async () => {
     const s = await api<Session>('/session')
-    updateToken(s.csrf)
+    updateToken(s.csrf, s.actorScope)
     document.title = s.displayName || 'healthctl'
     // A staff, clinician or patient sign-in, or the owner on the Clinic page,
     // has its own screens and loads nothing of the owner's workspace.
     const role = s.authenticated ? s.role || 'owner' : ''
-    if ((role && role !== 'owner') || (role === 'owner' && s.clinicMode && location.pathname === '/clinic')) return onOther(s)
+    if (s.evaluation || (role && role !== 'owner') || (role === 'owner' && s.clinicMode && location.pathname === '/clinic')) return onOther(s)
     setSession(s)
   }
+  const loading = useRef<AbortController | null>(null)
+  const [workspaceFailed, setWorkspaceFailed] = useState(false)
+  const clearWorkspace = () => {
+    loading.current?.abort()
+    setWorkspaceFailed(false)
+    setRegion(null)
+    setSettings(null)
+    setRecords([])
+    setEncounter(null)
+    setPage('journal')
+    setNotice(false)
+    setDiaryEntry(undefined)
+    setReturnMode(false)
+    setReportFirst(false)
+    setPlanSelection(undefined)
+    setMessage('')
+    setPollError('')
+    lastSubmission.current = null
+  }
   const reloadWorkspace = async () => {
-    const [config, list] = await Promise.all([
-      api<Settings>('/settings'),
-      api<{ encounters: EncounterRow[] }>('/encounters'),
-    ])
-    setSettings(config)
-    setRecords(list.encounters || [])
+    // Discard an older read after sign-out, a new profile or another refresh.
+    loading.current?.abort()
+    const controller = new AbortController()
+    loading.current = controller
+    const signal = controller.signal
+    setWorkspaceFailed(false)
+    try {
+      const [config, list] = await Promise.all([
+        api<Settings>('/settings', 'GET', undefined, { signal }),
+        api<{ encounters: EncounterRow[] }>('/encounters', 'GET', undefined, { signal }),
+      ])
+      if (signal.aborted) return
+      setSettings(config)
+      setRecords(list.encounters || [])
+    } catch (error) {
+      if (signal.aborted) return
+      controller.abort()
+      setWorkspaceFailed(true)
+      throw error
+    }
   }
   const describe = (err: unknown) =>
     err instanceof Error ? err.message : 'The request could not be completed.'
@@ -120,11 +156,7 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
         session?.authenticated &&
         err.status === 401
       ) {
-        setEncounter(null)
-        setSettings(null)
-        setRecords([])
-        setPage('journal')
-        lastSubmission.current = null
+        clearWorkspace()
         await syncSession().catch(() => setSession(null))
       }
       if (err instanceof RequestError && err.status === 409) {
@@ -154,16 +186,21 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
     return () => window.removeEventListener('pageshow', resume)
   }, [])
   useEffect(() => {
-    if (session?.authenticated)
-      void api<Region>('/region')
-        .then((r) => {
-          setRegion(r)
-          setLocale(r.locale)
-        })
-        .catch(() => setRegion(null))
-    if (session?.authenticated)
-      void reloadWorkspace().catch((err) => setError(describe(err)))
-  }, [session?.authenticated])
+    if (!session?.authenticated) return
+    const controller = new AbortController()
+    void api<Region>('/region', 'GET', undefined, { signal: controller.signal })
+      .then((r) => {
+        if (controller.signal.aborted) return
+        setRegion(r)
+        setLocale(r.locale)
+      })
+      .catch(() => { if (!controller.signal.aborted) setRegion(null) })
+    void reloadWorkspace().catch((err) => setError(describe(err)))
+    return () => {
+      controller.abort()
+      loading.current?.abort()
+    }
+  }, [session?.authenticated, session?.actorScope])
   useEffect(() => {
     if (
       !session?.authenticated ||
@@ -176,6 +213,7 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
     void api<Encounter>('/encounters/' + encodeURIComponent(sourceEncounter))
       .then((next) => {
         if (active) {
+          if (next.id !== sourceEncounter) throw new Error('The saved visit could not be verified. Reopen the journal.')
           setEncounter(next)
           setPage('record')
         }
@@ -218,11 +256,11 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
     return () => window.removeEventListener('popstate', follow)
   })
   useEffect(() => {
-    if (session?.authenticated && startRoute.page === 'record' && startRoute.encounterId && !startOpened.current) {
+    if (session?.authenticated && !busy && !locked.current && startRoute.encounterId && !startOpened.current) {
       startOpened.current = true
       open(startRoute.encounterId)
     }
-  }, [session?.authenticated])
+  }, [session?.authenticated, busy])
   // A sensitive action asks for the password again, then continues.
   const [reauth, setReauth] = useState<((ok: boolean) => void) | null>(null)
   useEffect(() => {
@@ -233,8 +271,8 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
   useEffect(() => {
     const signedOut = () => {
       setSession((s) => (s ? { ...s, authenticated: false } : s))
-      setEncounter(null)
-      setError('Your session ended. Sign in again; your saved history is safe.')
+      clearWorkspace()
+      setError('Your session ended. Sign in again to reopen your saved history.')
     }
     window.addEventListener(SIGNED_OUT, signedOut)
     return () => window.removeEventListener(SIGNED_OUT, signedOut)
@@ -273,11 +311,7 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
       } catch (err) {
         if (controller.signal.aborted) return
         if (err instanceof RequestError && err.status === 401) {
-          setEncounter(null)
-          setPage('journal')
-          setRecords([])
-          setSettings(null)
-          lastSubmission.current = null
+          clearWorkspace()
           await syncSession().catch(() => setSession(null))
           return
         }
@@ -388,7 +422,9 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
   const open = (id: string) =>
     run(async () => {
       leaveSources()
-      setEncounter(await api<Encounter>('/encounters/' + id))
+      const visit = await api<Encounter>('/encounters/' + encodeURIComponent(id))
+      if (visit.id !== id) throw new Error('The saved visit could not be verified. Reopen the journal.')
+      setEncounter(visit)
       setPage('record')
     })
   const remove = async () => {
@@ -399,18 +435,13 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
     await reloadWorkspace()
     setMessage('Encounter deleted.')
   }
-  const logout = () =>
+  const logout = (everywhere = false) =>
     run(async () => {
-      const s = await api<Session>('/logout', 'POST', {})
+      const s = await api<Session>(everywhere ? '/logout-everywhere' : '/logout', 'POST', {})
       leaveSources()
-      updateToken(s.csrf)
+      updateToken(s.csrf, s.actorScope)
+      clearWorkspace()
       setSession(s)
-      setPage('journal')
-      setSettings(null)
-      setRecords([])
-      setEncounter(null)
-      setNotice(false)
-      lastSubmission.current = null
     })
   if (!session)
     return (
@@ -478,6 +509,21 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
           onAttach={(record) => returnToSources(record.id, record)}
         />
       </>
+    )
+  // A direct visit link loads independently of the workspace list. Never
+  // render a clickable journal while a different record is about to open.
+  if ((page === 'record' && !e) || (sourceEncounter && e?.id !== sourceEncounter))
+    return (
+      <main className="loading">
+        <Brand name={session.displayName || 'healthctl'} />
+        {error && !busy ? <>
+          <p role="alert">{error}</p>
+          <div className="actions">
+            <button className="secondary" onClick={() => window.location.reload()}>Retry saved visit</button>
+            <button className="secondary" onClick={() => move('journal')}>Return to journal</button>
+          </div>
+        </> : <p role="status">Opening saved visit…</p>}
+      </main>
     )
   return (
     <ChatGPTConnections>
@@ -551,20 +597,14 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
               <CircleHelp size={17} />
               Experimental-use notice
             </button>
-            <button className="rail-link" onClick={logout} disabled={busy}>
+            <button className="rail-link" onClick={() => logout()} disabled={busy}>
               <LogOut size={17} />
               Sign out
             </button>
             <button
               className="rail-link"
               disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  await api('/logout-everywhere', 'POST', {})
-                  setSession((s) => (s ? { ...s, authenticated: false } : s))
-                  setEncounter(null)
-                })
-              }
+              onClick={() => logout(true)}
             >
               <LogOut size={17} />
               End every session
@@ -597,6 +637,10 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
           </header>
           <main id="main-content" tabIndex={-1} className="content">
             <SafetyBoundary warnings={e?.warnings || []} resetKey={page + ':' + (e?.id || '')}>
+            {session.restoreReview && ((session.profileId || 1)===1
+              ? <RecoveryReview busy={busy} run={run} />
+              : <p role="status">Restore review in progress. Check deleted records, then return to your journal.</p>)}
+            <Household scope={session.profileId || 1} run={run} busy={busy} manage={page==='journal'} />
             {notice && (
               <div className="notice-disclosure">
                 <Notice text={session.notice} />
@@ -635,10 +679,11 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
             )}
             {!settings ? (
               <section>
-                {error ? (
+                {error || workspaceFailed ? (
                   <button
                     className="secondary"
                     onClick={() => run(reloadWorkspace)}
+                    disabled={busy}
                   >
                     Reload workspace
                   </button>
@@ -659,7 +704,7 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
                   run={run}
                   onSave={storeProvider}
                 />
-                <Operator busy={busy} run={run} region={region} />
+                {(session.profileId ?? 1)===1 && <Operator busy={busy} run={run} region={region} />}
               </>
             ) : page === 'intake' && settings.provider?.kind ? (
               <IntakeForm
@@ -679,6 +724,7 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
             ) : page === 'record' && e ? (
               <RegionContext.Provider value={region}>
                 <EncounterPage
+                  practiceSharing={!!session.clinicMode && (session.profileId || 1) === 1}
                   key={e.id}
                   e={e}
                   pollError={pollError}
@@ -709,8 +755,18 @@ function App({ onOther }: { onOther: (s: Session) => void }) {
               </RegionContext.Provider>
             ) : (
               <>
+              {(session.profileId ?? 1)===1 && <>
+              <StartingPoints clinic={!!session.clinicMode} busy={busy} run={run}
+                personal={() => {setReturnMode(false);setReportFirst(false);move(settings.provider?.kind ? 'intake' : 'settings')}}
+                settings={() => move('settings')} />
+          <LocalHelp />
               <InstallationSafety />
+              <Operations busy={busy} run={run} />
+              {!session.restoreReview && <ServiceDesk busy={busy} run={run} />}
+              </>}
               <Journal
+                busy={busy}
+                emergency={session.emergency}
                 rows={records}
                 settings={settings}
                 onOpen={open}

@@ -7,6 +7,9 @@ import (
 	"time"
 
 	"github.com/ctlplne/healthctl/internal/evidence"
+	"github.com/ctlplne/healthctl/internal/privacy"
+
+	"github.com/ctlplne/healthctl/internal/medicines"
 )
 
 //go:embed model-guidance.txt
@@ -24,7 +27,7 @@ const (
 	NoticeVersion = "2026-11-v2"
 	Notice        = "Free public preview (beta). Use healthctl to organize your history and questions for a visit. AI suggestions are experimental and not reviewed by a healthcare professional. They can be wrong or miss serious illness. Ask a qualified healthcare professional to verify the findings before making care decisions. Do not use healthctl to diagnose yourself, change treatment, or decide it is safe to wait. For a possible emergency, seek local emergency care immediately."
 	ReviewStatus  = "not_clinician_reviewed"
-	PolicyVersion = "development-7"
+	PolicyVersion = "development-9"
 	DemoConcern   = "My nose is runny and I keep sneezing."
 )
 
@@ -57,9 +60,8 @@ type Intake struct {
 	Scope ScopeSettings `json:"-"`
 }
 
-// ScopeSettings are the interview paths an installation has switched on.
-// Both are off unless the operator sets them: the child and pregnancy
-// checklists are development content that needs clinical sign-off.
+// ScopeSettings retains the older path settings and supports deterministic
+// checklist tests. A stored flag is not a specialist authorization.
 type ScopeSettings struct {
 	Children  bool `json:"children,omitempty"`
 	Pregnancy bool `json:"pregnancy,omitempty"`
@@ -162,11 +164,12 @@ type FindingProposal struct {
 }
 
 type Fact struct {
-	SourceOutdated bool        `json:"sourceOutdated,omitempty"`
-	DocumentID     string      `json:"documentId,omitempty"`
-	RowID          string      `json:"rowId,omitempty"`
-	ReviewID       string      `json:"reviewId,omitempty"`
-	Origin         *FactOrigin `json:"origin,omitempty"`
+	Medicine       *medicines.Link `json:"medicine,omitempty"`
+	SourceOutdated bool            `json:"sourceOutdated,omitempty"`
+	DocumentID     string          `json:"documentId,omitempty"`
+	RowID          string          `json:"rowId,omitempty"`
+	ReviewID       string          `json:"reviewId,omitempty"`
+	Origin         *FactOrigin     `json:"origin,omitempty"`
 	FindingProposal
 	ID              string `json:"id"`
 	SourceType      string `json:"sourceType"`
@@ -186,18 +189,34 @@ type Fact struct {
 }
 
 type Warning struct {
-	DocumentID string `json:"documentId,omitempty"`
-	RowID      string `json:"rowId,omitempty"`
-	FactID     string `json:"factId,omitempty"`
+	FromDiary     bool   `json:"fromDiary,omitempty"`
+	LanguageQuote string `json:"languageQuote,omitempty"`
+	DocumentID    string `json:"documentId,omitempty"`
+	RowID         string `json:"rowId,omitempty"`
+	FactID        string `json:"factId,omitempty"`
 	Evidence
 	ID               string    `json:"id"`
 	Rule             string    `json:"rule"`
 	Level            string    `json:"level,omitempty"`
 	PolicyVersion    string    `json:"policyVersion"`
+	ContentEdition   string    `json:"contentEdition,omitempty"`
 	Message          string    `json:"message"`
 	Active           bool      `json:"active"`
 	CreatedAt        time.Time `json:"createdAt"`
 	ResolvedRevision int       `json:"resolvedRevision,omitempty"`
+}
+
+// DisplayKind distinguishes the language limitation within the non-interrupting
+// check tier. Match hasWarning for all other levels, including legacy records.
+// Callers must still distinguish active warnings from historical ones.
+func (w Warning) DisplayKind() string {
+	if w.Level != warningCheck {
+		return warningEmergency
+	}
+	if w.Rule == unreadLanguage {
+		return "language"
+	}
+	return warningCheck
 }
 
 type Contradiction struct {
@@ -240,6 +259,7 @@ type Assessment struct {
 	ReviewIDs       []string           `json:"reviewIds,omitempty"`
 	FactIDs         []string           `json:"factIds,omitempty"`
 	PolicyVersion   string             `json:"policyVersion,omitempty"`
+	ContentEdition  string             `json:"contentEdition,omitempty"`
 	Version         int                `json:"version"`
 	HistoryRevision int                `json:"historyRevision"`
 	CreatedAt       time.Time          `json:"createdAt"`
@@ -259,6 +279,7 @@ type Assessment struct {
 }
 
 type Input struct {
+	redaction privacy.Masker
 	// OmittedAnswerIDs lists older answers the app left out to fit the input budget.
 	OmittedAnswerIDs    []string        `json:"omittedAnswerIds,omitempty"`
 	ReturnVisit         bool            `json:"returnVisit,omitempty"`
@@ -336,7 +357,14 @@ type IntakeRevision struct {
 // sub-records by concern; their fields are promoted, so the JSON stays flat.
 // PayloadVersion lets DecodeEncounter migrate older payloads once.
 type Encounter struct {
-	PayloadVersion int `json:"payloadVersion,omitempty"`
+	// An earlier intake can name specialist paths. Keep that provenance
+	// separate from permissions applied to this working copy by the store.
+	restrictSpecialist bool
+	// RunningContent is derived on read. It never describes an earlier decision.
+	RunningContent   string            `json:"runningContent,omitempty"`
+	AttributionCheck *AttributionCheck `json:"attributionCheck,omitempty"`
+	PrivateChecks    []MedicineChecks  `json:"-"`
+	PayloadVersion   int               `json:"payloadVersion,omitempty"`
 	EncounterIdentity
 	InterviewState
 	HistoryRecord
@@ -453,7 +481,7 @@ type Report struct {
 func (e *Encounter) Report() Report {
 	r := Report{Encounter: e.ForDisplay(), PolicyReview: PolicyReview(PolicyVersion), PreviewNotice: PreviewNotice(), ModelGuidance: ModelGuidance(), ExportVersion: "clinical-history/1", ExportedAt: time.Now().UTC(), OutdatedAssessmentVersions: []int{}}
 	for _, a := range e.Assessments {
-		if a.HistoryRevision != e.HistoryRevision {
+		if e.ScopeReason != "" || a.HistoryRevision != e.HistoryRevision {
 			r.OutdatedAssessmentVersions = append(r.OutdatedAssessmentVersions, a.Version)
 		} else {
 			r.CurrentAssessmentVersion = a.Version

@@ -167,7 +167,16 @@ func TestJobQueuePostgres(t *testing.T) {
 	if peak.Load() > 2 {
 		t.Fatalf("%d calls ran at once with two workers", peak.Load())
 	}
+	snapshot := c.call("GET", "/api/installation/operations", nil)
 	close(release)
+	var demand struct {
+		Queued, Running int
+		Workers         struct{ Busy, Capacity int }
+	}
+	check(t, snapshot, 200, &demand)
+	if demand.Running != 2 || demand.Queued != 2 || demand.Workers.Busy != 2 || demand.Workers.Capacity != 2 {
+		t.Errorf("wrong demand during two blocking calls: %+v", demand)
+	}
 	for _, id := range ids {
 		waitFor(t, "every job to finish", func() bool { st := jobStatus(t, s, id); return len(st) == 1 && st[0] == "done" })
 		var e clinical.Encounter

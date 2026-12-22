@@ -65,15 +65,30 @@ func Sanitize(in Input, p Proposal) (Proposal, []Rejection, error) {
 				drop("findings", i, ReasonTooMany)
 				continue
 			}
+			if in.hidden(f.Evidence) {
+				drop("findings", i, ReasonRedacted)
+				continue
+			}
 			if err := validateFinding(in, f); err != nil {
 				drop("findings", i, codeOr(err, ReasonAttributes))
 				continue
+			}
+			if f.Status == "reported_present" || f.Status == "explicitly_denied" || f.Status == "uncertain" {
+				a, err := verifySource(in, f.Evidence)
+				if err != nil || !explicitSupport(a, f, true) || !sameAssertion(a, f) {
+					drop("findings", i, ReasonUnanchored)
+					continue
+				}
 			}
 			out.Findings = append(out.Findings, f)
 		}
 		for i, ev := range p.UrgentEvidence {
 			if len(out.UrgentEvidence) >= contract.MaxUrgent {
 				drop("urgentEvidence", i, ReasonTooMany)
+				continue
+			}
+			if in.hidden(ev) {
+				drop("urgentEvidence", i, ReasonRedacted)
 				continue
 			}
 			if err := validateUrgent(in, ev); err != nil {

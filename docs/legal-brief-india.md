@@ -35,7 +35,7 @@ The maintainers operate no service and receive no patient data. Whether patient 
 - **Erasure.** The owner can delete a patient's record with every visit and history. The access log keeps who deleted which record identifier and when, with no patient details.
 - **Retention.** A configurable number of days after the last visit, after which records are deleted automatically. Off until the hospital sets it. Backups made earlier still contain deleted records until those backups expire.
 - **Security.** Encryption at rest, per-role access enforced by the server, short-lived visit links stored only as hashes, password re-entry for downloads, an audit log of every read.
-- **Children and pregnancy.** Interviews for under-18s and pregnancy-related concerns are switched off. When off, such a history is saved without an interview.
+- **Children and pregnancy.** Histories for under-18s and for pregnancy-related concerns can be saved without an interview. Both specialist interviews are unavailable.
 - **Withdrawal.** There is no "withdraw consent" button for the patient. A patient asks the clinic's named contact, and the owner deletes the record.
 - **Not built:** a patient's own access to or correction of a confirmed history after the visit link expires; breach notification tooling; a consent record a patient can download; a grievance channel.
 
@@ -86,7 +86,11 @@ The maintainers operate no service and receive no patient data. Whether patient 
 | --- | --- |
 | Notice and consent wording | The text in `visitConsent`; its version changes, so every new patient agrees to the new words |
 | Retention | The hospital sets `CLINICAL_PATIENT_RETENTION_DAYS` and its backup retention |
-| Children | Whether `CLINICAL_SCOPE_CHILDREN` may be switched on, and what the carer step must collect |
+| Children | What consent, carer checks and future approval process would be required for child interviews |
 | Model provider | Which provider the owner may select; possibly a locally hosted model only |
 | Medical device status | Whether topics stay off, whether warnings need a licence or a different wording, and what the screens may claim |
 | Breach and rights | New work: an export for the patient, a breach report from the access log, a grievance contact |
+
+## Publisher links for the 1.0 review
+
+Counsel should assess linking, attribution, text and data mining, caching, quotation, indexing, display, redistribution and model disclosure separately for each version and intended jurisdiction. The [development directory](../internal/clinical/content/in-guidance.json) contains bibliographic pointers only. No permission to quote, train, index or redistribute is inferred from access to a public website. Review the status of any source before moving text into a passage pack. Check the consequences of a user opening an external publisher page, including disclosure of the selected topic and network metadata.

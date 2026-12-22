@@ -1,0 +1,13 @@
+# Use only after fencing the old primary and promoting the caught-up
+# standby. Never enable the fenced profile on a promoted installation.
+services:
+  db:
+    profiles: [fenced]
+  app:
+    depends_on: !override
+      standby: {condition: service_healthy}
+    environment:
+      PGHOST: standby
+  backup:
+    environment:
+      PGHOST: standby

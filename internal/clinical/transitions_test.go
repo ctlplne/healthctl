@@ -1,6 +1,7 @@
 package clinical
 
 import (
+	"fmt"
 	"math/rand"
 	"os"
 	"path/filepath"
@@ -43,12 +44,51 @@ func TestTransitionTable(t *testing.T) {
 		t.Fatal("the table allowed a change it doesn't list")
 	}
 
-	// Drive random encounters, with scripted model turns, and check every change.
+	// Run every original seed exactly once. Keep the 30-step sequences,
+	// aggregate threshold, diagram check and package deadline unchanged.
+	const seeds, groups = 1200, 4
+	var counts [groups]int
+	t.Run("seeds", func(t *testing.T) {
+		for i := range groups {
+			begin, end := i*seeds/groups, (i+1)*seeds/groups
+			t.Run(fmt.Sprintf("%04d-%04d", begin, end-1), func(t *testing.T) {
+				t.Parallel()
+				counts[i] = observeTransitions(t, int64(begin), int64(end))
+			})
+		}
+	})
+	observed := 0
+	for i, count := range counts {
+		if count == 0 {
+			t.Fatalf("no transitions for seed group %d", i)
+		}
+		observed += count
+	}
+	t.Logf("observed=%d seeds=%d groups=%v", observed, seeds, counts)
+	if observed < 10000 {
+		t.Fatalf("only %d transitions observed", observed)
+	}
+
+	path := filepath.Join("..", "..", "docs", "state-machine.md")
+	if os.Getenv("UPDATE_STATE_DIAGRAM") == "1" {
+		if err := os.WriteFile(path, []byte(StateDiagram()), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	committed, err := os.ReadFile(path)
+	if err != nil || string(committed) != StateDiagram() {
+		t.Fatal("docs/state-machine.md is out of date; run UPDATE_STATE_DIAGRAM=1 go test -run TestTransitionTable ./internal/clinical")
+	}
+}
+
+// Drive random encounters with scripted model turns, checking every change.
+// Each seed constructs its own random source and encounter.
+func observeTransitions(t *testing.T, begin, end int64) int {
 	texts := []string{"Yesterday", "No", "not sure", "Yes", "I have chest pain and no fever", "It started 3 days ago", "None", "Getting worse", "I have a cough.", "I have a headache.", DemoConcern}
 	actions := []string{"answer", "answer", "answer", "correct_answer", "correct_fact", "review", "confirm", "assess", "retry", "continue", "focus_interview", "report_emergency", "correct_intake", "visual_observation", "set_episode", "red_flag", "safety_check", "change_provider"}
 	proposals := []Proposal{{Action: "review"}, {Action: "ask", Question: "Is it worse at night?", Reason: "Pattern."}, {Action: "insufficient", Outstanding: []string{"More detail."}}, {Action: "ask", Reason: "[intent:onset]"}}
 	observed := 0
-	for seed := int64(0); seed < 1200; seed++ {
+	for seed := begin; seed < end; seed++ {
 		r := rand.New(rand.NewSource(seed))
 		kind := []string{"demo", "compatible"}[seed%2]
 		in := Intake{Concern: texts[r.Intn(len(texts))], Age: 16 + r.Intn(70), NoticeVersion: NoticeVersion, GuidedHistory: r.Intn(2) == 0, Focused: r.Intn(3) == 0, UrgentNow: r.Intn(8) == 0, ReportFirst: r.Intn(10) == 0}
@@ -129,20 +169,7 @@ func TestTransitionTable(t *testing.T) {
 			observed++
 		}
 	}
-	if observed < 10000 {
-		t.Fatalf("only %d transitions observed", observed)
-	}
-
-	path := filepath.Join("..", "..", "docs", "state-machine.md")
-	if os.Getenv("UPDATE_STATE_DIAGRAM") == "1" {
-		if err := os.WriteFile(path, []byte(StateDiagram()), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	committed, err := os.ReadFile(path)
-	if err != nil || string(committed) != StateDiagram() {
-		t.Fatal("docs/state-machine.md is out of date; run UPDATE_STATE_DIAGRAM=1 go test -run TestTransitionTable ./internal/clinical")
-	}
+	return observed
 }
 
 func TestTypedCommands(t *testing.T) {

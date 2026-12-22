@@ -34,7 +34,7 @@ class Fixture(BaseHTTPRequestHandler):
                             findings=[], urgentEvidence=[], outstanding=[], items=[])
             authored = (body["model"] == "fixture-urgent-supported" and
                         history["concern"] == "My nose is runny and I keep sneezing.")
-            report_case = (body["model"] == "fixture-report" and
+            report_case = (body["model"] in ("fixture-report","fixture-journey") and
                            history["concern"] == "It burns when I urinate.")
             if report_case:
                 # Only visible, approved extracts may surface on the compatibility wire.
@@ -42,8 +42,14 @@ class Fixture(BaseHTTPRequestHandler):
                     self.send_error(422)
                     return
                 entries = history.get("reportEntries", [])
+                if body["model"] == "fixture-journey":
+                    if "EXCLUDED-SAMPLE" in message or len(entries) != 1:
+                        self.send_error(422)
+                        return
+                    if history["task"] == "interview" and history["answers"][-1]["text"] == "Before the sample":
+                        time.sleep(5)
                 if history["task"] == "assessment":
-                    ids = [f["id"] for f in history["facts"] if f["concept"] == "Burning with urination"]
+                    ids = [f["id"] for f in history["facts"] if f["concept"] == "Burning with urination" and f["subject"] == "self"]
                     if entries and ids:
                         proposal.update(action="differential", items=[dict(
                             name="Bladder irritation", clinicalTerm="", explanation="This condition can cause discomfort with urination.",

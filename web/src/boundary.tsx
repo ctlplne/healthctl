@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { activeTitle, warningKind } from './warnings'
 import type { Warning } from './types'
 
 type Props = { warnings: Warning[]; resetKey: string; children: ReactNode }
@@ -27,13 +28,13 @@ export class SafetyBoundary extends Component<Props, State> {
       <section className="panel safety-fallback">
         {active.map((w) => (
           <div key={w.id} className="callout alert" role="alert">
-            <strong>{w.level === 'check' ? 'Get this checked promptly' : 'Active urgent warning'}</strong>
+            <strong>{activeTitle[warningKind(w)]}</strong>
             <p>{w.message}</p>
           </div>
         ))}
         <h2>This page could not be shown</h2>
         <p>
-          Your history is saved. Reload to try again. If you may be having an
+          Reload and check what was saved before trying again. If you may be having an
           emergency, seek local emergency care immediately.
         </p>
         <button type="button" className="primary" onClick={() => window.location.reload()}>

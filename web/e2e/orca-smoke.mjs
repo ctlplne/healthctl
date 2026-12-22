@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import { readFile } from 'node:fs/promises'
-import { spawn } from 'node:child_process'
+import { spawn, execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 
@@ -19,6 +20,11 @@ const browser = await chromium.launch({
 })
 const page = await browser.newPage()
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
+// The disposable Linux desktop must receive Tab as well as the browser.
+// Never send text or any credential through the virtual keyboard.
+const desktopTab = async () => {
+  await promisify(execFile)('/usr/bin/python3', ['/ui/orca-key.py', 'tab'], { timeout: 5000 })
+}
 const readLog = () => readFile('/tmp/orca-events.log', 'utf8').catch(() => '')
 let csrf = '',
   record,
@@ -58,6 +64,8 @@ try {
     if (/chromium|chrome/i.test(await readLog())) break
     await pause(200)
   }
+  assert.ok(/chromium|chrome/i.test(await readLog()), 'Orca did not register the browser')
+  await page.waitForLoadState('networkidle')
   const offset = (await readLog()).length
   audio = spawn('parec', [
     '--device=qa_output.monitor',
@@ -73,12 +81,78 @@ try {
       if (Math.abs(b.readInt16LE(i)) > 64) nonSilent++
     }
   })
-  await user.focus()
-  await pause(1200)
-  await page.keyboard.press('Tab')
-  await pause(1200)
-  await page.keyboard.press('Tab')
-  await pause(1300)
+  // Confirm keyboard focus and wait for Orca to actually announce each
+  // field before moving on. Moving focus early can cancel queued speech.
+  const announced = async (locator, label, press, minimum) => {
+    const start = (await readLog()).length
+    await press()
+    const pressedAt = performance.now()
+    // Desktop navigation reaches Chromium asynchronously. Keep the same
+    // total focus interval and require the target to retain focus.
+    for (let i = 0; press === desktopTab && i < 20; i++) {
+      if (await locator.evaluate(el => el === document.activeElement)) break
+      await pause(25)
+    }
+    if (!(await locator.evaluate(el => el === document.activeElement))) {
+      console.error('Expected control offset', await locator.evaluate(el => {
+        const order = Array.from(document.querySelectorAll('input,button,summary,a'))
+        return order.indexOf(document.activeElement) - order.indexOf(el)
+      }))
+      assert.fail('Keyboard focus: ' + label)
+    }
+    await pause(Math.max(0, minimum - (performance.now() - pressedAt)))
+    for (let n = 0; n < 50; n++) {
+      const events = (await readLog()).slice(start).split('\n')
+      if (events.some(line => /SPEECH OUTPUT:|SPEECH DISPATCHER.*speak/i.test(line)
+        && line.toLowerCase().includes(label.toLowerCase()))) {
+        assert.ok(await locator.evaluate(el => el === document.activeElement), 'Lost focus: ' + label)
+        return
+      }
+      await pause(100)
+    }
+    const lines = (await readLog()).slice(start).split('\n')
+    console.error('Focused',label,'log lines',lines.length,'focus events',lines.filter(l=>/focused/i.test(l)).length,
+      'speech events',lines.filter(l=>/SPEECH OUTPUT:|SPEECH DISPATCHER.*speak/i.test(l)).length)
+    // Count only fixed event types. Never copy log text, accessible values
+    // or the contents of the speech stream into a failure report.
+    const diagnostic = [
+      ['button', /push button|push_button/i],
+      ['named', /sign in/i],
+      ['keyboard', /keyboard event|last input event was tab/i],
+      ['changed', /locus.*focus.*changed/i],
+      ['queued', /queue.*focus|matching focused event/i],
+      ['ignored', /ignoring|ignored/i],
+      ['suppressed', /not speaking|not presenting|suppress/i],
+      ['focusMode', /focus mode/i],
+      ['browseMode', /browse mode/i],
+      ['inactive', /inactive|not active/i],
+      ['loading', /loading document/i],
+      ['exception', /traceback|exception/i],
+    ].map(([key, pattern]) => [key, lines.filter(line => pattern.test(line)).length])
+    console.error('Reader counters', JSON.stringify(Object.fromEntries(diagnostic)))
+    assert.fail('Missing focused speech event: ' + label)
+  }
+  // Require both the virtual desktop keyboard and the browser-only path.
+  // Neither run can satisfy the other run's announcement or focus checks.
+  for (const [method, tab] of [
+    ['desktop', desktopTab],
+    ['browser', () => page.keyboard.press('Tab')],
+  ]) {
+    console.log('Reader keyboard', method)
+    if (method === 'desktop') {
+      // End automatic reading before the first Tab. Otherwise Orca can
+      // move the caret back to the passage it was still reading.
+      await promisify(execFile)('/usr/bin/python3', ['/ui/orca-key.py', 'stop'], { timeout: 5000 })
+      await pause(400)
+      await announced(page.getByRole('link', { name: 'Skip to content', exact: true }),
+        'Skip to content', tab, 1200)
+      await announced(page.locator('summary').filter({ hasText: 'Setup and troubleshooting' }),
+        'Setup and troubleshooting', tab, 1200)
+    }
+    await announced(user, 'Username', method === 'desktop' ? tab : () => user.focus(), 1200)
+    await announced(page.getByLabel('Password', {exact:true}), 'Password', tab, 1200)
+    await announced(page.getByRole('button',{name:'Sign in',exact:true}), 'Sign in', tab, 1300)
+  }
   // Authenticate by API so password characters never enter Orca's speech or debug log.
   const session = await api('POST', '/login', {
     username: 'synthetic-owner',
@@ -170,6 +244,8 @@ try {
     .split('\n')
     .filter((line) => /SPEECH OUTPUT:|SPEECH DISPATCHER.*speak/i.test(line))
   const labels = [
+    'Skip to content',
+    'Setup and troubleshooting',
     'Username',
     'Password',
     'Sign in',

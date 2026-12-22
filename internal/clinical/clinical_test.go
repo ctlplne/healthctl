@@ -203,6 +203,9 @@ func TestExplicitUrgencyAllowsReviewedEstimateAndSurvivesFailureExport(t *testin
 	if !e.hasWarning() || e.State != "assessment_ready" || e.Report().Warnings[0].Rule != "explicit_screen" || e.Assessments[0].ReviewStatus != ReviewStatus {
 		t.Fatal("estimate suppressed the active warning or review notice")
 	}
+	if r := e.Report(); r.RunningContent != ContentFingerprint() || r.Warnings[0].ContentEdition != r.RunningContent || r.Assessments[0].ContentEdition != r.RunningContent {
+		t.Fatal("content attribution missing from a new warning or assessment")
+	}
 	falseValue := false
 	apply(t, e, Command{Action: "correct_answer", AnswerID: e.Answers[1].ID, UrgentNow: &falseValue})
 	if e.hasWarning() || len(e.Report().Warnings) != 1 || e.Report().Warnings[0].ResolvedRevision != e.HistoryRevision || e.Assessments[0].HistoryRevision == e.HistoryRevision {

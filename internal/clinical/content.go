@@ -34,7 +34,8 @@ type contentReview struct {
 	Reviewer   string `json:"reviewer"`
 	ReviewedOn string `json:"reviewedOn"`
 	// ContentDigest ties a review to the exact content reviewed. See review.go.
-	ContentDigest string `json:"contentDigest,omitempty"`
+	ContentDigest  string `json:"contentDigest,omitempty"`
+	DecisionDigest string `json:"decisionDigest,omitempty"`
 }
 
 type contentPathway struct {
@@ -413,14 +414,21 @@ func pathwayReviewStatus(status string) string {
 func ReviewSheet() string {
 	var b strings.Builder
 	b.WriteString("# Clinical content review sheet\n\n")
-	b.WriteString("Generated from `internal/clinical/content/pathways/`. Do not edit this page: change the content file and regenerate it with `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.\n\n")
-	b.WriteString("Each section is the checklist the app applies when a user's own words match that kind of concern. Content marked **development** has not been clinically reviewed. A clinician records their decision on [the sign-off form](clinical-review-form.md). The maintainer then records it in the file with `go run ./cmd/contentreview sign`, which also stores a digest of the content reviewed; if the content is edited later, the app refuses to start until it is reviewed again or set back to development.\n\n")
+	b.WriteString("Generated from `internal/clinical/content/`. Do not edit this page: change the content file and regenerate it with `UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet`.\n\n")
+	b.WriteString("Use fictional examples only. Review each source file and its intended scope against the [sign-off form](clinical-review-form.md). A file decision does not authorize a deployment. Review changes in rules, software, evidence rights and population separately. See the [withdrawal procedure](v1/content.md).\n\n")
+	inv := Inventory()
+	fmt.Fprintf(&b, "Policy `%s` · compiled inventory `%s`\n\n", inv.Policy, inv.Digest)
+	b.WriteString("## Inventory and reassessment\n\nAll entries are limited to fictional exercises. An unassigned role has no appointed owner. A source line describes what to inspect, without certifying the source.\n\n| File and version | Population and locale | Source | Owner and reassessment | Review |\n| --- | --- | --- | --- | --- |\n")
+	for _, f := range inv.Files {
+		fmt.Fprintf(&b, "| `%s` · %s | %s · %s | %s | %s · %s | %s |\n", f.Path, f.Version, f.Population, f.Locale, f.Sources, f.Owner, f.Reassessment, f.Status)
+	}
+	b.WriteString("\n")
 	fmt.Fprintf(&b, "Pathway version: `%s`.\n", PathwayVersion)
 	for _, p := range content {
 		fmt.Fprintf(&b, "\n## %s\n\n", p.Label)
 		switch p.Audience {
 		case "child":
-			b.WriteString("For patients under 18. Used only where the installation has switched on histories for children.\n\n")
+			b.WriteString("For people under 18. Used only where the installation has switched on histories for children.\n\n")
 		case "pregnancy":
 			b.WriteString("For concerns marked pregnancy-related at intake. Used only where the installation has switched on pregnancy-related histories. It applies to every such history.\n\n")
 		}
@@ -545,6 +553,28 @@ func ReviewSheet() string {
 			fmt.Fprintf(&b, "\n**%s**\n\n", group)
 		}
 		fmt.Fprintf(&b, "- %s: `%s`\n", s.Level, strings.ReplaceAll(s.Pattern, "`", "'"))
+	}
+	fmt.Fprintf(&b, "\n## Language limitations\n\nFile `language.json` · %s · %s · %s · %s\n\n%s\n\nOne distinctive token raises the notice. %s\n\nTwo nearby markers also raise it. %s\n\n%s · %s · %s\n", language.Version, language.Locale, language.Population, status(language.Review), language.Notice, language.Distinctive, language.Markers, language.Owner, strings.Join(language.Sources, ", "), language.Reassessment)
+	fmt.Fprintf(&b, "\n## Arithmetic exercises\n\nFile `calculators.json` · %s · %s · %s · %s · %s\n\n%s %s\n", arithmetic.Version, arithmetic.Locale, arithmetic.Population, arithmetic.Owner, status(arithmetic.Review), arithmetic.Rights, arithmetic.Reassessment)
+	for _, v := range arithmetic.Registry {
+		fmt.Fprintf(&b, "\n- %s · %s · minimum age %d · %s · %s · %s\n", v.ID, v.Role, v.Age, strings.Join(v.Inputs, ", "), v.Unit, v.Source)
+	}
+	r := checkRules
+	fmt.Fprintf(&b, "\n## Fictional medicine checks\n\nFile `medicine-checks.json` · %s · %s · %s · %s · %s\n\n%s · %s\n\n%s %s\n", r.Version, r.Locale, r.Population, r.Owner, status(r.Review), r.Source, r.Reassessment, r.Duplicate, r.Allergy)
+	for _, c := range r.Classes {
+		fmt.Fprintf(&b, "\n- %s includes %s\n", c.Name, strings.Join(c.Members, ", "))
+	}
+	for _, p := range r.Pairs {
+		fmt.Fprintf(&b, "\n- %s and %s · %s · %s · %s\n", p.Left, p.Right, p.Severity, p.Source, p.Quote)
+	}
+	fmt.Fprintf(&b, "\n## Indian publisher links\n\nFile `in-guidance.json` · %s · %s\n\nReview each checklist, population, destination and date. No passage text or permission to quote is included.\n", guidance.Pack.Version, status(guidance.Review))
+	for _, entry := range guidance.Pack.Links {
+		fmt.Fprintf(&b, "\n- [%s](%s) · %s · %s · checked %s", entry.Title, entry.URL, entry.Publisher, strings.Join(entry.Checklists, ", "), entry.Verified)
+	}
+	b.WriteString("\n")
+	fmt.Fprintf(&b, "\n## Report label comparisons\n\nFile `report-aliases.json` · %s · %s\n\n%s\n", reportAliases.Version, status(reportAliases.Review), reportAliases.Rights)
+	for _, entry := range reportAliases.Groups {
+		fmt.Fprintf(&b, "\n- %s · %s\n", entry.Label, strings.Join(entry.Aliases, ", "))
 	}
 	return b.String()
 }

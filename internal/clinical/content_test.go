@@ -79,6 +79,12 @@ func TestContentFileChecks(t *testing.T) {
 func TestReviewSheet(t *testing.T) {
 	const path = "../../docs/clinical-content.md"
 	want := ReviewSheet()
+	if !strings.Contains(want, arithmetic.Rights) || !strings.Contains(want, arithmetic.Registry[0].Source) {
+		t.Fatal("calculator review missing")
+	}
+	if !strings.Contains(want, checkRules.Source) || !strings.Contains(want, checkRules.Pairs[0].Quote) {
+		t.Fatal("missing medicine review")
+	}
 	if os.Getenv("UPDATE_REVIEW_SHEET") != "" {
 		if err := os.WriteFile(path, []byte(want), 0o644); err != nil {
 			t.Fatal(err)
@@ -99,8 +105,11 @@ func TestReviewSheet(t *testing.T) {
 		t.Fatal("docs/clinical-review-form.md is out of date: run UPDATE_REVIEW_SHEET=1 go test ./internal/clinical/ -run TestReviewSheet")
 	}
 	files, err := ContentFiles()
-	if err != nil || len(files) != len(content)+5 {
+	if err != nil || len(files) != len(content)+10 {
 		t.Fatalf("content files: %d %v", len(files), err)
+	}
+	if !strings.Contains(form, "`language.json`") || !strings.Contains(want, language.Notice) {
+		t.Fatal("language policy missing from review materials")
 	}
 	for _, f := range files {
 		if !strings.Contains(form, "`"+f.Path+"`") || !strings.Contains(form, f.Digest[7:19]) {

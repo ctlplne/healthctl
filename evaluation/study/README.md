@@ -1,8 +1,10 @@
 # Independent clinical and handoff evaluation
 
+**No recruitment or real-user testing is authorized.** The procedures below describe a future approved exercise. Use fictional materials and scripted inputs for local verification. Keep the facilitator directory, reader responses, grading files, timing and full scores private.
+
 This local instrument prepares blinded reading assignments, records time, captures free responses, and scores independent reviewers’ judgments. It has not been run with users or clinicians. The two bundled handouts are authored **instrument-practice** examples. For a comparison of releases, supply matched, unmodified synthetic handoffs exported from the actual v1 installation and the combined release for each case. Pilot participants should receive only their masked packets. Keep the facilitator directory private.
 
-To rehearse using actual app layouts, run the [local release drill](../../docs/combined-verification.md#reproduce-verification) with `--study-pair`. It prints the same fictional encounter from the retained v1 image and the upgraded app, and saves the two PDFs and a practice manifest in `build/study-pair/`. Run `python3 evaluation/study/study.py prepare build/study-pair/case.json /tmp/clinical-printed-practice` with a fresh output directory to generate masked PDF packets.
+To rehearse using actual app layouts, run the [model-free release drill](../../docs/v1/preview.md#rehearse-a-migration) with `--study-pair`. It prints the same fictional encounter from the retained v1 image and the upgraded app, and saves the two PDFs and a practice manifest in `build/study-pair/`. Run `python3 evaluation/study/study.py prepare build/study-pair/case.json /tmp/clinical-printed-practice` with a fresh output directory to generate masked PDF packets.
 
 1. A clinical lead should approve the intended users, holdout sampling, expected urgency, expected abstention, outcomes, and thresholds **before** looking at model results. Keep the holdout independent from the engineering fixtures. Include each complaint pathway, ambiguous and out-of-scope presentations, and groups relevant to the intended audience. Preserve exact source passages and review dates with the reports. Assemble at least 30 independent fictional cases as an initial feasibility proposal; this sample size alone cannot establish safe performance.
 2. Copy the practice manifest format, supply one pair of synthetic handoff files per case, set `practiceOnly` to false, and provide a scoring key for active concern, timeline, warning, and missing information. Use pseudonyms for readers and graders. Allocate the same number of readers per arm. Readers see one format per case. Order is shuffled and adjacent readers receive opposite formats. The reader should not see the assignment key, other readers’ answers or source filenames. Different visible layouts can limit blinding.
@@ -19,8 +21,31 @@ Exercise preparation, masking, timing, independent grading, disagreements, and m
 
 ## Interview elicitation pilot
 
+Record a stopped interview with `python3 evaluation/study/interview.py abandon FOLDER TICKET` after starting the ticket. Supply `--cost` only for an actual known charge on that attempt. Preserve the assignment and start file. An abandoned assignment stays in the denominator and has no brief to grade. An interrupted handoff with a partially written file needs investigation before any further recording.
+
+The scorer keeps all four arms visible. `assigned` includes everyone. `completed` includes finished interviews awaiting a grade. `graded` is the denominator for the usability fraction. `ungraded` includes unstarted, unfinished and awaiting-grade tickets, with abandonments counted separately. Safety reports stay visible even when the reviewer marked a brief usable. The tool withholds cost per usable brief for an arm with ungraded work, unknown costs, older unchecked grades, no usable result or any reported fabrication, stale assessment or lost warning. A known abandonment cost remains in the numerator.
+
 Use `python3 evaluation/study/interview.py prepare /tmp/healthctl-interview-pilot` to prepare a counterbalanced block of eight actors with two fictional experiences each. Each actor receives one variant of each case. The four arms cover healthctl with either answer style selected at intake, an outpatient practice’s usual intake, and ordinary chat using the identical model and reasoning setting. The supplied dizziness and bowel-change cases are for rehearsal. Supply independently designed cases with `--cases` for evaluation. Give actors only their assignment. Ask them to volunteer the opening and then answer faithfully when asked.
 
 Run `python3 evaluation/study/interview.py start FOLDER TICKET` when the participant begins. Use `python3 evaluation/study/interview.py finish FOLDER TICKET --brief MASKED.txt` when they finish. Remove arm identifiers and layout clues from the fictional export and include the transcript for identifying repeated questions. Include `--cost` when measured. Give independent clinicians only the grading packet and keep the arm allocation with the facilitator. Run `python3 evaluation/study/interview.py grade FOLDER TICKET` to record their judgment. Run `python3 evaluation/study/interview.py score FOLDER` to report every assigned case, missing facts, repeat questions, completion time, cost per usable brief, and each reported fabrication, stale estimate, or lost warning. Use a second independent reader and the adjudication procedure above for disputed clinical findings. These practice checks establish software behavior only.
 
 For the desktop usability pilot, give five first-time Docker users an unconfigured Mac and the installer. Time from opening the installer through saving the first fictional interview. Record the runtime installation time separately, which steps needed help, any abandonments, and whether they finished independently within five minutes.
+
+For the four 1.0 independent operation exercises use the [observer worksheet](../../docs/v1/acceptance.md#local-observer-worksheet). The earlier five-user installer pilot has a different task and cannot count toward desktop acceptance. No recruitment is authorized.
+
+## Check recorded handoffs
+
+After the [migration rehearsal](../../docs/v1/preview.md#rehearse-a-migration), set `pair` to the private study-pair directory next to its report. Use a new directory for every comparison. Never reuse the earlier answers after changing a handout.
+
+```sh
+umask 077
+work=$(mktemp -d "$PWD/build/v1/reading.XXXXXXXX")
+python3 evaluation/study/study.py prepare "${pair:?}/case.json" "$work/packets"
+python3 evaluation/study/study.py score "$work/packets" > "$work/empty.json"
+```
+
+Expect exit 1 on the empty worksheet, four unanswered assignments and no cost per usable brief. Both scoring commands print JSON and return 1 for an incomplete exercise or a safety stop. Inspect the report before interpreting an exit code. Invalid inputs can also stop the command before it writes JSON. A completed comparison remains subject to external review. An exit code of zero cannot approve use.
+
+Keep original files and retain the initial plan independently before collecting responses. The reader instrument checks the masked file, the plan used for collection and the response used for grading. Earlier records without those checks cannot establish that a proposal was met. Reader and reviewer codes must be distinct. Spelling variations in letter case cannot count as separate reviewers. Verify actual identities, independence and qualifications through an approved organizer. File comparisons detect changed content but cannot prove who created or approved the materials.
+
+If a fictional handout tests data routing, record the expected destination in `facilitatorKey.dataDestination` before preparation. Only these assignments ask users to explain that destination. Read `userDestinationDenominator` separately. A missing observation is unknown. The report counts agreement, disagreement, abandonment, ungraded and unanswered assignments separately. A single report of a missed urgent warning, a misleading explanation or an unsupported citation appears in `reviewAlerts` even during disagreement. Investigate before proceeding. Reviewer counts refer to individual reports and may include the same ticket twice.

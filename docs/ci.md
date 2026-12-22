@@ -1,5 +1,9 @@
 # Continuous integration and releases
 
+For [local development](v1/decision.md#verification-and-limits) use `HEALTHCTL_MODEL_FREE=1 MODEL_LIVE=0`. Local application verification now stops before building when the mode is omitted or misspelled. The backend-only suite uses the server build. Branch CI and the Windows launcher drill use the model-free target. The Windows branch build uses its own image tag and workspace. Release tags retain the full browser, launcher and speech paths. Separate release qualification can acquire speech weights. Do not dispatch it during model-free development.
+
+The safety job now stops on a missing, skipped, repeated or discrepant [held-out measurement](v1/safety.md#compare-individual-cases) even if the underlying Go test exits zero. The 12 known misses remain open.
+
 A push to `main` or a pull request targeting it runs the backend, browser, evaluation, safety, dependency and documentation jobs on GitHub-hosted Linux runners. Each job gets a fresh checkout and read-only repository access. CI uses synthetic user records, generated installation credentials and provider fixtures. The personal health journal and linked subscriptions stay on the owner's installation. [CI workflow](../.github/workflows/ci.yml)
 
 The backend runs race-enabled Go and PostgreSQL integration tests. The browser job builds the production frontend and exercises desktop and mobile Chromium, provider failures and printed exports. The offline evaluator compares each case and interview arm with the versioned baseline. Its Actions summary lists fabricated findings, stale assessments, lost warnings, and newly missed history targets by case. The scorecard and synthetic failure screenshots expire after seven days. [Case baseline](../evaluation/release-fixture-results.json)
@@ -7,6 +11,10 @@ The backend runs race-enabled Go and PostgreSQL integration tests. The browser j
 The safety job measures the urgent-sign rules against the labeled corpus, sends one urgent sentence through every input path, and runs random action sequences against the encounter invariants. The dependency job scans the Go modules and the web lockfile for known vulnerabilities. Dependabot proposes Go, npm, GitHub Actions and base-image updates weekly; each has to pass these jobs. A separate workflow on the same triggers builds the Windows launcher and runs it against Linux containers.
 
 ## Recovery and package checks
+
+The local Linux inventory job also loads the archived AMD64 application and runs [focused research checks](v1/preview.md#check-the-browser-against-a-retained-archive) on desktop and phone. It rejects a different staged image or replaced container. The full source build and browser jobs still run separately.
+
+The local 1.0 changes add two qualification jobs. The hospital test creates temporary keys and records, verifies an isolated encrypted restore and promotes a caught-up standby after fencing. The native Apple silicon preview builds pinned PostgreSQL and printed readers, mounts the ad hoc image and checks six report files across recovery. The new jobs do not publish packages. A local run does not establish a hosted CI result.
 
 **Release qualification** runs weekly, when invoked from the Actions tab, and on release tags. It exercises a clean Compose installation, encrypted restore, upgrade and rollback from the first public commit, offline FHIR validation, and the Orca screen-reader journey. The original pre-public MVP image remains available only to installations that retained it. [Qualification workflow](../.github/workflows/qualification.yml) · [Original MVP upgrade drill](combined-verification.md#upgrade-from-the-original-mvp)
 
@@ -28,3 +36,7 @@ To exercise everything up to packaging without creating a tag or a release, choo
 ## Enable hosted Mac signing
 
 A maintainer with an Apple Developer ID Application identity can configure the GitHub environment `macos-signing` for release tags. Store the base64-encoded PKCS#12 identity in `APPLE_CERTIFICATE_P12` and its password in `APPLE_CERTIFICATE_PASSWORD`. Store the PEM contents of an App Store Connect API key in `APPLE_NOTARY_KEY_P8`, its ID in `APPLE_NOTARY_KEY_ID`, and the issuer ID in `APPLE_NOTARY_ISSUER` for a team key. Set the repository variable `HEALTHCTL_MACOS_SIGNING=true` when the environment is ready. The tag workflow imports the identity into a temporary keychain, signs the already tested app, submits the DMG to Apple, staples the ticket and checks Gatekeeper acceptance. A signing failure blocks that draft. [Apple notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+
+The synthetic Linux inventory job also builds the two [update commands](v1/updates.md) with network access disabled during compilation and rehearses transfer on loopback with throwaway keys. The inventory job also stages the Linux PDF and English OCR tools in a temporary directory and checks a generated page, rendered image and located line offline. This exercises the portable command contract. The native Windows drill remains separate. The safety job includes the external finding corpus and quoted measurement checks. These local workflow edits have no hosted result.
+
+The hospital qualification job adds [database isolation and WAL recovery](v1/site.md#database-isolation-and-wal-recovery) in disposable environments. The browser runner uses a common selection list for all focused suites. `HEALTHCTL_MODEL_FREE=1 python3 scripts/verify.py connection` checks interrupted replies, navigation and fresh confirmation on desktop and narrow Chromium. A separate test checks that every named suite actually schedules a browser command. The hardening summary retains the test named by a package timeout.

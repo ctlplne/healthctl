@@ -26,3 +26,5 @@ GEMINI.md
 # Local assistant transcripts
 .aider.chat.history.md
 .aider.input.history
+.upgrade/
+*.dump.sealed

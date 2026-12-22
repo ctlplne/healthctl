@@ -101,6 +101,16 @@ export function ContextBox({ p }: { p: Provider }) {
     </div>
   )
 }
+// This guidance must render before a round trip. The saved warning and
+// resolution remain governed by the server's versioned screening policy.
+export function ImmediateWarning({ emergency }: { emergency?: string }) {
+  return (
+    <Callout alert title="Seek local emergency care immediately.">
+      {emergency || 'Do not wait for this interview to seek help.'}
+    </Callout>
+  )
+}
+
 export function Callout({
   title,
   children,

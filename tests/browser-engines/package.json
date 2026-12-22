@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "playwright": "1.55.1"
+  },
+  "name": "healthctl-offline-browser-check",
+  "private": true
+}

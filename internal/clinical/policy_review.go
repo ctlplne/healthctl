@@ -27,7 +27,9 @@ var policyRecords = map[string]PolicyRecord{
 	"development-4": {Version: "development-4", Status: "development", Note: notReviewed},
 	"development-5": {Version: "development-5", Status: "development", Note: notReviewed},
 	"development-6": {Version: "development-6", Status: "development", Note: notReviewed},
+	"development-8": {Version: "development-8", Status: "development", Note: notReviewed},
 	"development-7": {Version: "development-7", Status: "development", Note: notReviewed},
+	"development-9": {Version: "development-9", Status: "development", Note: notReviewed},
 }
 
 // PolicyReview returns the review record for a policy version.

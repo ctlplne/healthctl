@@ -91,9 +91,11 @@ func migrateWording(e *Encounter) {
 	}
 }
 
-// ForDisplay returns the encounter as stored. Display never rewrites text:
-// older wording is migrated once by DecodeEncounter.
+// ForDisplay derives review details without rewriting the stored text.
+// Older wording is migrated once by DecodeEncounter.
 func (e Encounter) ForDisplay() Encounter {
+	e.RunningContent = ContentFingerprint()
+	e.AttributionCheck = e.checkAttribution()
 	// A count is derived, so an encounter stored before counts existed gets one.
 	if e.Completeness == nil {
 		e.Completeness = e.completeness()

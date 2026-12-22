@@ -1,0 +1,16 @@
+{
+  "version": "fictional-1",
+  "review": {"status":"development","reviewer":"","reviewedOn":""},
+  "owner": "Clinical lead unassigned",
+  "locale": "en",
+  "population": "Fictional adult examples only",
+  "reassessment": "Before any pack update. No clinical use.",
+  "source": "healthctl authored test protocol, fictional-1",
+  "duplicate": "Flag two different example products or entries with the same fictional ingredient.",
+  "allergy": "Compare the named example substance or class with the ingredients in each selected example.",
+  "classes": [{"name":"demo family","members":["demo pearl","demo amber"]}],
+  "pairs": [
+    {"left":"demo amber","right":"demo indigo","severity":"serious","source":"Fictional pair test 1","quote":"Example amber and example indigo trigger the serious test marker."},
+    {"left":"demo pearl","right":"demo jade","severity":"check","source":"Fictional pair test 2","quote":"Example pearl and example jade trigger the check test marker."}
+  ]
+}

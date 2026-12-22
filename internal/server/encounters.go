@@ -11,7 +11,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ctlplne/healthctl/internal/buildinfo"
 	"github.com/ctlplne/healthctl/internal/clinical"
+	"github.com/ctlplne/healthctl/internal/interchange"
+	"github.com/ctlplne/healthctl/internal/privacy"
 	"github.com/ctlplne/healthctl/internal/provider"
 )
 
@@ -91,7 +94,18 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request, owner int) error
 	if err := s.Models.Validate(provider.Config(in.Disclosed)); err != nil {
 		return bad(err.Error())
 	}
-	in.Intake.Scope = s.Scope
+	if owner >= 3 {
+		profile, err := s.Store.Household(r.Context(), owner)
+		if err != nil {
+			return err
+		}
+		if in.Intake.AnsweredBy != "" && in.Intake.AnsweredBy != profile.Reporter() {
+			return bad("Switch to the correct profile before recording someone else’s answers.")
+		}
+		in.Intake.AnsweredBy = profile.Reporter()
+	}
+	// The legacy flags are requests only. No specialist path has approval.
+	in.Intake.Scope = clinical.ScopeSettings{}
 	e, err := clinical.New(token(16), in.Intake, in.Disclosed, s.Emergency)
 	if err != nil {
 		return bad(err.Error())
@@ -179,24 +193,30 @@ func (s *Server) deliver(w http.ResponseWriter, r *http.Request, owner int, e *c
 		// A new revision supersedes any model call still working on an older one.
 		s.supersede(r.Context(), e.ID, e.Revision)
 	}
-	if task != "" && !e.Demo && r.Header.Get("Prefer") == "respond-async" {
-		// Create/Apply has already committed this revision. The model call is a
-		// durable job; replayed receipts only read the snapshot.
+	if task != "" && !e.Demo {
+		async := r.Header.Get("Prefer") == "respond-async"
 		if fresh {
-			if err := s.enqueue(r.Context(), owner, e, task, s.localPlanOrigin(r) != ""); err != nil {
-				// The revision is saved but no call will run for it. Record a
-				// failure the user can retry instead of leaving it waiting.
+			job, err := s.reserve(r.Context(), owner, e, task, s.localPlanOrigin(r) != "", async)
+			if err != nil {
+				// The history is durable even if no worker can take the job.
 				s.failUnqueued(r.Context(), owner, e, task)
 				return err
 			}
+			if !async {
+				e, err = s.runJob(r.Context(), job)
+				if err != nil {
+					return err
+				}
+			}
 		}
-		w.Header().Set("Preference-Applied", "respond-async")
-		w.Header().Set("Location", "/api/encounters/"+e.ID)
-		emit(w, http.StatusAccepted, e.ForDisplay())
-		return nil
-	}
-	if fresh && task != "" {
-		if err := s.finishModel(r.Context(), owner, e, task, s.localPlanOrigin(r) != ""); err != nil {
+		if async {
+			w.Header().Set("Preference-Applied", "respond-async")
+			w.Header().Set("Location", "/api/encounters/"+e.ID)
+			emit(w, http.StatusAccepted, e.ForDisplay())
+			return nil
+		}
+	} else if fresh && task != "" {
+		if err := s.finishModel(r.Context(), owner, e, task, false); err != nil {
 			return err
 		}
 	}
@@ -218,14 +238,22 @@ func (s *Server) failUnqueued(ctx context.Context, owner int, e *clinical.Encoun
 func (s *Server) finishModel(ctx context.Context, owner int, e *clinical.Encounter, task string, localPlan bool) error {
 	rev := e.Revision
 	in, err := e.ModelInput(task)
+	if err == nil && !e.Demo {
+		var mask privacy.Masker
+		mask, err = s.encounterMask(ctx, owner, e.ID)
+		if err == nil {
+			in = in.WithRedaction(mask)
+		}
+	}
 	var p clinical.Proposal
 	var meta clinical.ModelMeta
+	attempted := false
 	if err == nil && e.Provider.Kind == "chatgpt" && !localPlan {
 		err = bad("Open this encounter at the local 127.0.0.1 address to use its ChatGPT connection.")
 	}
 	if err == nil {
 		if e.Demo {
-			meta = clinical.ModelMeta{ValidatorVersion: clinical.ValidatorVersion, InputHash: clinical.InputHash(in), Provider: "demo", RequestedModel: e.Provider.Model, ReturnedModel: "synthetic-case-v3", AppVersion: "0.2.0", SchemaVersion: "proposal-v1", PromptVersion: "demo-v3", Settings: map[string]any{"synthetic": true}}
+			meta = clinical.ModelMeta{ValidatorVersion: clinical.ValidatorVersion, InputHash: clinical.InputHash(in), Provider: "demo", RequestedModel: e.Provider.Model, ReturnedModel: "synthetic-case-v3", AppVersion: buildinfo.AppVersion(), SchemaVersion: "proposal-v1", PromptVersion: "demo-v3", Settings: map[string]any{"synthetic": true}}
 			if e.DemoPractice {
 				p = clinical.PracticeHistory(in)
 				meta.ReturnedModel, meta.PromptVersion = "offline-history-practice", "practice-v1"
@@ -239,6 +267,7 @@ func (s *Server) finishModel(ctx context.Context, owner int, e *clinical.Encount
 			// Each item is checked on its own. Invalid items are dropped with a
 			// reason code and the valid remainder is used. Only a problem with
 			// the whole proposal fails the call and asks the model to repair it.
+			attempted = true
 			_, m, err = s.Models.Generate(ctx, cfg, task, in, func(b []byte) error {
 				var candidate clinical.Proposal
 				if err := json.Unmarshal(b, &candidate); err != nil {
@@ -251,7 +280,7 @@ func (s *Server) finishModel(ctx context.Context, owner int, e *clinical.Encount
 				p, rejected = clean, dropped
 				return nil
 			})
-			s.recordEncounterUsage(ctx, owner, e.ID, cfg, m, err, rejected)
+			s.recordEncounterUsage(ctx, owner, e.ID, cfg, m, err, rejected, task)
 			if m.Settings == nil {
 				m.Settings = map[string]any{}
 			}
@@ -270,7 +299,7 @@ func (s *Server) finishModel(ctx context.Context, owner int, e *clinical.Encount
 					second, dropped = clean, d
 					return err
 				})
-				s.recordEncounterUsage(ctx, owner, e.ID, cfg, m2, err2, dropped)
+				s.recordEncounterUsage(ctx, owner, e.ID, cfg, m2, err2, dropped, task)
 				if err2 == nil {
 					p.Items = clinical.MarkUnstable(p.Items, second.Items)
 					m.Settings["stabilityCheck"] = true
@@ -292,11 +321,19 @@ func (s *Server) finishModel(ctx context.Context, owner int, e *clinical.Encount
 		}
 	}
 	if err != nil {
-		e.Fail(task)
+		if attempted {
+			e.FailInterrupted(task)
+		} else {
+			e.Fail(task)
+		}
 		var planErr *provider.ChatGPTError
 		var localErr problem
 		if errors.Is(err, context.DeadlineExceeded) {
 			e.Failure += " The provider reached the request time limit."
+		} else if errors.Is(err, provider.ErrRequestLimit) {
+			e.Failure += " " + provider.ErrRequestLimit.Error()
+		} else if errors.Is(err, provider.ErrRouting) {
+			e.Failure += " " + provider.ErrRouting.Error()
 		} else if errors.As(err, &planErr) {
 			e.Failure += " " + planErr.Error()
 		} else if e.Provider.Kind == "chatgpt" && errors.As(err, &localErr) {
@@ -311,6 +348,12 @@ func (s *Server) finishModel(ctx context.Context, owner int, e *clinical.Encount
 	// has no write authority once another submission has advanced the revision.
 	writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()
+	if j, ok := ctx.Value(leaseKey{}).(modelJob); ok {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return s.Store.FinishLease(writeCtx, owner, e, rev, j.id, j.attempts)
+	}
 	return s.Store.Finish(writeCtx, owner, e, rev)
 }
 
@@ -330,12 +373,29 @@ func (s *Server) writeReport(w http.ResponseWriter, r *http.Request, owner int, 
 	if err != nil {
 		return err
 	}
+	version := r.URL.Query().Get("schema")
+	if version != "" && version != "1" && version != "2" {
+		return bad("Choose history version 1 or 2.")
+	}
+	if err := checkReviewedRevision(r, e.Revision); err != nil {
+		return err
+	}
 	if attachment {
+		if version == "" {
+			version = "1"
+		}
+		if err := s.audit(r.Context(), callerOf(r.Context()), "download clinical-history/"+version, e.ID, ""); err != nil {
+			return err
+		}
 		w.Header().Set("Content-Disposition", `attachment; filename="healthctl.json"`)
 	}
 	s.refreshEvidence(r.Context(), owner, e)
 	report := e.Report()
 	report.Installation = s.installationSettings()
+	if version == "2" {
+		emit(w, 200, interchange.HistoryWithOrigins(report))
+		return nil
+	}
 	emit(w, 200, report)
 	return nil
 }

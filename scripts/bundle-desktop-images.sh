@@ -6,7 +6,8 @@ res="${1:?Supply a bundle directory}"
 mkdir -p "$res"
 temp="$(mktemp -d)"
 trap 'rm -rf "$temp"' EXIT
-docker build --iidfile "$temp/image-id" -t healthctl:desktop-build .
+git diff --quiet HEAD -- && [[ -z "$(git ls-files --others --exclude-standard -- cmd internal evaluation web desktop scripts)" ]] || { echo "Build a clean tracked revision." >&2; exit 1; }
+docker build --build-arg "REVISION=$(git rev-parse HEAD)" --iidfile "$temp/image-id" -t healthctl:desktop-build .
 appimage="healthctl-local/app:$(cut -c8-23 "$temp/image-id")"
 dbref="$(awk '/image: postgres:/{print $2;exit}' compose.yaml)"
 docker image inspect "$dbref" >/dev/null 2>&1 || docker pull "$dbref"

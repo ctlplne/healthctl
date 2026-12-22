@@ -22,11 +22,19 @@ Follow a fictional user from creating the local owner account to reopening a sav
 
 The setup film starts in the local journal and shows the plan permission, model selection, connection test, and destination for a new encounter. It uses an example account and illustrates the private sign-in step.
 
+## Local development preview
+
+Use only fictional information on this branch. Read the [1.0 decision](docs/v1/decision.md), [open failures](docs/v1/safety.md) and [verification matrix](docs/v1/matrix.md) before testing. The experimental branch has no public release authorization.
+
+On a private POSIX checkout with Python 3.11+ and Docker Compose v2, run `python3 scripts/synthetic.py up` to open the [personal lab](http://127.0.0.1:19742/). Choose **Evaluate healthctl** for an isolated timed clinic exercise. For a separate local practice use `python3 scripts/synthetic.py up --clinic` and [port 19743](http://127.0.0.1:19743/) in a different browser profile. After a stop, repeat the same command to start the existing containers. To change the installed software, use the [protected upgrade](docs/v1/decision.md#start-from-a-private-checkout). These builds omit speech and generative models. The practice blocks model routing. The [operator guide](docs/v1/site.md) covers private HTTPS installation and recovery.
+
 ## Guides
+
+- [Content review and withdrawal](docs/v1/content.md) for the maintainer and clinical reviewer
 
 - [User guide](docs/user-guide.md) for using the app
 - [Operator guide](docs/operator-guide.md) for installing and running it
-- [Hospital onboarding](docs/hospital-onboarding.md) for a clinic preparing to use it with patients
+- [Hospital onboarding](docs/hospital-onboarding.md) for a clinic assessing the software
 - [Verification log](docs/verification-log.md), generated from the release scorecard and the safety corpus
 - [Changelog](CHANGELOG.md) and [decision records](docs/decisions/README.md)
 
@@ -40,7 +48,7 @@ A second study examined what happens when people describe a medical scenario to 
 
 ## Install healthctl
 
-Choose the Windows launcher, the Apple silicon launcher, or Docker Compose. Each runs the journal on your computer using Docker.
+The public beta 7 paths below use Docker. The experimental branch has separate [native preview instructions](docs/v1/desktop.md). Use the development instructions above to avoid downloading speech weights.
 
 | Path | What you need | How to start |
 | --- | --- | --- |
@@ -55,6 +63,7 @@ The first build needs internet access to fetch dependencies, container images an
 ```sh
 git clone https://github.com/ctlplne/healthctl.git
 cd healthctl
+git checkout v0.2.0-beta.7
 python3 scripts/init.py
 docker compose up -d --build --wait
 ```
@@ -126,14 +135,16 @@ You can revisit encounters on a timeline, record what happened after a visit, an
 
 ## For clinics
 
-Clinic mode is optional and off by default. It first shipped in beta 7. With `CLINICAL_CLINIC_MODE=on`, front desk staff register a patient and start a visit, the patient fills in their history from a link on their own phone, and a clinician reads it before the consultation. Without it, healthctl is the single-user app described above.
+On the same installation the personal owner may [authorize one read](docs/v1/transfer.md) of a previewed history by the assigned clinician. Both visits stay separate.
 
-- Front desk accounts cannot open a history, clinician accounts cannot change one, and a patient link reaches only that visit and expires after 12 hours.
-- Before starting, the patient reads the clinic's notice and agrees to it. The visit records which version they agreed to.
-- The owner can delete a patient's record, set how long records are kept, and read a log of who opened what.
-- A clinician can download a visit as an ABDM outpatient consultation record. It is valid FHIR R4 and has not been checked against the ABDM profiles.
+Clinic mode is optional and off by default. It first shipped in beta 7. With `CLINICAL_CLINIC_MODE=on`, front desk staff register a person and start a visit, the person or carer fills in the history from a link on their own phone, and a clinician reads it before the consultation. Without it, healthctl is the single-user app described above.
 
-Nothing here has had clinical or legal review. The checklists, warning rules and patient notice are development content until a named clinician and the clinic's counsel sign them off. [Operator guide: clinic mode](docs/operator-guide.md#clinic-mode) · [Hospital onboarding](docs/hospital-onboarding.md) · [Clinical review form](docs/clinical-review-form.md) · [Questions for counsel in India](docs/legal-brief-india.md) · [ABDM record](docs/abdm.md) · [What is built and what still needs people](docs/history-gap-analysis.md)
+- Front desk accounts cannot open a history, clinician accounts cannot change one, and a visit link reaches only that visit and expires after 12 hours.
+- Before starting, the person reads the clinic's notice and agrees to it. The visit records which version they agreed to.
+- The owner can delete a person's record, set how long records are kept, and read a log of who opened what.
+- A clinician can download an [ABDM outpatient record or preliminary history with PDF](docs/abdm.md). Three fictional samples passed the offline profile check. Individual downloads and hospital gateways remain unverified.
+
+Nothing here has had clinical or legal review. The checklists, warning rules and visit notice are development content until a named clinician and the clinic's counsel sign them off. [Operator guide: clinic mode](docs/operator-guide.md#clinic-mode) · [Hospital onboarding](docs/hospital-onboarding.md) · [Clinical review form](docs/clinical-review-form.md) · [Questions for counsel in India](docs/legal-brief-india.md) · [ABDM record](docs/abdm.md) · [What is built and what still needs people](docs/history-gap-analysis.md)
 
 ## Models and privacy
 
@@ -149,7 +160,9 @@ Use the best model you have access to. healthctl sets the reasoning effort for e
 
 ## Verification and releases
 
-After running the setup script, run `python3 scripts/verify.py` from the checkout to exercise the Go and PostgreSQL tests, desktop and mobile browser journeys, and PDF exports. Run `python3 scripts/verify_restore.py` to check a backup against a fresh installation. `python3 scripts/check_hardening.py` runs everything the maintainer runs before a push: those suites plus the safety corpus, the synthetic interviews and a mutation check. GitHub Actions runs the software, safety, dependency and synthetic case checks on every push to `main` and pull request targeting it. Weekly and tagged builds also exercise recovery, accessibility and both installer image architectures. Version tags prepare a draft release for maintainer review. [CI and release workflow](docs/ci.md) · [Verification results](docs/combined-verification.md) · [GitHub Actions](https://github.com/ctlplne/healthctl/actions)
+On this branch use the [local verification commands](docs/v1/decision.md#verification-and-limits) on a private test machine. Keep `HEALTHCTL_MODEL_FREE=1` and `MODEL_LIVE=0` for development. The browser, release drill, restore and full hardening commands require an explicit build selection. The restore drill creates and removes two disposable projects. It does not use the personal configuration. [Missed warnings](docs/v1/safety.md) cause the hardening check to exit with an error.
+
+GitHub Actions runs the software, safety, dependency and synthetic case checks on every push to `main` and pull request targeting it. Weekly and tagged builds also exercise recovery, accessibility and both installer image architectures. Version tags prepare a draft release for maintainer review. [CI and release workflow](docs/ci.md) · [Verification results](docs/combined-verification.md) · [GitHub Actions](https://github.com/ctlplne/healthctl/actions)
 
 ## Project and license
 

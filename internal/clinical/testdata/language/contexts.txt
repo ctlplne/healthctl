@@ -1,0 +1,10 @@
+The doctor asked about this. %s.
+%s. I was at home.
+I have a follow-up appointment. %s.
+%s, according to my sister.
+At the OPD I said, “%s.”
+%s. Please check my old report too.
+During the train journey I wrote this down. %s.
+%s. My neighbour came with me.
+%s. No other details to add.
+I am unsure of the exact date. %s.

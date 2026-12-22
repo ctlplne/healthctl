@@ -333,6 +333,14 @@ func (e *Encounter) covered(pathway, element string) bool {
 	return e.coverage().has(pathway, element)
 }
 
+func (c coverage) gap(pathway, element string) Gap {
+	note := "Not yet asked: " + elementLabel[element] + "."
+	if c.several && element != "medicines" {
+		note = "Not yet asked about " + concernName(pathway) + ": " + elementLabel[element] + "."
+	}
+	return Gap{Pathway: pathway, Element: element, Note: note}
+}
+
 // MissingElements lists what the app still expects, concern by concern.
 func (e *Encounter) MissingElements() []Gap {
 	var out []Gap
@@ -346,13 +354,10 @@ func (e *Encounter) MissingElements() []Gap {
 			if el == "medicines" && medicinesListed || c.has(p.ID, el) {
 				continue
 			}
-			note := "Not yet asked: " + elementLabel[el] + "."
 			if el == "medicines" {
 				medicinesListed = true
-			} else if c.several {
-				note = "Not yet asked about " + concernName(p.ID) + ": " + elementLabel[el] + "."
 			}
-			out = append(out, Gap{Pathway: p.ID, Element: el, Note: note})
+			out = append(out, c.gap(p.ID, el))
 		}
 	}
 	return out
@@ -486,13 +491,11 @@ func (e *Encounter) answerRedFlag(c Command, emergency string) error {
 // refreshCompleteness keeps the app's own view of what is still missing.
 func (e *Encounter) refreshCompleteness() {
 	e.RedFlagsDue = nil
-	e.Gaps = nil
-	e.Completeness = e.completeness()
+	e.Completeness, e.Gaps = e.measureCompleteness()
 	if e.ScopeReason != "" {
 		return
 	}
 	e.RedFlagsDue = dueRedFlags(e.Pathways, e.Answers)
-	e.Gaps = e.MissingElements()
 	for _, a := range e.Answers {
 		if a.Active && a.QuestionSource != nil && strings.HasPrefix(a.QuestionSource.Key, "red_flag:") && responseDisposition(a.Text, a.Question) == "unknown" {
 			e.Gaps = append(e.Gaps, Gap{Pathway: a.QuestionSource.Pathway, Element: "red_flags", Note: "Not sure about a safety question: " + a.Question})

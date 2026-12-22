@@ -1,5 +1,7 @@
 # Combined release verification
 
+**Historical commands for the original release.** These can build a speech model dependency. Use the [model-free test instructions](v1/decision.md#verification-and-limits) on the 1.0 development branch.
+
 healthctl 0.2.0, local software verification, 21 November 2026. All records used for testing were fictional. The [original PRD](../PRD.md), the [combined roadmap](iteration-2-3-roadmap.md), and the [v1 verification record](verification.md) define the comparison. Independent clinical performance, human handoff outcomes and clinical evaluation with a real remote model remain open.
 
 The current release completed 46 desktop and mobile browser tests, checked model guidance on all 23 pages across 11 PDF exports, and passed 23 release and recovery checkpoints. The Go suite ran with the race detector and PostgreSQL. Local verification also exercised both installation paths. A clean Compose checkout completed the fictional demo and retained the assessment after restart. The Apple silicon disk image passed signature, offline speech, encrypted backup and restore checks. Earlier milestone results below retain their original counts.

@@ -1,0 +1,8 @@
+{
+  "version":"report-aliases-development-1",
+  "review":{"status":"development","reviewer":"","reviewedOn":""},
+  "rights":"Working examples for clinical review only. No frequency, calculation or unit equivalence is authorized.",
+  "groups":[
+    {"label":"HbA1c","aliases":["Glycated haemoglobin","Glycosylated Hb"]}
+  ]
+}

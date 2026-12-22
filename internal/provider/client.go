@@ -12,6 +12,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/ctlplne/healthctl/internal/buildinfo"
+	"github.com/ctlplne/healthctl/internal/privacy"
 )
 
 const (
@@ -28,18 +31,26 @@ const (
 )
 
 func (c *Client) Test(ctx context.Context, cfg Config) error {
+	_, err := c.TestWithMetadata(ctx, cfg)
+	return err
+}
+
+// TestWithMetadata returns only the normal transport accounting. Neither
+// the wire body nor the response text is needed for a connection receipt.
+func (c *Client) TestWithMetadata(ctx context.Context, cfg Config) (Metadata, error) {
 	if err := c.Validate(cfg); err != nil {
-		return err
+		return Metadata{}, err
 	}
 	if cfg.Kind == "demo" {
-		return nil
+		return Metadata{}, nil
 	}
 	p := call{task: "probe",
 		system: "This is a nonclinical connectivity and output-format test. Respond with the JSON object {\"status\":\"ready\"}.",
 		input:  "Check the configured model connection.", schema: probeSchema, maxTokens: 512,
 	}
-	_, _, err := c.run(ctx, cfg, p, nil, false)
-	return err
+	_, m, err := c.run(ctx, cfg, p, nil, false)
+	m.PromptVersion, m.SchemaVersion = "connection-1", "probe-1"
+	return m, err
 }
 
 // Generate validates the wire contract and calls the domain's semantic validator
@@ -62,6 +73,17 @@ func (c *Client) Generate(ctx context.Context, cfg Config, mode string, input an
 	if err != nil {
 		return nil, zero, errors.New("unable to prepare the clinical input")
 	}
+	count := 0
+	if in, ok := input.(interface {
+		Minimize([]byte) ([]byte, int, error)
+	}); ok {
+		data, count, err = in.Minimize(data)
+	} else {
+		data, count, err = (privacy.Masker{}).JSON(data)
+	}
+	if err != nil {
+		return nil, zero, errors.New("could not minimize the outbound message")
+	}
 	if len(data) > maxInputBytes {
 		return nil, zero, errors.New("history exceeds the model input budget; the saved history can still be exported")
 	}
@@ -70,14 +92,21 @@ func (c *Client) Generate(ctx context.Context, cfg Config, mode string, input an
 		p.reasoningEffort = apiEffort[mode]
 	}
 	p.stream = cfg.streams()
-	return c.run(ctx, cfg, p, validate, true)
+	out, meta, err := c.run(ctx, cfg, p, validate, true)
+	meta.Settings["redactionVersion"] = privacy.Version
+	meta.Settings["redactionCount"] = count
+	return out, meta, err
 }
 
 func (c *Client) run(parent context.Context, cfg Config, p call, validate func([]byte) error, mayRepair bool) (replyBytes []byte, meta Metadata, resultErr error) {
 	var zero Metadata
 	started := time.Now()
 	usage := Usage{}
+	repairAfter := -1
 	defer func() {
+		if repairAfter >= 0 && usage.Requests > repairAfter {
+			usage.Repairs = 1
+		}
 		usage.finish(started, cfg)
 		meta.Usage = usage
 		if resultErr != nil {
@@ -95,6 +124,10 @@ func (c *Client) run(parent context.Context, cfg Config, p call, validate func([
 	}
 	ctx, cancel := context.WithTimeout(parent, deadline)
 	defer cancel()
+	expected, err := c.permitTask(cfg, p.task)
+	if err != nil {
+		return nil, zero, err
+	}
 	key, err := c.credential(cfg)
 	if err != nil {
 		return nil, zero, err
@@ -115,7 +148,12 @@ func (c *Client) run(parent context.Context, cfg Config, p call, validate func([
 			if bodyErr != nil {
 				return nil, zero, errors.New("unable to prepare provider request")
 			}
-			reply, returned, err = c.request(ctx, cfg, key, body, &retryAvailable, &usage)
+			reply, returned, err = c.requestTask(ctx, cfg, p.task, key, body, &retryAvailable, &usage)
+		}
+		if err == nil && expected != "" {
+			if _, auth := c.permitTask(cfg, p.task); auth != nil || returned != expected {
+				return nil, zero, ErrRouting
+			}
 		}
 		if err == nil {
 			err = validateJSON(reply, &schema)
@@ -153,13 +191,18 @@ func (c *Client) run(parent context.Context, cfg Config, p call, validate func([
 			if cfg.Kind != "chatgpt" && p.reasoningEffort != "" {
 				settings["reasoningEffort"] = p.reasoningEffort
 			}
+			if c.routing != nil {
+				settings["routingPolicySHA256"] = c.routing.digest
+				settings["routingRegion"] = c.routing.region
+			}
 			settings["capabilities"] = map[string]any{"provider": cfg.Kind, "structuredOutput": format, "streaming": p.stream, "reasoningEffort": p.reasoningEffort, "requestedOutputTokens": p.maxTokens, "repairAvailable": validate != nil}
-			return reply, Metadata{Provider: cfg.Kind, Endpoint: cfg.Destination(), RequestedModel: cfg.Model, ReturnedModel: returned, PromptVersion: "clinical-v10", SchemaVersion: "proposal-v2-" + p.task, AppVersion: appVersion, Settings: settings}, nil
+			return reply, Metadata{Provider: cfg.Kind, Endpoint: cfg.Destination(), RequestedModel: cfg.Model, ReturnedModel: returned, PromptVersion: "clinical-v11", SchemaVersion: "proposal-v2-" + p.task, AppVersion: buildinfo.AppVersion(), Settings: settings}, nil
 		}
 		if !mayRepair || (!errors.Is(err, errInvalid) && !errors.Is(err, errEnvelope)) {
 			return nil, zero, err
 		}
 		mayRepair = false
+		repairAfter = usage.Requests
 		// Previous output can contain injection or fabricated facts. Recreate from
 		// the original evidence without reinserting invalid output into the prompt.
 		// The hint names the application checks that failed, in the app's words.
@@ -187,6 +230,10 @@ func (e *invalidOutput) Unwrap() []error { return []error{errInvalid, e.cause} }
 func failureReason(err error) string {
 	var rc ReasonCoder
 	switch {
+	case errors.Is(err, ErrRequestLimit):
+		return "request_limit"
+	case errors.Is(err, ErrRouting):
+		return "routing_denied"
 	case errors.As(err, &rc):
 		return rc.ReasonCode()
 	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, errNoAnswerYet):
@@ -208,6 +255,9 @@ func failureReason(err error) string {
 }
 
 func (c *Client) request(ctx context.Context, cfg Config, key string, body []byte, retryAvailable *bool, usage *Usage) ([]byte, string, error) {
+	return c.requestTask(ctx, cfg, "probe", key, body, retryAvailable, usage)
+}
+func (c *Client) requestTask(ctx context.Context, cfg Config, task, key string, body []byte, retryAvailable *bool, usage *Usage) ([]byte, string, error) {
 	suffix := "/responses"
 	httpClient := c.httpClients["official"]
 	switch cfg.Kind {
@@ -232,6 +282,17 @@ func (c *Client) request(ctx context.Context, cfg Config, key string, body []byt
 			req.Header.Set("anthropic-version", anthropicVersion)
 			if c.workspaceID != "" {
 				req.Header.Set("anthropic-workspace-id", c.workspaceID)
+			}
+		}
+		if _, err = c.permitTask(cfg, task); err != nil {
+			return nil, "", err
+		}
+		if err = c.reserveAttempt(ctx, task); err != nil {
+			return nil, "", err
+		}
+		if c.routing != nil {
+			if _, err = c.permitTask(cfg, task); err != nil {
+				return nil, "", err
 			}
 		}
 		usage.Requests++

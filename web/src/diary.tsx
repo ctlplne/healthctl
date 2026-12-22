@@ -1,5 +1,9 @@
+import { activeTitle, warningKind } from './warnings'
+import { questionLabel } from './visitPrep'
+import { ImmediateWarning } from './shared'
 import { date } from './types'
-import { useEffect, useState } from 'react'
+import { factDetail } from './report'
+import { useEffect, useRef, useState } from 'react'
 import { api } from './api'
 import { VoiceInput } from './voice'
 import { ScreenAlert, type ScreenResult } from './screen'
@@ -35,13 +39,28 @@ export const emptySelection = (): ReturnSelection => ({
   diaryIds: [],
   consent: false,
 })
-function localNow() {
-  const d = new Date()
+function localTime(d: Date) {
   return new Date(d.valueOf() - d.getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 16)
 }
-export function Diary({ onClose, onVisit }: { onClose: () => void; onVisit?: (id: string) => void }) {
+const localNow = () => localTime(new Date())
+
+type DiarySearch = { words: string; from: string; through: string }
+const allEpisodes: DiarySearch = { words: '', from: '', through: '' }
+
+export function matchingEpisodes(items: DiaryEntry[], search: DiarySearch) {
+  const needle = search.words.normalize().toLowerCase().trim()
+  return items.filter(item => {
+    if (needle && !item.text.normalize().toLowerCase().includes(needle)) return false
+    if (!search.from && !search.through) return true
+    // Compare calendar days in the same zone used to display the start time.
+    const day = localTime(new Date(item.onset)).slice(0, 10)
+    return day >= search.from && (!search.through || day <= search.through)
+  })
+}
+
+export function Diary({ emergency, onClose, onVisit }: { emergency: string; onClose: () => void; onVisit?: (id: string) => void }) {
   const [items, setItems] = useState<DiaryEntry[]>([]),
     [text, setText] = useState(''),
     [start, setStart] = useState(localNow),
@@ -51,12 +70,34 @@ export function Diary({ onClose, onVisit }: { onClose: () => void; onVisit?: (id
     [error, setError] = useState(''),
     [key, setKey] = useState(() => crypto.randomUUID()),
     [confirm, setConfirm] = useState(''),
-    [warning, setWarning] = useState<ScreenResult>(),
+    [search, setSearch] = useState(allEpisodes),
+    [loading, setLoading] = useState(true),
+    [loadFailed, setLoadFailed] = useState(false),
+    [latest, setLatest] = useState(''),
     [urgentNow, setUrgentNow] = useState(false)
+  const invalidRange = !!search.through && search.through < search.from
+  const matches = matchingEpisodes(items, search)
+  const filter = (fields: Partial<DiarySearch>) => {
+    setConfirm('')
+    setSearch({ ...search, ...fields })
+  }
+  const removed = useRef(new Set<string>())
+  const warning = items.find(item => item.id === latest)?.warning
   useEffect(() => {
+    let active = true
     api<DiaryEntry[]>('/diary')
-      .then(setItems)
-      .catch(() => setError('Could not load earlier episodes.'))
+      .then(rows => {
+        if (!active) return
+        // A save or deletion may have completed during this older request.
+        const stillVisible = rows.filter(row => !removed.current.has(row.id))
+        setItems(current => {
+          const known = new Set(current.map(row => row.id))
+          return [...current, ...stillVisible.filter(row => !known.has(row.id))]
+        })
+      })
+      .catch(() => { if (active) setLoadFailed(true) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [])
   return (
     <section className="panel form-panel">
@@ -82,7 +123,8 @@ export function Diary({ onClose, onVisit }: { onClose: () => void; onVisit?: (id
               urgentNow,
             })
             setItems((old) => [item, ...old.filter((x) => x.id !== item.id)])
-            setWarning(item.warning)
+            setLatest(item.id)
+            filter(allEpisodes)
             setText('')
             setStart(localNow())
             setEnd('')
@@ -96,68 +138,102 @@ export function Diary({ onClose, onVisit }: { onClose: () => void; onVisit?: (id
           }
         }}
       >
-        <label>
-          What happened?
-          <textarea
- autoComplete="off"
-            required
-            maxLength={3000}
-            value={text}
-            onChange={(ev) => setText(ev.target.value)}
-          />
-        </label>
-        <VoiceInput onUse={setText} limit={3000} />
-        <label>
-          When did it start?
-          <input
-            required
-            type="datetime-local"
-            value={start}
-            onChange={(ev) => setStart(ev.target.value)}
-          />
-        </label>
-        <label>
-          When did it end, if known?
-          <input
-            type="datetime-local"
-            min={start}
-            value={end}
-            onChange={(ev) => setEnd(ev.target.value)}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={approx}
-            onChange={(ev) => setApprox(ev.target.checked)}
-          />{' '}
-          These times are approximate
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={urgentNow}
-            onChange={(ev) => setUrgentNow(ev.target.checked)}
-          />{' '}
-          This is happening now and I think I may be having a medical emergency
-        </label>
-        <div className="actions">
-          <button className="primary" disabled={busy}>
-            Save episode locally
-          </button>
-          <button className="secondary" type="button" onClick={onClose}>
-            Back to journal
-          </button>
-        </div>
+        <fieldset disabled={busy} className="diary-inputs" aria-label="Record an episode">
+          <label>
+            What happened?
+            <textarea
+              autoComplete="off"
+              required
+              maxLength={3000}
+              value={text}
+              onChange={(ev) => setText(ev.target.value)}
+            />
+          </label>
+          <VoiceInput onUse={setText} limit={3000} />
+          <label>
+            When did it start?
+            <input
+              required
+              type="datetime-local"
+              value={start}
+              onChange={(ev) => setStart(ev.target.value)}
+            />
+          </label>
+          <label>
+            When did it end, if known?
+            <input
+              type="datetime-local"
+              min={start}
+              value={end}
+              onChange={(ev) => setEnd(ev.target.value)}
+            />
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={approx}
+              onChange={(ev) => setApprox(ev.target.checked)}
+            />{' '}
+            These times are approximate
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={urgentNow}
+              onChange={(ev) => setUrgentNow(ev.target.checked)}
+            />{' '}
+            This is happening now and I think I may be having a medical emergency
+          </label>
+          {urgentNow && <ImmediateWarning emergency={emergency} />}
+          <div className="actions">
+            <button className="primary" disabled={busy}>
+              Save episode locally
+            </button>
+            <button className="secondary" type="button" onClick={onClose}>
+              Back to journal
+            </button>
+          </div>
+        </fieldset>
+        {busy && <p role="status">Saving your episode…</p>}
       </form>
       {error && <p role="alert">{error}</p>}
       {warning && <ScreenAlert warning={warning} />}
-      {items.map((x) => (
+      <h3>Saved episodes</h3>
+      {loading && <p role="status">Loading earlier episodes…</p>}
+      {loadFailed && <p role="alert">Could not load earlier episodes. Return to the journal and reopen the diary to try again.</p>}
+      {items.length > 0 && (
+        <fieldset className="diary-search">
+          <legend>Find an episode</legend>
+          <label>
+            Search episode text
+            <input type="search" autoComplete="off" spellCheck={false} value={search.words}
+              onChange={ev => filter({ words: ev.target.value })} />
+          </label>
+          <label>
+            Started on or after
+            <input type="date" value={search.from} onChange={ev => filter({ from: ev.target.value })} />
+          </label>
+          <label>
+            Started on or before
+            <input type="date" value={search.through} onChange={ev => filter({ through: ev.target.value })} />
+          </label>
+          <small>Uses the start date in this device’s time zone. Searches only episodes loaded here.</small>
+          {invalidRange
+            ? <p role="alert">The last date must be on or after the first date.</p>
+            : <p role="status">{matches.length > 0
+                ? `Showing ${matches.length} of ${items.length} saved episodes.`
+                : 'No episodes match these filters.'}</p>}
+          <button type="button" className="secondary" onClick={() => filter(allEpisodes)}>Clear diary filters</button>
+        </fieldset>
+      )}
+      {!loading && !loadFailed && !items.length && <p>No episodes saved yet.</p>}
+      {matches.map((x) => (
         <article className="history-row" key={x.id}>
-          {x.warning && <p className={'diary-warning ' + x.warning.level}>{x.warning.level === 'check' ? 'Check promptly' : 'Urgent warning'} · {x.warning.message}</p>}
+          {x.warning && <p className={'diary-warning ' + x.warning.level}>{({ language: activeTitle.language, check: 'Check promptly', urgent: 'Urgent warning' })[warningKind(x.warning)]} · {x.warning.message}</p>}
           <p>{x.text}</p>
           <small>
             Started {date(x.onset, true)}
+            {x.end && <> · Ended {date(x.end, true)}</>}
             {x.approximate ? ' (approximate)' : ''} · Recorded{' '}
             {date(x.recordedAt, true)}
           </small>
@@ -171,6 +247,7 @@ export function Diary({ onClose, onVisit }: { onClose: () => void; onVisit?: (id
               }
               try {
                 await api('/diary/' + x.id, 'DELETE')
+                removed.current.add(x.id)
                 setItems((old) => old.filter((y) => y.id !== x.id))
                 setConfirm('')
               } catch {
@@ -201,29 +278,34 @@ export function ReturnPicker({
 }) {
   const [prior, setPrior] = useState<Encounter>(),
     [diary, setDiary] = useState<DiaryEntry[]>([]),
+    [diaryState, setDiaryState] = useState<'loading' | 'ready' | 'failed'>('loading'),
+    [attempt, setAttempt] = useState(0),
     [error, setError] = useState('')
   useEffect(() => {
     let active = true
     api<DiaryEntry[]>('/diary')
       .then((v) => {
-        if (active) setDiary(v)
+        if (!active) return
+        setDiary(v)
+        setDiaryState('ready')
       })
       .catch(() => {
-        if (active) setError('Could not load the diary.')
+        if (active) setDiaryState('failed')
       })
     return () => {
       active = false
     }
-  }, [])
+  }, [attempt])
   useEffect(() => {
     let active = true
     setPrior(undefined)
     if (value.source)
-      api<Encounter>('/encounters/' + value.source)
+      api<Encounter>('/encounters/' + encodeURIComponent(value.source))
         .then((v) => {
           if (active) {
+            if (v.id !== value.source) throw new Error('Visit mismatch')
             setPrior(v)
-            change((old) => ({ ...old, revision: v.revision }))
+            change((old) => old.source === v.id ? { ...old, revision: v.revision, consent: false } : old)
           }
         })
         .catch(() => {
@@ -233,13 +315,18 @@ export function ReturnPicker({
       active = false
     }
   }, [value.source])
+  // Consent belongs to the exact entries and wording the person reviewed.
+  const select = (next: ReturnSelection) => change({ ...next, consent: false })
   const toggle = (key: 'entries' | 'diaryIds' | 'reviewIds', id: string) =>
-    change({
+    select({
       ...value,
       [key]: value[key].includes(id)
         ? value[key].filter((i) => i !== id)
         : [...value[key], id],
     })
+  const unseen = value.diaryIds.filter(id => !diary.some(d => d.id === id))
+  const repeated = prior?.answers.some(a => value.entries.includes(a.id) &&
+    a.detail?.diaryId && value.diaryIds.includes(a.detail.diaryId))
   return (
     <fieldset>
       <legend>History to bring to this visit</legend>
@@ -248,7 +335,7 @@ export function ReturnPicker({
         <select
           value={value.source}
           onChange={(ev) =>
-            change({
+            select({
               ...emptySelection(),
               source: ev.target.value,
               diaryIds: value.diaryIds,
@@ -267,7 +354,7 @@ export function ReturnPicker({
             ))}
         </select>
       </label>
-      {prior &&
+      {prior && prior.id === value.source &&
         (prior.confirmedRevision !== prior.historyRevision ? (
           <p role="alert">
             Confirm this visit’s current history before using it for a return
@@ -324,7 +411,7 @@ export function ReturnPicker({
                       type="checkbox"
                       checked={!!entry}
                       onChange={() =>
-                        change({
+                        select({
                           ...value,
                           clarifications: entry
                             ? value.clarifications.filter(
@@ -344,7 +431,7 @@ export function ReturnPicker({
                         value={entry.words}
                         maxLength={800}
                         onChange={(ev) =>
-                          change({
+                          select({
                             ...value,
                             clarifications: value.clarifications.map((x) =>
                               x.index === index
@@ -376,11 +463,12 @@ export function ReturnPicker({
                   <div className="history-row" key={f.id}>
                     <label>
                       {f.concept} · “{f.quote}”
+                      <small>{factDetail(f)}</small>
                       <select
                         value={chosen?.status || ''}
                         onChange={(ev) => {
                           const status = ev.target.value
-                          change({
+                          select({
                             ...value,
                             facts: [
                               ...value.facts.filter((i) => i.id !== f.id),
@@ -389,7 +477,7 @@ export function ReturnPicker({
                                     {
                                       id: f.id,
                                       status,
-                                      note: chosen?.note || '',
+                                      note: status === 'changed' ? chosen?.note || '' : '',
                                     },
                                   ]
                                 : []),
@@ -398,8 +486,10 @@ export function ReturnPicker({
                         }}
                       >
                         <option value="">Leave in earlier visit</option>
-                        <option value="still_applies">Ongoing</option>
-                        <option value="no_longer_applies">Resolved</option>
+                        {f.origin?.reconciliationStatus !== 'no_longer_applies' && (
+                          <option value="still_applies">Still applies</option>
+                        )}
+                        <option value="no_longer_applies">No longer applies</option>
                         <option value="changed">Changed</option>
                         <option value="uncertain">Uncertain</option>
                       </select>
@@ -412,7 +502,7 @@ export function ReturnPicker({
                           maxLength={500}
                           value={chosen.note}
                           onChange={(ev) =>
-                            change({
+                            select({
                               ...value,
                               facts: value.facts.map((x) =>
                                 x.id === f.id
@@ -442,11 +532,32 @@ export function ReturnPicker({
                     checked={value.entries.includes(a.id)}
                     onChange={() => toggle('entries', a.id)}
                   />
-                  {a.question} · {a.text}
+                  {questionLabel(a)} · {a.text}
+                  {prior.warnings.filter(w => w.fromDiary && w.answerId === a.id).map(w =>
+                    <small key={w.id}> Earlier diary notice · {date(w.createdAt, true)} · {w.message}</small>)}
                 </label>
               ))}
           </>
         ))}
+      {diaryState === 'loading' && <p role="status">Loading diary entries…</p>}
+      {diaryState === 'failed' && (
+        <div role="alert">
+          Could not load the diary.{' '}
+          <button type="button" className="secondary" onClick={() => {
+            setDiaryState('loading')
+            setAttempt(n => n + 1)
+          }}>Try loading the diary again</button>
+        </div>
+      )}
+      {unseen.length > 0 && diaryState !== 'loading' && (
+        <div role="alert">
+          A selected episode is unavailable for review.{' '}
+          <button type="button" className="secondary"
+            onClick={() => select({ ...value, diaryIds: value.diaryIds.filter(id => !unseen.includes(id)) })}>
+            Remove unavailable selections
+          </button>
+        </div>
+      )}
       {diary.map((d) => (
         <label key={d.id}>
           <input
@@ -455,17 +566,20 @@ export function ReturnPicker({
             onChange={() => toggle('diaryIds', d.id)}
           />
           {date(d.onset, true)} · {d.text}
+          {d.warning && <small> Earlier diary notice · {date(d.recordedAt, true)} · {d.warning.message}</small>}
         </label>
       ))}
+      {repeated && <p role="alert">The same episode was selected in the diary and the earlier visit. Choose one copy.</p>}
       {(value.source || value.diaryIds.length > 0) && (
         <label>
           <input
             type="checkbox"
             required
+            disabled={unseen.length > 0 || repeated || (!!value.source && (!prior || prior.id !== value.source || prior.confirmedRevision !== prior.historyRevision))}
             checked={value.consent}
             onChange={(ev) => change({ ...value, consent: ev.target.checked })}
           />{' '}
-          Include my selections for the model destination shown above. This permission is required to bring these entries into the visit.
+          Include my selections for the model destination shown above. This permission is required to bring these entries into the visit. Earlier diary notices stay in the visit and exports. Answer the emergency question for how you feel now.
         </label>
       )}
       {error && <p role="alert">{error}</p>}

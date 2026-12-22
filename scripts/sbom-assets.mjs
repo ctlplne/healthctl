@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 
-const [input, output, root, lockPath] = process.argv.slice(2)
+const [input, output, root, lockPath, mode] = process.argv.slice(2)
 const sbom = JSON.parse(fs.readFileSync(input))
 const lock = JSON.parse(fs.readFileSync(lockPath)).packages
 const digest = (file) => crypto.createHash('sha256').update(fs.readFileSync(root + file)).digest('hex')
@@ -24,8 +24,15 @@ for (const [path, pkg] of Object.entries(lock)) {
   const name = path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length)
   add(name, pkg.version, pkg.resolved, pkg.license || 'NOASSERTION')
 }
-add('whisper.cpp', '1.9.5', 'https://github.com/ggml-org/whisper.cpp/tree/v1.9.5', 'MIT', digest('/usr/local/bin/whisper-cli'))
-add('ggml-base.en-q5_1.bin', 'base.en-q5_1', 'https://huggingface.co/ggerganov/whisper.cpp', 'MIT', digest('/usr/share/healthctl/whisper.bin'))
+if (mode === '--without-speech') {
+  for (const file of ['/usr/local/bin/whisper-cli', '/usr/share/healthctl/whisper.bin']) {
+    if (fs.existsSync(root + file)) throw Error('Unexpected speech asset in the preview')
+  }
+} else {
+  if (mode !== undefined) throw Error('Unknown inventory mode')
+  add('whisper.cpp', '1.9.5', 'https://github.com/ggml-org/whisper.cpp/tree/v1.9.5', 'MIT', digest('/usr/local/bin/whisper-cli'))
+  add('ggml-base.en-q5_1.bin', 'base.en-q5_1', 'https://huggingface.co/ggerganov/whisper.cpp', 'MIT', digest('/usr/share/healthctl/whisper.bin'))
+}
 const path = '/usr/share/licenses/clinical-history/starter.json'
 const evidence = JSON.parse(fs.readFileSync(root + path))
 add(evidence.id, evidence.version, 'https://github.com/ctlplne/healthctl', 'NOASSERTION', digest(path))

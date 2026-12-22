@@ -80,4 +80,4 @@ with tempfile.TemporaryDirectory(prefix='healthctl win test ') as temp:
             project,port,key,password=settings.read_text().splitlines()
             subprocess.run(['docker','compose','-p',project,'-f',str(assets/'compose.yaml'),'-f',str(assets/'desktop.yaml'),'down','-v'],
                 env=dict(env,CLINICAL_PORT=port,CLINICAL_DATA_KEY=key,POSTGRES_PASSWORD=password,
-                         HEALTHCTL_APP_IMAGE='healthctl-local/app:'+rev,HEALTHCTL_DB_IMAGE=db),check=True)
+                         HEALTHCTL_APP_IMAGE=('healthctl-local/qa-core:' if env.get('HEALTHCTL_MODEL_FREE') == '1' else 'healthctl-local/app:')+rev,HEALTHCTL_DB_IMAGE=db),check=True)

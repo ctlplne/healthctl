@@ -361,7 +361,7 @@ func TestUsageAcrossFailedOutputAndRepair(t *testing.T) {
 		return response(200, string(b)), nil
 	})
 	_, m, err := c.Generate(t.Context(), cfg, "interview", struct{}{}, func([]byte) error { return nil })
-	if err != nil || m.Usage.Reported != 2 || m.Usage.Retries != 1 || m.Usage.InputTokens != 200 || m.Usage.OutputTokens != 100 || m.Usage.EstimatedUSD == nil || *m.Usage.EstimatedUSD != 0.0005 {
+	if err != nil || m.Usage.Reported != 2 || m.Usage.Retries != 1 || m.Usage.Repairs != 1 || m.Usage.InputTokens != 200 || m.Usage.OutputTokens != 100 || m.Usage.EstimatedUSD == nil || *m.Usage.EstimatedUSD != 0.0005 {
 		t.Fatalf("incorrect measured usage %+v (%v)", m.Usage, err)
 	}
 	c.fixtureTransport(func(*http.Request) (*http.Response, error) { return response(401, ""), nil })

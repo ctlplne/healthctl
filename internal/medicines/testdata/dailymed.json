@@ -1,0 +1,20 @@
+{
+  "id": "synthetic-dailymed",
+  "region": "US",
+  "version": "fixture-1",
+  "title": "Fictional dailymed mapping exercise",
+  "source": {
+    "publisher": "healthctl synthetic examples",
+    "url": "https://example.invalid/dailymed",
+    "retrieved": "2026-12-21",
+    "license": "Project test fixture only",
+    "licenseUrl": "https://example.invalid/fictional",
+    "attribution": "Original fictional content with no clinical authority"
+  },
+  "review": {
+    "status": "development",
+    "owner": "Unassigned reviewer",
+    "population": "Fictional examples only",
+    "reassess": "2027-01-15"
+  }
+}

@@ -55,7 +55,7 @@ The connector requests `launch/patient patient/Observation.rs` and sends a singl
 ## Reproduce the local verification
 
 ```sh
-python3 scripts/init.py
+export HEALTHCTL_MODEL_FREE=1 MODEL_LIVE=0
 python3 scripts/verify.py backend
 python3 scripts/verify.py browser
 ```

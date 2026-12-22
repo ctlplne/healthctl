@@ -1,0 +1,32 @@
+# Use through scripts/synthetic.py. No speech or generative model in this image.
+services:
+  app:
+    build:
+      args:
+        REVISION: ${HEALTHCTL_SYNTHETIC_REVISION:-}
+      target: core
+    restart: "no"
+  db:
+    restart: "no"
+  benchmark:
+    profiles: [manual]
+    build:
+      args:
+        REVISION: ${HEALTHCTL_SYNTHETIC_REVISION:-}
+      context: .
+      target: evaluator
+    environment:
+      HEALTHCTL_SYNTHETIC_PLAN: included-only
+      HEALTHCTL_APPROVED_MODEL: ${HEALTHCTL_APPROVED_MODEL:-}
+      CLINICAL_DISPLAY_NAME: Synthetic lab
+      PGHOST: db
+      PGUSER: clinicalhistory
+      PGDATABASE: clinicalhistory
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGSSLMODE: disable
+      CLINICAL_DATA_KEY: ${CLINICAL_DATA_KEY:?}
+    networks: [database, inference]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

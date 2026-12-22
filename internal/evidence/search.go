@@ -15,6 +15,14 @@ var stopWords = map[string]bool{"a": true, "an": true, "the": true, "what": true
 
 func (c *Catalog) index(p Passage) {
 	idx := len(c.documents)
+	for _, term := range p.Topics {
+		c.addConcept(term, topicAlias, idx)
+	}
+	for _, f := range p.Features {
+		for _, term := range f.Concepts {
+			c.addConcept(term, featureAlias, idx)
+		}
+	}
 	c.documents = append(c.documents, indexedPassage{p, normalize(p.Text)})
 	parts := []struct {
 		text   string
@@ -34,7 +42,7 @@ func (c *Catalog) index(p Passage) {
 }
 
 func (c Catalog) Browse(query string) Result {
-	result := Result{CorpusVersion: c.Version, Outcome: "unavailable", Reason: "No active passage matches the search terms.", Passages: []Passage{}, Conflicts: []string{}}
+	result := Result{Trace: c.trace("Local lexical fallback · no embedding model"), CorpusVersion: c.Version, Outcome: "unavailable", Reason: "No active passage matches the search terms.", Passages: []Passage{}, Conflicts: []string{}}
 	q := normalize(query)
 	words := map[string]bool{}
 	for _, w := range strings.Fields(q) {
@@ -48,6 +56,7 @@ func (c Catalog) Browse(query string) Result {
 	type score struct {
 		id         int
 		sum, terms int
+		concept    conceptKind
 	}
 	scores := map[int]score{}
 	for w := range words {
@@ -58,6 +67,25 @@ func (c Catalog) Browse(query string) Result {
 			s.terms++
 			scores[id] = s
 		}
+	}
+	for id, hit := range c.conceptMatches(q) {
+		if len(hit.covered)*2 < len(words) {
+			continue
+		}
+		result.Trace.Method = "Local lexical and curated concept indexes · no embedding model"
+		s := scores[id]
+		s.id = id
+		s.concept = hit.kinds
+		s.sum += 30
+		if hit.kinds == topicAlias|featureAlias {
+			s.sum += 30
+		}
+		for word := range hit.covered {
+			if c.postings[word][id] == 0 {
+				s.terms++
+			}
+		}
+		scores[id] = s
 	}
 	hits := []score{}
 	for id, s := range scores {
@@ -78,11 +106,27 @@ func (c Catalog) Browse(query string) Result {
 		return a.Collection+"/"+a.ID < b.Collection+"/"+b.ID
 	})
 	for _, h := range hits[:min(15, len(hits))] {
-		result.Passages = append(result.Passages, c.documents[h.id].passage)
+		p := c.documents[h.id].passage
+		result.Passages = append(result.Passages, c.visible(p))
+		method := "terms"
+		switch h.concept {
+		case topicAlias:
+			method = "curated topic"
+		case featureAlias:
+			method = "curated feature"
+		case topicAlias | featureAlias:
+			method = "curated topic and feature"
+		}
+		if c.disputed(p) {
+			method += " with declared disagreement"
+			result.Conflicts = append(result.Conflicts, "A matching passage declares a disagreement or is disputed. Use a specific topic question to compare available sources.")
+		}
+		result.Trace.Rank = append(result.Trace.Rank, Rank{reference(p), h.terms, h.sum, method})
 	}
+	result.Conflicts = slices.Compact(result.Conflicts)
 	if len(result.Passages) > 0 {
 		result.Outcome = "passages"
-		result.Reason = "Search matches in active titles, sections and quoted text. Each passage lists its source and scope."
+		result.Reason = "Search matches in active sources and curated aliases. These are search results. No claim about a person was evaluated."
 	}
 	return result
 }
@@ -93,14 +137,13 @@ func (c Catalog) Explain(index int, name, term string, age int, facts map[string
 		r = c.Search(name)
 	}
 	s := Support{ItemIndex: index, Result: r, Relation: "unavailable", ClaimLinks: []ClaimLink{}}
-	if r.Outcome != "passages" {
+	if r.Outcome != "passages" || s.compareOnly() {
 		return s
 	}
 	s.Relation = "related_reading"
 	s.Reason = "Related background on this topic. No passage-to-finding link has been established for the reported evidence."
 	for _, p := range r.Passages {
-		a := p.Applicability
-		if a == nil || a.Scope != "general_education" || age < a.MinAge || age > a.MaxAge {
+		if !p.EligibleForHistory(age) {
 			continue
 		}
 		matches := slices.ContainsFunc(p.Conditions, func(condition string) bool {
@@ -122,9 +165,23 @@ func (c Catalog) Explain(index int, name, term string, age int, facts map[string
 			}
 		}
 	}
+	if len(s.ClaimLinks) > 0 && !c.ValidateLinks(s, age, facts) {
+		s.ClaimLinks = []ClaimLink{}
+	}
 	if len(s.ClaimLinks) > 0 {
 		s.Relation = "supported_context"
 		s.Reason = "These exact source words describe a feature of this condition that also appears in the reviewed history. The source does not determine the diagnosis or its rank."
+	}
+	return s
+}
+
+// ExplainForHistory applies the same eligibility rules as an explicit chart
+// search before either term is ranked. General catalog browsing stays separate.
+func (c Catalog) ExplainForHistory(index int, name, term string, age int, facts map[string]string) Support {
+	s := c.forAge(age).Explain(index, name, term, age, facts)
+	s.Trace.PopulationFilter = true
+	if s.Outcome == "unavailable" {
+		s.Reason = "No applicable passage was found for this history and topic."
 	}
 	return s
 }

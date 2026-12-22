@@ -98,9 +98,9 @@ func (e *Encounter) appendDatedAnswer(kind, question, text, supersedes, eventDat
 func (e *Encounter) setScope() {
 	e.ScopeReason = ""
 	switch {
-	case e.Age < 18 && !e.Scope.Children:
+	case e.Age < 18 && (e.restrictSpecialist || !e.Scope.Children):
 		e.ScopeReason = "This interview covers adults aged 18 and older. You can save or export the reported history."
-	case e.PregnancyRelated && !e.Scope.Pregnancy:
+	case e.PregnancyRelated && (e.restrictSpecialist || !e.Scope.Pregnancy):
 		e.ScopeReason = "This interview does not cover pregnancy-related concerns. You can save or export the reported history."
 	}
 }
@@ -155,6 +155,9 @@ func (e *Encounter) fact(fid string) *Fact {
 }
 
 func (e *Encounter) changed() {
+	for i := range e.PrivateChecks {
+		e.PrivateChecks[i].Stale = true
+	}
 	e.HistoryRevision++
 	e.ConfirmedRevision = 0
 }
@@ -359,6 +362,9 @@ func (e *Encounter) Apply(c Command, emergency string) error {
 				}
 			}
 			e.Summaries = append(e.Summaries, s)
+			if e.Age >= 18 && !e.PregnancyRelated && e.ScopeReason == "" {
+				e.PrivateChecks = append(e.PrivateChecks, e.medicineChecks())
+			}
 		}
 		e.ConfirmedRevision = e.HistoryRevision
 	case "assess":

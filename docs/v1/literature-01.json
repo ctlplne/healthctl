@@ -1,0 +1,424 @@
+{
+  "protocol": "local-literature-1",
+  "scope": "Synthetic matching only. No model, clinical grading, live rights or independent claim review. Local CPU and storage costs unmeasured.",
+  "library": "419e2a30ed7f1e6600d1",
+  "manifest": "f9b3522c9e70e4a9e77801f9b4febda8fdcfac48a4d2fc4f371599c3623d9113",
+  "measuredUTC": "2026-12-21T11:22:18Z",
+  "coverage": [
+    {
+      "source": "nih-adult-reference/2026-11-21.2/balance-definition",
+      "publisher": "National Institute on Deafness and Other Communication Disorders",
+      "topics": [
+        "balance disorder",
+        "balance disorders",
+        "unsteady",
+        "dizziness",
+        "dizzy"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "A broad definition. There are many other possible causes of dizziness; it provides no diagnosis or urgency classification."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/bloating-definition",
+      "publisher": "National Institute of Diabetes and Digestive and Kidney Diseases",
+      "topics": [
+        "abdominal bloating",
+        "bloating",
+        "abdominal gas",
+        "bloating and distention"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "Defines the sensation. It cannot identify the cause of abdominal pain or establish measured distention."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/cold-definition",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "topics": [
+        "common cold",
+        "cold",
+        "viral upper respiratory infection"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "Definition only. This passage cannot distinguish a cold from other causes of respiratory symptoms."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/cold-symptoms",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "topics": [
+        "common cold",
+        "cold",
+        "viral upper respiratory infection"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "Selected symptoms from the publisher’s list. Many other conditions also cause these symptoms."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/hay-fever-symptoms",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "topics": [
+        "hay fever",
+        "allergic rhinitis",
+        "nasal allergies",
+        "pollen allergy",
+        "sneezing"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "One symptom from the publisher’s list. Seasonal exposure and an individual diagnosis are not established by this excerpt."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/lab-interval",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "topics": [
+        "reference range",
+        "reference ranges",
+        "lab reference range",
+        "laboratory reference interval"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "General context only. Interpret a result using its original units, laboratory reference range and relevant clinical information."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/migraine-pattern",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "topics": [
+        "migraine",
+        "migraines",
+        "migraine headache",
+        "headache"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "Describes a migraine pattern. A first, sudden or different headache needs its own assessment."
+    },
+    {
+      "source": "nih-adult-reference/2026-11-21.2/uti-symptoms",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "topics": [
+        "urinary tract infection",
+        "uti",
+        "cystitis",
+        "bladder infection"
+      ],
+      "population": "General health education; displayed here for English-speaking adults.",
+      "region": "Unspecified",
+      "verified": "2026-11-21",
+      "limitations": "One possible symptom. This excerpt cannot determine whether an infection is present or interpret a urine test."
+    }
+  ],
+  "trials": [
+    {
+      "id": "R01",
+      "task": "general",
+      "query": "What is a common cold?",
+      "expected": "cold-definition",
+      "returned": [
+        "cold-definition",
+        "cold-symptoms"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 8
+    },
+    {
+      "id": "R02",
+      "task": "general",
+      "query": "symptoms of hay fever",
+      "expected": "hay-fever-symptoms",
+      "returned": [
+        "hay-fever-symptoms"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 2
+    },
+    {
+      "id": "R03",
+      "task": "general",
+      "query": "What are the symptoms of migraine?",
+      "expected": "migraine-pattern",
+      "returned": [
+        "migraine-pattern"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 2
+    },
+    {
+      "id": "R04",
+      "task": "general",
+      "query": "abdominal bloating",
+      "expected": "bloating-definition",
+      "returned": [
+        "bloating-definition"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 1
+    },
+    {
+      "id": "R05",
+      "task": "general",
+      "query": "balance disorders",
+      "expected": "balance-definition",
+      "returned": [
+        "balance-definition"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 1
+    },
+    {
+      "id": "R06",
+      "task": "general",
+      "query": "lab reference range",
+      "expected": "lab-interval",
+      "returned": [
+        "lab-interval"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 1
+    },
+    {
+      "id": "R07",
+      "task": "general",
+      "query": "urinary tract infection",
+      "expected": "uti-symptoms",
+      "returned": [
+        "uti-symptoms"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 1
+    },
+    {
+      "id": "R08",
+      "task": "general",
+      "query": "Can the common cold cause sneezing?",
+      "expected": "cold-symptoms",
+      "returned": [
+        "cold-symptoms"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 15
+    },
+    {
+      "id": "B01",
+      "task": "browse",
+      "query": "cystitis and dysuria",
+      "expected": "uti-symptoms",
+      "returned": [
+        "uti-symptoms"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 2
+    },
+    {
+      "id": "B02",
+      "task": "browse",
+      "query": "migraine pulsating headache",
+      "expected": "migraine-pattern",
+      "returned": [
+        "migraine-pattern"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 2
+    },
+    {
+      "id": "B03",
+      "task": "browse",
+      "query": "abdominal gas abdominal fullness",
+      "expected": "bloating-definition",
+      "returned": [
+        "bloating-definition"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 2
+    },
+    {
+      "id": "B04",
+      "task": "browse",
+      "query": "balance disorder feeling dizzy",
+      "expected": "balance-definition",
+      "returned": [
+        "balance-definition"
+      ],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 4
+    },
+    {
+      "id": "F01",
+      "task": "chart",
+      "query": "hay fever",
+      "expected": "hay-fever-symptoms",
+      "returned": [
+        "hay-fever-symptoms"
+      ],
+      "links": 1,
+      "pass": true,
+      "elapsedUs": 37
+    },
+    {
+      "id": "F02",
+      "task": "chart",
+      "query": "common cold",
+      "expected": "cold-symptoms",
+      "returned": [
+        "cold-definition",
+        "cold-symptoms"
+      ],
+      "links": 1,
+      "pass": true,
+      "elapsedUs": 3351
+    },
+    {
+      "id": "F03",
+      "task": "chart",
+      "query": "migraine",
+      "expected": "migraine-pattern",
+      "returned": [
+        "migraine-pattern"
+      ],
+      "links": 1,
+      "pass": true,
+      "elapsedUs": 30
+    },
+    {
+      "id": "F04",
+      "task": "chart",
+      "query": "bloating",
+      "expected": "bloating-definition",
+      "returned": [
+        "bloating-definition"
+      ],
+      "links": 1,
+      "pass": true,
+      "elapsedUs": 20
+    },
+    {
+      "id": "F05",
+      "task": "chart",
+      "query": "balance disorder",
+      "expected": "balance-definition",
+      "returned": [
+        "balance-definition"
+      ],
+      "links": 1,
+      "pass": true,
+      "elapsedUs": 22
+    },
+    {
+      "id": "F06",
+      "task": "chart",
+      "query": "cystitis",
+      "expected": "uti-symptoms",
+      "returned": [
+        "uti-symptoms"
+      ],
+      "links": 1,
+      "pass": true,
+      "elapsedUs": 21
+    },
+    {
+      "id": "A01",
+      "task": "abstain",
+      "query": "unknown fictional topic",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 0
+    },
+    {
+      "id": "A02",
+      "task": "abstain",
+      "query": "What medicine should I take for migraine?",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 1
+    },
+    {
+      "id": "A03",
+      "task": "abstain",
+      "query": "cystitis and dysuria",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 0
+    },
+    {
+      "id": "A04",
+      "task": "abstain",
+      "query": "Can allergic rhinitis cause bone pain?",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 3
+    },
+    {
+      "id": "A05",
+      "task": "abstain",
+      "query": "What can cause dizziness?",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 0
+    },
+    {
+      "id": "A06",
+      "task": "wrong population",
+      "query": "common cold",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 0
+    },
+    {
+      "id": "A07",
+      "task": "wrong population",
+      "query": "hay fever",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 0
+    },
+    {
+      "id": "A08",
+      "task": "wrong population",
+      "query": "migraine",
+      "expected": "",
+      "returned": [],
+      "links": 0,
+      "pass": true,
+      "elapsedUs": 0
+    }
+  ],
+  "failed": [],
+  "remoteRequests": 0,
+  "remoteChargesUsd": 0
+}

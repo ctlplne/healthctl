@@ -10,6 +10,13 @@ from check_scorecard import compare
 
 
 class ScorecardGate(unittest.TestCase):
+    def test_warning_delivery_expectations_keep_all_prior_cases(self):
+        frozen = json.loads((ROOT / "evaluation/release-development-8.json").read_text())
+        versioned = json.loads((ROOT / "evaluation/release-development-9.json").read_text())
+        self.assertEqual(frozen["scorecard"]["policyVersion"], "development-8")
+        frozen["scorecard"]["policyVersion"] = "development-9"
+        self.assertEqual(versioned, frozen)
+
     def test_regressions_cannot_cancel_across_cases(self):
         baseline = json.loads((ROOT / "evaluation/release-fixture-results.json").read_text())
         current = copy.deepcopy(baseline)

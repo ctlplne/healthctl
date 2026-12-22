@@ -4,6 +4,9 @@ umask 077
 export PATH="/Applications/Docker.app/Contents/Resources/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 resources="$(cd "$(dirname "$0")" && pwd)"
 state="${HEALTHCTL_DESKTOP_STATE:-$HOME/Library/Application Support/healthctl}"
+if [[ -f "$resources/model-free" && -z "${HEALTHCTL_DESKTOP_STATE:-}" ]]; then
+ state="$HOME/Library/Application Support/healthctl-model-free"
+fi
 mkdir -p "$state"
 exec 3<&0
 fail() { echo "$*" >&2; exit 1; }
@@ -19,6 +22,7 @@ if [[ "${HEALTHCTL_DESKTOP_LOCKED:-}" != yes ]]; then
  exec /usr/bin/perl -MFcntl=:flock -e 'open my $lock, ">>", shift or die "Cannot lock workspace\n"; flock($lock, LOCK_EX|LOCK_NB) or die "Another desktop task is running\n"; $^F=fileno($lock); $lock->fcntl(Fcntl::F_SETFD(),0); exec @ARGV or die "Cannot start desktop helper\n"' "$state/operation.lock" "$0" "$@"
 fi
 read -r appimage dbimage appid dbid < "$resources/images.txt"
+export HEALTHCTL_DESKTOP_ARCHIVE=manual-v1
 export HEALTHCTL_APP_IMAGE="$appimage" HEALTHCTL_DB_IMAGE="$dbimage"
 unset CLINICAL_PORT CLINICAL_DATA_KEY POSTGRES_PASSWORD CLINICAL_PUBLIC_ORIGIN OPENAI_API_KEY
 # Prebuilt images come first; a source build is only a fallback for bundles
@@ -27,8 +31,15 @@ if [[ -f "$resources/images.tar.gz" ]]; then
  docker image inspect "$appimage" "$dbimage" >/dev/null 2>&1 || docker load -i "$resources/images.tar.gz" >/dev/null
  "$resources/verify-images.sh" "$appimage" "$appid" "$dbimage" "$dbid" || fail "The bundled images don't match this release. Reinstall healthctl."
 elif [[ -f "$resources/healthctl-source.tar.gz" ]]; then
+ revision="${appimage##*:}"
+ [[ "$revision" =~ ^[a-f0-9]{40}$ ]] || fail "Unexpected application revision."
  if ! docker image inspect "$appimage" >/dev/null 2>&1; then
-  docker build --tag "$appimage" - < "$resources/healthctl-source.tar.gz" >&2
+  if [[ -f "$resources/model-free" ]]; then
+   [[ "$appimage" == healthctl-local/core:* ]] || fail "Unexpected development image."
+   docker build --target core --build-arg "REVISION=$revision" --tag "$appimage" - < "$resources/healthctl-source.tar.gz" >&2
+  else
+   docker build --build-arg "REVISION=$revision" --tag "$appimage" - < "$resources/healthctl-source.tar.gz" >&2
+  fi
  fi
  if ! docker image inspect "$dbimage" >/dev/null 2>&1; then docker pull "$dbimage" >&2; fi
 else
@@ -63,10 +74,10 @@ case "${1:-}" in
  if [[ -n "$api_key" ]];then printf 'OPENAI_API_KEY=%s\n' "$api_key" >> "$pending";fi
  mv "$pending" "$folder/settings.env";start;;
  backup)
- active; target="${2:?Choose a backup filename}"; [[ ! -e "$target" ]] || fail "Choose a new backup filename."
+ active; target="${2:?Choose a backup filename}"; [[ ! -e "$target" && ! -L "$target" ]] || fail "Choose a new backup filename."
  tmp="$(mktemp "$(dirname "$target")/.healthctl-backup-XXXXXXXX")";trap 'rm -f "$tmp"' EXIT
- { sed -n 's/^CLINICAL_DATA_KEY=//p' "$folder/settings.env"; compose exec -T db pg_dump -Fc -U clinicalhistory -d clinicalhistory --no-owner --no-acl --exclude-table-data=public.sessions --exclude-table-data=public.brief_access --exclude-table-data=public.chatgpt_vault </dev/null; } | "$resources/archive" seal 3<&3 > "$tmp"
- ln "$tmp" "$target" || fail "The backup could not be installed at that location."
+ { sed -n 's/^CLINICAL_DATA_KEY=//p' "$folder/settings.env"; compose exec -T db pg_dump -Fc -U clinicalhistory -d clinicalhistory --no-owner --no-acl --exclude-table-data=public.sessions --exclude-table-data=public.installation_access --exclude-table-data=public.org_login_attempts --exclude-table-data=public.brief_access --exclude-table-data=public.consultation_briefs --exclude-table-data=public.visit_answer_checks --exclude-table-data=public.chatgpt_vault </dev/null; } | "$resources/archive" seal-file 3<&3 1<>"$tmp"
+ ln "$tmp" "$target" && [[ ! -L "$target" && "$tmp" -ef "$target" ]] || fail "The backup could not be installed at that location."
  # Let the journal show when the last backup was made. A failure here never undoes the backup.
  compose exec -T db psql -U clinicalhistory -d clinicalhistory -q -c "INSERT INTO backup_status(id,last_attempt,last_success,last_error,destination_kind) VALUES(1,now(),now(),'','desktop_manual') ON CONFLICT (id) DO UPDATE SET last_attempt=now(),last_success=now(),last_error='',destination_kind='desktop_manual'" </dev/null >/dev/null 2>&1 || true;;
  reset-password)
@@ -96,7 +107,10 @@ case "${1:-}" in
   folder="$found"; instance="$(basename "$found" | tr '[:upper:]' '[:lower:]')"
   compose down -v --remove-orphans >&2 || true
  done
- docker image rm "$appimage" "$dbimage" >/dev/null 2>&1 || true
+ # Keep shared tags during isolated tests. Other installations can need them.
+ if [[ -z "${HEALTHCTL_DESKTOP_STATE:-}" && ! -f "$resources/model-free" ]]; then
+  docker image rm "$appimage" "$dbimage" >/dev/null 2>&1 || true
+ fi
  rm -rf "$state";;
  restore)
  file="${2:?Choose a backup}";[[ -f "$file" ]] || fail "Backup missing."
@@ -115,6 +129,7 @@ case "${1:-}" in
   compose exec -T db pg_restore -U clinicalhistory -d clinicalhistory --exit-on-error --single-transaction --no-owner --no-acl
   cat >/dev/null
  }
+ compose run --rm -T --no-deps app prepare-restore </dev/null >&2
  start
  compose run --rm -T --no-deps app check-key </dev/null >&2
  select_workspace;restored=yes

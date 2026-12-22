@@ -57,3 +57,9 @@ Clinic mode is one setting, `CLINICAL_CLINIC_MODE=on`. With it off, none of the 
 **An ABHA number or address is stored as typed.** It is checked for shape only and is not verified with ABDM, which would need the hospital's ABDM registration.
 
 *Alternatives considered.* Letting staff delete (too easy to do by mistake at a busy desk). Soft deletion with a recovery period (the record would still exist while the patient has been told it is gone; a backup restore covers real mistakes). Recording consent as a tick with no version (cannot show later what was agreed to).
+
+## Rechecking a displayed invitation · 22 December 2026
+
+The issuance response adds a display version derived from the stored lookup digest. The same issuing account can check `GET /api/clinic/visits/{id}/link/status`. Only a live, matching registration scope and clinician assignment when applicable allow a positive response. The response excludes the link, lookup digest, QR, registration and clinical data. The version cannot open a visit. The existing database fields suffice. Passive status checks preserve idle expiry. Other authorized desk operations retain the existing revocation behavior.
+
+The browser [checks the display](../v1/follow-up.md#show-a-private-visit-link) before first use and rechecks while visible. It limits a display to 90 seconds, hides it on a tab switch or failed check and ignores replies to canceled checks. It does not store the link across reloads. A mixed deployment missing the status route cannot show the code in this client. Update all replicas and reload desk tabs before issuing invitations.

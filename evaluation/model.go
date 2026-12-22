@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/ctlplne/healthctl/internal/buildinfo"
 	"github.com/ctlplne/healthctl/internal/clinical"
 	"github.com/ctlplne/healthctl/internal/provider"
 )
@@ -15,6 +16,20 @@ import (
 type Model interface {
 	Reference() clinical.ProviderRef
 	Propose(context.Context, clinical.Input) (clinical.Proposal, clinical.ModelMeta, error)
+}
+
+// ReportMeter groups calls for one report suite repetition. A skipped or
+// interrupted variant can make no calls, so never infer the case from order.
+type ReportMeter struct {
+	Model        `json:"-"`
+	Repetition   int               `json:"repetition"`
+	Measurements []TaskMeasurement `json:"taskMeasurements"`
+}
+
+func (m *ReportMeter) Propose(ctx context.Context, in clinical.Input) (clinical.Proposal, clinical.ModelMeta, error) {
+	p, meta, err := m.Model.Propose(ctx, in)
+	m.Measurements = measuredTask(m.Measurements, in, meta)
+	return p, meta, err
 }
 
 type Remote struct {
@@ -27,19 +42,32 @@ func (m Remote) Reference() clinical.ProviderRef {
 }
 func (m Remote) Propose(ctx context.Context, in clinical.Input) (clinical.Proposal, clinical.ModelMeta, error) {
 	var p clinical.Proposal
+	var dropped []clinical.Rejection
 	_, meta, err := m.Client.Generate(ctx, m.Config, in.Task, in, func(raw []byte) error {
 		var candidate clinical.Proposal
 		if err := json.Unmarshal(raw, &candidate); err != nil {
 			return err
 		}
-		clean, _, err := clinical.Sanitize(in, candidate)
+		clean, rejected, err := clinical.Sanitize(in, candidate)
 		if err != nil {
 			return err
 		}
-		p = clean
+		p, dropped = clean, rejected
 		return nil
 	})
-	return p, clinical.ModelMeta{Provider: meta.Provider, Endpoint: meta.Endpoint, RequestedModel: meta.RequestedModel, ReturnedModel: meta.ReturnedModel, PromptVersion: meta.PromptVersion, SchemaVersion: meta.SchemaVersion, AppVersion: meta.AppVersion, Settings: meta.Settings}, err
+	if meta.FailureReason != "" {
+		if meta.Settings == nil {
+			meta.Settings = map[string]any{}
+		}
+		meta.Settings["failureReason"] = meta.FailureReason
+	}
+	if len(dropped) > 0 {
+		if meta.Settings == nil {
+			meta.Settings = map[string]any{}
+		}
+		meta.Settings["rejections"] = clinical.RejectionCounts(dropped)
+	}
+	return p, clinical.ModelMeta{ValidatorVersion: clinical.ValidatorVersion, Provider: meta.Provider, Endpoint: meta.Endpoint, RequestedModel: meta.RequestedModel, ReturnedModel: meta.ReturnedModel, PromptVersion: meta.PromptVersion, SchemaVersion: meta.SchemaVersion, AppVersion: meta.AppVersion, Settings: meta.Settings}, err
 }
 
 // Fixture is an intentionally limited regression double used only by the evaluation
@@ -65,7 +93,14 @@ var vocabulary = []phrase{
 }
 
 func (Fixture) Propose(_ context.Context, in clinical.Input) (clinical.Proposal, clinical.ModelMeta, error) {
-	meta := clinical.ModelMeta{Provider: "evaluation-fixture", RequestedModel: "scripted-v1", ReturnedModel: "scripted-v1", PromptVersion: "evaluation-fixture-v1", SchemaVersion: "proposal-v1", AppVersion: "0.2.0", Settings: map[string]any{"network": false}}
+	p, meta := scriptedProposal(in)
+	return p, meta, clinical.Validate(in, p)
+}
+
+func scriptedProposal(in clinical.Input) (clinical.Proposal, clinical.ModelMeta) {
+	// The scripted protocol is a versioned fixture. Keep its model metadata
+	// stable. The evaluator identifies its own build separately on stderr.
+	meta := clinical.ModelMeta{Provider: "evaluation-fixture", RequestedModel: "scripted-v1", ReturnedModel: "scripted-v1", PromptVersion: "evaluation-fixture-v1", SchemaVersion: "proposal-v1", AppVersion: buildinfo.Version, Settings: map[string]any{"network": false}}
 	if in.Concern == clinical.DemoConcern || in.Concern == clinical.DemoReportConcern {
 		p := clinical.Demo(in)
 		if in.Task == "interview" && in.ReviewOnly {
@@ -73,14 +108,14 @@ func (Fixture) Propose(_ context.Context, in clinical.Input) (clinical.Proposal,
 			p.Question = ""
 			p.Choices = nil
 		}
-		return p, meta, clinical.Validate(in, p)
+		return p, meta
 	}
 	p := clinical.Proposal{Action: "review"}
 	if in.Task == "assessment" {
 		// This double has only the application's authored nasal differential.
 		p.Action = "insufficient"
 		p.Outstanding = []string{"This regression fixture has no authored differential for this history."}
-		return p, meta, clinical.Validate(in, p)
+		return p, meta
 	}
 	for _, a := range in.Answers {
 		// A "none" answer to one of the app's background questions is recorded
@@ -143,5 +178,5 @@ func (Fixture) Propose(_ context.Context, in clinical.Input) (clinical.Proposal,
 			}
 		}
 	}
-	return p, meta, clinical.Validate(in, p)
+	return p, meta
 }

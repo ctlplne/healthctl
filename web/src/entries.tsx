@@ -1,3 +1,4 @@
+import { MedicineChoices } from './medicine'
 import type { EntryField } from './records'
 
 export type Entry = Record<string, string>
@@ -31,8 +32,14 @@ export function EntryFields({
   onChange: (entries: Entry[]) => void
   onOwnWords: () => void
 }) {
+  const medicines = fields.some(f => f.id === 'missed') && fields[0]?.id === 'name'
   const set = (i: number, id: string, value: string) =>
-    onChange(entries.map((entry, n) => (n === i ? { ...entry, [id]: value } : entry)))
+    onChange(entries.map((entry, n) => {
+      if (n !== i) return entry
+      const next = {...entry, [id]: value}
+      if (id === 'name') delete next.selection
+      return next
+    }))
   return (
     <div className="entry-fields">
       {hint && <p className="status">{hint}</p>}
@@ -53,6 +60,7 @@ export function EntryFields({
               />
             </label>
           ))}
+          {medicines && <MedicineChoices key={entry.name} name={entry.name || ''} selection={entry.selection || ''} set={value => set(i,'selection',value)} />}
           {entries.length > 1 && (
             <button type="button" className="text-button" onClick={() => onChange(entries.filter((_, n) => n !== i))}>
               Remove entry {i + 1}

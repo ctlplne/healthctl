@@ -87,7 +87,7 @@ func (e *Encounter) Accept(task string, p Proposal, meta ModelMeta, emergency st
 		}
 		items := renderItems(assessmentItems(in, p))
 		e.Assessments = append(e.Assessments, Assessment{
-			Pathways: in.Pathways, PolicyVersion: PolicyVersion, FactIDs: factIDs, ReviewIDs: inputReviews(in),
+			Pathways: in.Pathways, PolicyVersion: PolicyVersion, ContentEdition: ContentFingerprint(), FactIDs: factIDs, ReviewIDs: inputReviews(in),
 			Version: len(e.Assessments) + 1, HistoryRevision: e.HistoryRevision, CreatedAt: time.Now().UTC(),
 			ReviewStatus: ReviewStatus, Outcome: p.Action, Provider: meta, Destination: e.Provider,
 			Items: items, Outstanding: nonNil(p.Outstanding),
@@ -220,7 +220,7 @@ func (e *Encounter) revisesHistory(p Proposal) bool {
 		}
 	}
 	for _, ev := range p.UrgentEvidence {
-		if !slices.ContainsFunc(e.Warnings, func(w Warning) bool { return w.Active && w.Evidence == ev }) {
+		if !slices.ContainsFunc(e.Warnings, func(w Warning) bool { return w.Active && w.Rule != unreadLanguage && w.Evidence == ev }) {
 			return true
 		}
 	}
@@ -232,6 +232,15 @@ func nonNil[T any](s []T) []T {
 		return []T{}
 	}
 	return s
+}
+
+// FailInterrupted records a saved request with an unknown provider outcome.
+func (e *Encounter) FailInterrupted(task string) {
+	if e.Pending == "" || e.Pending != task {
+		return
+	}
+	e.Fail(task)
+	e.Failure += " The previous request may have reached the provider. A retry could use more of your plan allowance or incur another charge."
 }
 
 func (e *Encounter) Fail(task string) {
@@ -409,7 +418,7 @@ func validateFinding(in Input, f FindingProposal) error {
 			return reasonErr(ReasonValueNotQuoted, "A value or unit is missing from the evidence")
 		}
 	}
-	c, named := quoteContext(a, f)
+	c, _ := quoteContext(a, f)
 	if f.Subject == "self" && c.Other {
 		return reasonErr(ReasonExperiencer, "Confirm who experienced the reported finding")
 	}
@@ -436,7 +445,9 @@ func validateFinding(in Input, f FindingProposal) error {
 		case f.Subject == "self" && c.History == historyRemote && currentTime(f.TimeContext) && !pastEvent(a):
 			return reasonErr(ReasonHistoricalTime, "The user described this in the past; record its timing")
 		}
-		_ = named
+		if !explicitSupport(a, f, false) {
+			return reasonErr(ReasonUnanchored, "The finding needs direct support in the quoted answer")
+		}
 	case "uncertain":
 		if disposition != "unknown" && !c.Uncertain && !uncertaintyOnly.MatchString(f.Quote) && !uncertaintyCue.MatchString(f.Quote) {
 			return reasonErr(ReasonUncertaintyUnsupported, "The user did not express uncertainty")

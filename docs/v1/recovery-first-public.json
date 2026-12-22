@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "passed": [
+    "Baseline fixture installed, completed, assessed and exported",
+    "Upgraded installation keeps portal integration disabled until the operator configures it",
+    "Upgrade preserved the baseline owner, active session (which re-enters the password to download), evidence, warning state and historical assessment",
+    "Matched handouts printed by the baseline and the combined UI for the same synthetic visit",
+    "Application rollback restored the pre-upgrade snapshot under the baseline binary and reproduced the original export",
+    "Generic emergency default and US English regional configuration",
+    "Report-first compatibility wire fixture, line provenance, corrected context, consent and idempotence",
+    "Independent local consumer and official R4 schema validated a synthetic report-bearing handoff",
+    "Revoked consumer access denied and correction invalidated the assessed revision",
+    "Upload, local extraction, locator and original digital.pdf",
+    "Upload, local extraction, locator and original table.docx",
+    "Upload, local extraction, locator and original scan.pdf",
+    "Upload, local extraction, locator and original photo.png",
+    "Upload, local extraction, locator and original photo.jpg",
+    "Printed critical flag interrupted questioning and remained in JSON, brief and FHIR alongside a deliberately requested differential",
+    "Model recommendation retained on the upgraded historical export, scoped read-only brief and all urgent handoff formats",
+    "Scheduled worker created a restorable archive; the next backup removed an archive past the configured count and age",
+    "A populated host-local ChatGPT vault was excluded from the scheduler backup and restored app",
+    "Scheduler backup restored full report, follow-up, all binary originals and alternate regional settings",
+    "Desktop and mobile Chromium reopened the restored urgent encounter from the journal and read its warning in the report",
+    "Separate encrypted household, authority and diary survived restore, key rotation and owner recovery",
+    "Offline key rotation and owner recovery retained history and invalidated existing login sessions",
+    "Owner deletion cascaded to document originals and report exports"
+  ],
+  "baselineImage": "healthctl-1-qa:baseline-32b5104"
+}

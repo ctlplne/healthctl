@@ -4,9 +4,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:-bundled}
-[[ "$mode" == bundled || "$mode" == --build-on-first-use ]] || { echo "Usage: $0 [--build-on-first-use]" >&2; exit 2; }
+[[ "$mode" == bundled || "$mode" == --build-on-first-use || "$mode" == --model-free ]] || { echo "Usage: $0 [--build-on-first-use | --model-free]" >&2; exit 2; }
 root="$PWD"
-dest="$root/build/desktop"; mkdir -p "$dest"
+dest="$root/build/desktop"
+if [[ "$mode" == --model-free ]]; then
+  dest="$root/build/v1/desktop"
+  unset HEALTHCTL_TESTED_DESKTOP_APP HEALTHCTL_NOTARY_PROFILE HEALTHCTL_SIGN_IDENTITY HEALTHCTL_DESKTOP_IMAGES
+fi
+mkdir -p "$dest"
 temp="$(mktemp -d "$dest/build-XXXXXXXX")";trap 'rm -rf "$temp"' EXIT
 app="$temp/disk/healthctl.app"
 bin="$app/Contents/MacOS";res="$app/Contents/Resources"
@@ -19,16 +24,21 @@ else
   cp compose.yaml desktop/desktop.yaml desktop/manage.sh desktop/verify-images.sh LICENSE THIRD_PARTY_NOTICES.md docs/use-notice.md internal/clinical/preview.txt "$res/"
   swiftc -O -target "$(uname -m)-apple-macos13.0" -module-cache-path "$dest/swift-cache" desktop/Launcher.swift -o "$bin/healthctl"
   go build -trimpath -ldflags="-s -w" -o "$res/archive" ./cmd/healthctl-archive
-  if [[ "$mode" == --build-on-first-use ]]; then
+  if [[ "$mode" != bundled ]]; then
     revision=$(git rev-parse HEAD)
     # Only tracked build inputs from the release revision go into the download.
     git archive --format=tar.gz -o "$res/healthctl-source.tar.gz" "$revision" -- \
       Dockerfile .dockerignore LICENSE PRIVACY.md THIRD_PARTY_NOTICES.md go.mod go.sum \
       cmd internal evaluation web docs/use-notice.md docs/release.md docs/state-machine.md docs/clinical-content.md docs/clinical-review-form.md docs/licenses/whisper-model.txt \
-      scripts/go-notices.sh scripts/sbom-assets.mjs
+      scripts/backup.sh scripts/go-notices.sh scripts/sbom-assets.mjs
     dbimage=$(awk '/image: postgres:/{print $2;exit}' "$res/compose.yaml")
     [[ "$dbimage" =~ @sha256:[[:xdigit:]]{64}$ ]]
-    printf 'healthctl-local/app:%s %s\n' "$revision" "$dbimage" > "$res/images.txt"
+    image=app
+    if [[ "$mode" == --model-free ]]; then
+      image=core
+      printf '%s\n' "Development build without speech models" > "$res/model-free"
+    fi
+    printf 'healthctl-local/%s:%s %s\n' "$image" "$revision" "$dbimage" > "$res/images.txt"
   elif [[ -n "${HEALTHCTL_DESKTOP_IMAGES:-}" ]]; then
     cp -R "$HEALTHCTL_DESKTOP_IMAGES/notices" "$res/"
     cp "$HEALTHCTL_DESKTOP_IMAGES/images.txt" "$HEALTHCTL_DESKTOP_IMAGES/images.tar.gz" "$res/"
@@ -47,6 +57,7 @@ codesign --verify --strict --deep "$app"
 ln -s /Applications "$temp/disk/Applications"
 package="$dest/healthctl-$(uname -m).dmg"
 if [[ "$mode" == --build-on-first-use ]]; then package="$dest/healthctl-$(uname -m)-preview.dmg"; fi
+if [[ "$mode" == --model-free ]]; then package="$dest/healthctl-$(uname -m)-model-free.dmg"; fi
 # Select the filesystem explicitly on hosted macOS. hdiutil can transiently
 # fail to attach its temporary disk on a busy runner.
 for delay in 1 2 4 8; do

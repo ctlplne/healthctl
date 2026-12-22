@@ -151,6 +151,9 @@ func effortFor(task string, levels []string) string {
 }
 
 func (c *Client) chatGPTRequest(ctx context.Context, cfg Config, p *call, usage *Usage) ([]byte, string, error) {
+	if err := c.reserveAttempt(ctx, p.task); err != nil {
+		return nil, "", err
+	}
 	token, err := c.planToken(ctx, cfg.Endpoint)
 	if err != nil {
 		return nil, "", err

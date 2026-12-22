@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 scripts/verify_restore.py
+      - run: HEALTHCTL_MODEL_FREE=0 python3 scripts/verify_restore.py
 
   upgrade:
     name: Upgrade, rollback and FHIR validation
@@ -35,7 +35,17 @@ jobs:
           docker build -f tests/fhir/Dockerfile -t clinical-history:r4-validator .
           docker build -f tests/fhir/profile.Dockerfile -t clinical-history:r4-profiles .
           docker build -f tests/browser.Dockerfile -t clinical-history-qa-browser-tests .
-      - run: python3 scripts/verify_release.py --baseline-image healthctl:baseline-32b5104 --profile-validator --study-pair
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Check clinician downloads offline against the base R4 schema
+        run: |
+          mkdir -p build/v1
+          HEALTHCTL_FIXTURE_DIR="$PWD/build/v1" go test -count=1 ./internal/interchange ./internal/ehr
+          for file in health-document measurements; do
+            docker run --rm -i --network none --entrypoint python3 clinical-history:r4-validator /validator/clinical_exports.py < "build/v1/$file.json"
+          done
+      - run: HEALTHCTL_MODEL_FREE=0 python3 scripts/verify_release.py --baseline-image healthctl:baseline-32b5104 --profile-validator --study-pair
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-drill
@@ -50,12 +60,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 scripts/init.py
-      - run: python3 scripts/verify.py browser
-      - name: Run Orca against the synthetic journal
+      - name: Run browser and Orca against the same disposable journal
         run: |
           docker build --file web/e2e/orca.Dockerfile -t healthctl-orca web/e2e
-          docker run --rm -i --network container:clinical-history-qa-app-1 --shm-size=512m healthctl-orca < .secrets/qa-owner
+          HEALTHCTL_MODEL_FREE=0 HEALTHCTL_ORCA=1 python3 scripts/verify.py browser
 
   images:
     name: Test installable images (${{ matrix.arch }})
@@ -186,3 +194,88 @@ jobs:
             build/desktop/healthctl-macos-arm64.spdx.json
           if-no-files-found: error
           retention-days: 3
+
+  isolated-core:
+    name: Model-free installation and offline recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage runtime and test tools
+        run: |
+          docker pull "$(python3 -c 'from scripts.check_hardening import PG_IMAGE; print(PG_IMAGE)')"
+          docker build --target core -t healthctl-1-qa:offline .
+          docker build -f tests/browser.Dockerfile -t healthctl-1-qa:offline-browser .
+      - name: Use network-none installations, with only loopback available
+        run: python3 scripts/verify_disconnected.py --core healthctl-1-qa:offline --browser healthctl-1-qa:offline-browser
+
+  component-builds:
+    name: Cross-build model-free components from one revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go mod download
+      - name: Verify inventory and qualification contracts with inert fixtures only
+        run: go test -race -tags qualification -run 'Test(OfflineStage|ModelInventory|QualificationTransport|MissingQualificationAdmission|SiteDispatchPolicy)' ./cmd/healthctl-bundle ./cmd/evaluate ./internal/provider
+      - run: python3 scripts/build_go_targets.py build/v1/components
+
+  private-site:
+    name: Isolated hospital archive and standby rehearsal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage only the model-free runtime, database and backup worker
+        run: |
+          docker pull "$(python3 -c 'from scripts.check_hardening import PG_IMAGE; print(PG_IMAGE)')"
+          docker build --target core -t healthctl-1-qa:hospital-ci .
+          docker build --target hospital-backup -t healthctl-1-qa:hospital-backup .
+      - name: Check scheduler retention and both archive formats without networking
+        run: sh scripts/verify_backup_worker.sh healthctl-1-qa:hospital-backup
+      - name: Reject transient PostgreSQL bootstrap readiness
+        run: python3 scripts/verify_database_startup.py
+      - name: Verify interrupted Compose rollback and offline retention
+        run: python3 scripts/verify_upgrade.py --previous healthctl-1-qa:hospital-ci --archive-image healthctl-1-qa:hospital-backup
+      - name: Verify synthetic restore and controlled handover
+        run: python3 scripts/verify_site.py --image healthctl-1-qa:hospital-ci --failover --storage-pressure --database-partition --retirement
+      - name: Exercise WAL recovery in capped disposable memory
+        run: |
+          docker build -t healthctl-1-qa:fixture-wal -f tests/fixture.Dockerfile .
+          python3 scripts/verify_wal.py --image healthctl-1-qa:hospital-ci --fixture healthctl-1-qa:fixture-wal
+
+  native-mac-preview:
+    name: Apple silicon native preview and printed report recovery
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Stage checksum-locked native build inputs
+        run: |
+          test "$(uname -m)" = arm64
+          go mod download
+          npm --prefix web ci --no-audit --no-fund
+          mkdir -p build/v1/{pg-source,reader}
+          curl -fsSL https://ftp.postgresql.org/pub/source/v16.16/postgresql-16.16.tar.bz2 -o build/v1/pg-source/postgresql-16.16.tar.bz2
+          curl -fsSL https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.3.tar.gz -o build/v1/reader/tess.tar.gz
+          curl -fsSL https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz -o build/v1/reader/lept.tar.gz
+          curl -fsSL https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/eng.traineddata -o build/v1/reader/eng.traineddata
+      - name: Mount a fresh ad hoc DMG, exercise the local controller and restore
+        run: |
+          bash scripts/build-staged-mac.sh
+          python3 scripts/verify_desktop.py build/v1/native/healthctl-arm64-native-preview.dmg --model-free --native

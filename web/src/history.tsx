@@ -1,4 +1,4 @@
-import { detailLine } from './visitPrep'
+import { detailLine, questionLabel } from './visitPrep'
 import { appSignFacts } from './warnings'
 import { SafetyNet, safetyCheckDue } from './safetynet'
 import { Gaps, RedFlags, HistoryCompleteness } from './redflags'
@@ -7,20 +7,47 @@ import { Check, Pencil, Quote } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { AssessmentNotice, Answer, Encounter, Fact, Fields } from './types'
 import { date, human } from './types'
-import { BulletList, Evidence, factDetail } from './report'
+import { BulletList, Evidence, factDetail, SourceReview } from './report'
 import { PlanUsage } from './chatgpt'
+import { ImmediateWarning } from './shared'
 import { Radios } from './forms'
+import { AnswerLinks } from './answerLinks'
 type EditorProps = {
   busy: boolean
   onAction: (cmd: Fields) => Promise<boolean>
   onCancel: () => void
 }
+function EarlierWords({ answer, answers }: { answer: Answer; answers: Answer[] }) {
+  const versions: Answer[] = []
+  const seen = new Set([answer.id])
+  let id = answer.supersedes
+  while (id && !seen.has(id)) {
+    const earlier = answers.find((a) => a.id === id)
+    if (!earlier) break
+    versions.push(earlier)
+    seen.add(earlier.id)
+    id = earlier.supersedes
+  }
+  return versions.length ? (
+    <details className="archive">
+      <summary>Earlier wording ({versions.length})</summary>
+      {versions.map((a) => (
+        <div key={a.id}>
+          <small>Superseded · {date(a.createdAt, true)}{a.by && ' · ' + a.by}</small>
+          <blockquote>{a.text}</blockquote>
+        </div>
+      ))}
+    </details>
+  ) : null
+}
+
 function AnswerEditor({
+  emergency,
   a,
   onAction,
   onCancel,
   busy,
-}: EditorProps & { a: Answer }) {
+}: EditorProps & { a: Answer; emergency: string }) {
   const [text, setText] = useState(a.text),
     [screen, setScreen] = useState('')
   return (
@@ -43,6 +70,7 @@ function AnswerEditor({
         <fieldset>
           <legend>Are you reporting a possible emergency right now?</legend>
           <Radios value={screen} name="correct-screen" change={setScreen} />
+          {screen === 'yes' && <ImmediateWarning emergency={emergency} />}
         </fieldset>
       ) : (
         <label>
@@ -256,6 +284,7 @@ export function AssessmentRequest({ notice, retry, busy, onAction, onOpenReport 
 }
 
 export function History({
+  emergency,
   assessmentRequest,
   patient,
   e,
@@ -265,6 +294,7 @@ export function History({
   focusFact,
 }: {
   e: Encounter
+  emergency: string
   assessmentRequest: ReactNode
   patient?: boolean
   onSource?: (f: Fact) => void
@@ -293,6 +323,7 @@ export function History({
   const appSigns = appSignFacts(e.warnings)
   const earlierFacts = e.facts.filter((f) => !f.active || f.sourceOutdated)
   const earlierAnswers = e.answers.filter((a) => a.sourceOutdated)
+  const attribution = e.attributionCheck
   return (
     <>
       <section className="panel">
@@ -319,6 +350,14 @@ export function History({
           />
         )}
       </section>
+      {attribution && (
+        <aside className="callout carer-guidance" role="note" aria-label="Check who the answers describe">
+          <strong>Check who the answers describe</strong>
+          <p>{attribution.message}</p>
+          <a href={`#answer-${attribution.answerIds[0]}`}>Go to the first answer to check</a>
+        </aside>
+      )}
+      <AnswerLinks key={e.id + ':' + e.revision} history={e} />
       <section className="panel">
         <h2>Captured findings</h2>
         <p className="lede">
@@ -402,14 +441,14 @@ export function History({
         {e.answers
           .filter((a) => a.active && !a.sourceOutdated)
           .map((a) => (
-            <div className="history-row" key={a.id}>
+            <div className="history-row" key={a.id} id={'answer-' + a.id} tabIndex={-1}>
               <div className="row-heading">
-                <h3>{a.question}</h3>
+                <h3>{questionLabel(a)}</h3>
                 {a.detail && <small>{detailLine(a)}</small>}
                 {a.kind !== 'witness' && (
                   <button
                     className="icon-btn"
-                    aria-label={`Correct answer: ${a.question}`}
+                    aria-label={`Correct answer: ${questionLabel(a)}`}
                     onClick={() => setEdit(edit === a.id ? '' : a.id)}
                   >
                     <Pencil size={16} />
@@ -417,8 +456,18 @@ export function History({
                 )}
               </div>
               <p>{a.text}</p>
+              {a.by && <small>Answered by the person’s {a.by}</small>}
+              {a.supersedes && <EarlierWords answer={a} answers={e.answers} />}
+              {attribution?.answerIds.includes(a.id) && edit !== a.id && (
+                <div className="callout carer-guidance">
+                  <strong>Check who this answer describes</strong>
+                  <p>If you are quoting the person attending, name them by their role or use their pronouns. For example, “She has a cough.”</p>
+                  <button type="button" className="secondary" onClick={() => setEdit(a.id)}>Clarify this answer</button>
+                </div>
+              )}
               {edit === a.id && (
                 <AnswerEditor
+                  emergency={emergency}
                   a={a}
                   busy={busy}
                   onCancel={() => setEdit('')}
@@ -433,7 +482,7 @@ export function History({
           <summary>Earlier answers linked to superseded report entries</summary>
           {earlierAnswers.map((a) => (
             <article key={a.id} className="history-row">
-              <h3>{a.question}</h3>
+              <h3>{questionLabel(a)}</h3>
               {a.detail && <small>{detailLine(a)}</small>}
               <blockquote>{a.text}</blockquote>
               <small>
@@ -455,6 +504,7 @@ export function History({
           ))}
         </section>
       )}
+      <SourceReview encounter={e} />
       {!!e.outstanding?.length && (
         <section className="panel">
           <h2>Outstanding questions</h2>
@@ -475,6 +525,7 @@ export function History({
           {e.provider.kind === 'chatgpt' && !patient && <PlanUsage />}
           {e.confirmedRevision !== e.historyRevision && !e.pending && safetyCheckDue(e, 'review') ? (
             <SafetyNet
+              emergency={emergency}
               point="review"
               busy={busy}
               onAnswer={(answer) => void onAction({ action: 'safety_check', category: 'review', status: answer })}

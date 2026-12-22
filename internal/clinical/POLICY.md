@@ -93,8 +93,8 @@ All of this is development content. It has not been clinically reviewed.
 
 - **More background topics** in a full interview: adult vaccinations, usual diet and sleep, and a periods and pregnancy section. That section opens with "Do questions about periods and pregnancy apply to you?"; the three questions after it are asked only after "Yes, they apply to me". A no, a skip or "not sure" leaves them out and they are not counted as missing.
 - **Separate fields for medicines and allergies.** Each medicine is entered with a name and, optionally, dose, how often, since when and missed doses; each allergy with what it is and what happened. The app writes the entries out as the answer, so they go through the urgent screen like typed words, keeps the fields with the answer, and records one finding per entry itself. The user can still answer in their own words instead.
-- **A relative or carer answering.** Intake can record who is answering when it is not the patient. Every answer then carries that person and is read as a witness's account: "he" and "she" are the patient, "I" and "my" are the carer, so the carer's own symptoms do not warn about the patient or open a checklist. Findings are marked as a witness observation. The questions are still worded "you"; the interview tells the carer to answer about the patient.
-- **Children and pregnancy-related concerns are still out of scope by default.** An installation can switch on either path (`CLINICAL_SCOPE_CHILDREN=on`, `CLINICAL_SCOPE_PREGNANCY=on`). A patient under 18 then uses only the three child checklists (fever, cough or breathing, vomiting, diarrhea or tummy pain), and a concern marked pregnancy-related uses the pregnancy checklist, which applies to every such history. Tobacco, alcohol, work and period questions are left out for young children. **These paths must not be switched on for patients without clinical sign-off of their content**: adult thresholds, the adult urgent signs and the adult background questions have not been adapted beyond what is listed here.
+- **A relative or carer answering.** Intake can record who is answering when it is not the person attending. Every answer then carries that person and is read as a witness's account: "he" and "she" are the person attending, "I" and "my" are the carer, so the carer's own symptoms do not warn about the person attending or open a checklist. Findings are marked as a witness observation. The questions are still worded "you"; the interview tells the carer to answer about the person attending.
+- **Children and pregnancy-related concerns stay history-only.** The server keeps [both specialist interviews closed](../../docs/decisions/0015-interview-scope.md) on intake and on load, including after an upgrade. Deterministic engineering fixtures can still exercise three child checklists and one pregnancy checklist. They leave out tobacco, alcohol, work and period questions for young children. Adult thresholds, warnings and background questions have no specialist clearance. Neither a legacy switch nor a historical permission authorizes a new interview.
 - **Model contract `clinical-v10`** no longer asks the model for topics "in plausible order": it says the order carries no meaning. No live model has been run against it.
 
 ## Development policy v6
@@ -102,7 +102,7 @@ All of this is development content. It has not been clinically reviewed.
 Version `development-6` records two changes to who a warning is about, both described above. No urgent sign was added or removed.
 
 - An answer to the family-history question is read as about relatives, so a bare urgent phrase there raises no warning about the user unless the clause says "I" or "my".
-- When a relative or carer answers for the patient, "he" and "she" are the patient and "I" and "my" are the carer, as for a witness's account.
+- When a relative or carer answers for the person attending, "he" and "she" are the person attending and "I" and "my" are the carer, as for a witness's account.
 
 Warnings stored under earlier versions keep their original policy identifier. These rules have not undergone clinical review.
 
@@ -116,3 +116,28 @@ During an interview a model may answer "ask", "review" or "insufficient". Until 
 The urgent signs are English wording. Version `development-7` adds one rule, `unread_language`: when an answer contains three or more letters in a script other than Latin (for example Devanagari, Tamil, Bengali or Arabic), the app keeps the answer and shows a **check** warning saying that part was not checked for urgent signs, that the user should tell clinic staff or seek emergency care if it may be urgent, and that answers should be in English. The interview continues, and the clinician's copy shows the warning, so nobody reads the history as screened when part of it was not.
 
 The rule cannot detect another language written in Latin letters, such as Hindi typed in English letters. Those words are still not screened and nothing says so. No urgent sign was added or removed. Warnings stored under earlier versions keep their original policy identifier. This rule has not undergone clinical review.
+
+## Development policy v8 · language limitations
+
+The v7 script check remains. A separate local wording check raises the same non-interrupting limitation notice for some Romanized Hindi. See the versioned language content file and clinical review sheet. The warning quotes the original words even for a denial. It conveys no assertion about the symptoms. An English emergency match still interrupts. This feature does not translate, perform an urgency screen in Hindi or detect every unsupported language. Historical warnings keep their original version and message. Review with fluent clinicians and bilingual users is outstanding.
+
+## Proposal validation · development · 2026-12-21
+
+The clinical-v11 prompt and validator-5 require a normalized positive label to refer to its own source. Unknown external labels undergo an additional check before acceptance. Timing alone may support a timing detail. A quoted affirmative answer to a specific binary question can depend on that question. Preserve the original reply and display the source. The checks are lexical heuristics with known omissions and ambiguity. A valid span does not demonstrate semantic entailment. Warnings still use their own rules. The [first live engineering comparison](../../docs/v1/live.md) used v10 and failed. Independent review of both findings and omissions remains required.
+
+Validator-6 checks additional labels, including uncertain and denied details, through a narrower set of source phrases. Explicitly named sites cannot be replaced based on shared words like pain. A short predicate can depend on its source sentence. Multi-part replies, references to a different answer and inferred timing are particularly prone to error. These heuristics have [documented omissions](../../docs/v1/alignment.md) and no clinical approval. Preserve the original answer, rejection reason counts and warning behavior. Do not treat an omitted detail as a denial.
+
+## Link directory · in-guidance-development-1
+
+The application may offer a locally stored link to a publisher from the signed-in brief. The directory maps broad checklists only. It has its own development review in in-guidance.json. A link has no evidentiary weight, cannot support a quotation and is absent from all model tasks. Changes to this directory require a new review and version. No policy, warning pattern, question selection or grading criteria changed.
+
+## Concurrent notices and earlier episodes
+
+Language coverage and urgency are separate checks. Preserve the language limitation alongside an emergency, on draft review and for older or corrected words. A recent explicit affirmative emergency answer takes precedence over a time estimate. No vocabulary, age cutoff, time interval or urgency threshold changed. See [L10–12 and known misses](../../docs/v1/safety.md#notice-delivery).
+
+A selected diary episode retains a dated copy of its original notice. The copy is historical, has no correction and cannot supply a current answer or trigger a model request. Screen the visit independently. A warning linked to a selected episode can therefore appear alongside a current warning. Older records without a stored notice cannot reconstruct it. The changes require review before use.
+Use the intake emergency message immediately after an explicit affirmative response on the diary, correction and quick safety screens, including while saving. Show the configured contact if present. The local display does not assert that the server accepted the answer. Check the stored revision after reconnecting.
+
+## Development policy v9
+
+[Warning delivery](../../docs/decisions/0014-warning-delivery.md) retains the development-8 vocabulary, language rules, source limits and two priority levels. Match horizontal space variants and retain original positions. Prefer a current interruption over a prompt for an earlier identical phrase. Screen corrections and report sources independently. A revised ownership declaration does not retract the user's own warning. No change to clinical review status. No retrospective reinterpretation of stored decisions.

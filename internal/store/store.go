@@ -24,6 +24,8 @@ import (
 //go:embed migrations/*.sql
 var migrations embed.FS
 
+const installationCheck = "Clinical History installation key check"
+
 var ErrConflict = errors.New("record changed or request identifier was reused")
 var ErrProviderChanged = errors.New("provider settings changed")
 
@@ -67,6 +69,33 @@ func Open(ctx context.Context, dsn string, key []byte) (*Store, error) {
 	return s, nil
 }
 
+// A known prefix can advance in one transaction. Never open an unfamiliar
+// later database or try to fill a gap in a divergent installation.
+var ErrIncompatibleSchema = errors.New("incompatible migration history")
+
+func pendingMigrations(ctx context.Context, tx *sql.Tx) ([]string, error) {
+	files, err := fs.Glob(migrations, "migrations/*.sql")
+	if err != nil {
+		return nil, err
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT name FROM schema_migrations ORDER BY name COLLATE "C"`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var name string
+		if err = rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		if len(files) == 0 || files[0] != name {
+			return nil, ErrIncompatibleSchema
+		}
+		files = files[1:]
+	}
+	return files, rows.Err()
+}
+
 func (s *Store) migrate(ctx context.Context) error {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -79,18 +108,11 @@ func (s *Store) migrate(ctx context.Context) error {
 	if _, err = tx.ExecContext(ctx, "CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, installed_at timestamptz NOT NULL DEFAULT now())"); err != nil {
 		return err
 	}
-	files, err := fs.Glob(migrations, "migrations/*.sql")
+	files, err := pendingMigrations(ctx, tx)
 	if err != nil {
 		return err
 	}
 	for _, name := range files {
-		var exists bool
-		if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE name=$1)", name).Scan(&exists); err != nil {
-			return err
-		}
-		if exists {
-			continue
-		}
 		content, err := migrations.ReadFile(name)
 		if err != nil {
 			return err
@@ -106,7 +128,7 @@ func (s *Store) migrate(ctx context.Context) error {
 	if err = tx.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM installation_key WHERE id=1)").Scan(&existing); err != nil {
 		return err
 	}
-	const check = "Clinical History installation key check"
+	const check = installationCheck
 	sealed := s.kek.Seal(nil, nil, []byte(check), []byte("key-check"))
 	if _, err = tx.ExecContext(ctx, "INSERT INTO installation_key(id, verifier) VALUES(1,$1) ON CONFLICT DO NOTHING", sealed); err != nil {
 		return err
@@ -198,7 +220,7 @@ func (s *Store) Digest(v any) ([]byte, error) {
 }
 func aad(owner int, id string) []byte { return []byte(fmt.Sprintf("encounter/v1/%d/%s", owner, id)) }
 func (s *Store) encode(owner int, e *clinical.Encounter) ([]byte, error) {
-	b, err := json.Marshal(e)
+	b, err := clinical.EncodeEncounter(e)
 	if err != nil {
 		return nil, err
 	}
@@ -217,6 +239,7 @@ func (s *Store) decode(owner int, id string, b []byte) (*clinical.Encounter, err
 	if e.ID != id {
 		return nil, errors.New("record identity mismatch")
 	}
+	e.ApplyInterviewRestrictions()
 	return e, nil
 }
 func (s *Store) Get(ctx context.Context, owner int, id string) (*clinical.Encounter, error) {
@@ -239,12 +262,32 @@ type Entry struct {
 	UpdatedAt       time.Time            `json:"updatedAt"`
 	Provider        clinical.ProviderRef `json:"provider"`
 	Demo            bool                 `json:"demo"`
-	// Warning is "emergency" or "check" when the encounter has an active warning.
+	// Highest priority active notice, "emergency", "check" or "language".
 	Warning string `json:"warning,omitempty"`
 }
 
+func listWarning(warnings []clinical.Warning) string {
+	highest := ""
+	for _, w := range warnings {
+		if !w.Active {
+			continue
+		}
+		switch kind := w.DisplayKind(); kind {
+		case "language":
+			if highest == "" {
+				highest = kind
+			}
+		case "check":
+			highest = kind
+		default:
+			return "emergency"
+		}
+	}
+	return highest
+}
+
 func (s *Store) List(ctx context.Context, owner int) ([]Entry, error) {
-	rows, err := s.DB.QueryContext(ctx, "SELECT id,payload FROM encounters WHERE owner_id=$1 ORDER BY updated_at DESC,id", owner)
+	rows, err := s.DB.QueryContext(ctx, "SELECT id,payload FROM encounters WHERE owner_id=$1 AND NOT EXISTS (SELECT 1 FROM visits WHERE encounter_id=encounters.id) ORDER BY updated_at DESC,id", owner)
 	if err != nil {
 		return nil, err
 	}
@@ -260,12 +303,7 @@ func (s *Store) List(ctx context.Context, owner int) ([]Entry, error) {
 		if err != nil {
 			return nil, err
 		}
-		warning := ""
-		for _, w := range e.Warnings {
-			if w.Active && (w.Level == "" || warning == "") {
-				warning = map[bool]string{true: "emergency", false: "check"}[w.Level == ""]
-			}
-		}
+		warning := listWarning(e.Warnings)
 		out = append(out, Entry{e.Pending, e.ID, e.Concern, e.State, e.Revision, e.HistoryRevision, e.CreatedAt, e.UpdatedAt, e.Provider, e.Demo, warning})
 	}
 	return out, rows.Err()
@@ -291,7 +329,7 @@ func (s *Store) CreateVisit(ctx context.Context, owner int, e *clinical.Encounte
 	}
 	var existingID string
 	var existing, prev []byte
-	err = tx.QueryRowContext(ctx, "SELECT id,payload,create_digest FROM encounters WHERE owner_id=$1 AND create_request=$2", owner, key).Scan(&existingID, &existing, &prev)
+	err = tx.QueryRowContext(ctx, "SELECT id,payload,create_digest FROM encounters WHERE owner_id=$1 AND create_request=$2 AND NOT EXISTS(SELECT 1 FROM visits WHERE encounter_id=encounters.id)", owner, key).Scan(&existingID, &existing, &prev)
 	if err == nil {
 		if !bytes.Equal(prev, digest) {
 			return nil, false, ErrConflict
@@ -319,7 +357,7 @@ func (s *Store) CreateVisit(ctx context.Context, owner int, e *clinical.Encounte
 	}
 	if v != nil && v.Source != "" {
 		var sealed []byte
-		if err = tx.QueryRowContext(ctx, "SELECT payload FROM encounters WHERE id=$1 AND owner_id=$2 FOR SHARE", v.Source, owner).Scan(&sealed); err != nil {
+		if err = tx.QueryRowContext(ctx, "SELECT payload FROM encounters WHERE id=$1 AND owner_id=$2 AND NOT EXISTS(SELECT 1 FROM visits WHERE encounter_id=encounters.id) FOR SHARE", v.Source, owner).Scan(&sealed); err != nil {
 			return nil, false, err
 		}
 		prior, err := s.decode(owner, v.Source, sealed)
@@ -378,7 +416,7 @@ func (s *Store) apply(ctx context.Context, owner int, id, source string, revisio
 		return nil, false, err
 	}
 	defer tx.Rollback()
-	rows, err := tx.QueryContext(ctx, "SELECT id,payload FROM encounters WHERE owner_id=$1 AND (id=$2 OR id=NULLIF($3,'')) ORDER BY id FOR UPDATE", owner, id, source)
+	rows, err := tx.QueryContext(ctx, "SELECT id,payload FROM encounters WHERE owner_id=$1 AND (id=$2 OR (id=NULLIF($3,'') AND NOT EXISTS(SELECT 1 FROM visits WHERE encounter_id=encounters.id))) ORDER BY id FOR UPDATE", owner, id, source)
 	if err != nil {
 		return nil, false, err
 	}
@@ -492,46 +530,6 @@ func (s *Store) Delete(ctx context.Context, owner int, id string, expected int) 
 	return tx.Commit()
 }
 
-// RecoverPending runs on startup of the single application instance. Reads never
-// dispatch a model call. A call that was waiting in the job queue is left for
-// the worker pool to resume; any other interrupted call becomes a failure the
-// user can retry.
-func (s *Store) RecoverPending(ctx context.Context) error {
-	rows, err := s.DB.QueryContext(ctx, "SELECT owner_id,id,payload FROM encounters")
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var owner int
-		var id string
-		var b []byte
-		if err := rows.Scan(&owner, &id, &b); err != nil {
-			return err
-		}
-		e, err := s.decode(owner, id, b)
-		if err != nil {
-			return err
-		}
-		if task := e.PendingTask(); task != "" {
-			// A background call with a job row is resumed by the worker pool.
-			var queued bool
-			if err = s.DB.QueryRowContext(ctx, "SELECT EXISTS(SELECT 1 FROM model_jobs WHERE encounter_id=$1 AND revision=$2 AND task=$3 AND status IN ('queued','running'))", id, e.Revision, task).Scan(&queued); err != nil {
-				return err
-			}
-			if queued {
-				continue
-			}
-			rev := e.Revision
-			e.Fail(task)
-			if err = s.Finish(ctx, owner, e, rev); err != nil && !errors.Is(err, ErrConflict) {
-				return err
-			}
-		}
-	}
-	return rows.Err()
-}
-
 const recoveryLabel = "healthctl-recovery-kit-v1"
 
 // RecoveryFingerprint identifies the installation key that a recovery kit must
@@ -546,3 +544,54 @@ func (s *Store) RecoveryFingerprint() string {
 
 // FingerprintForTest computes the recovery fingerprint for a raw key.
 func FingerprintForTest(key []byte) string { return (&Store{key: key}).RecoveryFingerprint() }
+
+// FinishLease fences the result on the same database row as expiry. Recheck
+// the visit session as well as the immutable submission revision at commit.
+func (s *Store) FinishLease(ctx context.Context, owner int, e *clinical.Encounter, expected int, job int64, attempt int) error {
+	data, err := s.encode(owner, e)
+	if err != nil {
+		return err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var task string
+	err = tx.QueryRowContext(ctx, `SELECT task FROM model_jobs j WHERE j.id=$1 AND attempts=$2 AND owner_id=$3 AND encounter_id=$4 AND revision=$5
+ AND status='running' AND lease_until>clock_timestamp() AND (visit_session IS NULL OR EXISTS(
+ SELECT 1 FROM sessions s JOIN visits v ON v.id=s.visit_id WHERE s.digest=j.visit_session AND s.expires_at>now() AND v.encounter_id=j.encounter_id AND v.link_expires_at>now()))
+ FOR UPDATE`, job, attempt, owner, e.ID, expected).Scan(&task)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrConflict
+	}
+	if err != nil {
+		return err
+	}
+	res, err := tx.ExecContext(ctx, "UPDATE encounters SET payload=$1,revision=$2,updated_at=now() WHERE owner_id=$3 AND id=$4 AND revision=$5", data, e.Revision, owner, e.ID, expected)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrConflict
+	}
+	// A persisted rejection completes the write, but it is still a failed
+	// task. Keep its private explanation inside the encrypted history.
+	status, reason := "done", ""
+	if e.State == clinical.StateFailedRecoverably && e.FailedTask == task {
+		status, reason = "failed", "task_failed"
+	}
+	// Updating the visit can wait on another writer past the deadline.
+	// Recheck the actual wall clock and current session after that wait.
+	res, err = tx.ExecContext(ctx, `UPDATE model_jobs j SET status=$3,error=$4,finished_at=clock_timestamp(),visit_session=NULL,lease_until=NULL
+		WHERE id=$1 AND attempts=$2 AND status='running' AND lease_until>clock_timestamp()
+		AND (visit_session IS NULL OR EXISTS(SELECT 1 FROM sessions s JOIN visits v ON v.id=s.visit_id
+		WHERE s.digest=j.visit_session AND s.expires_at>clock_timestamp() AND v.encounter_id=j.encounter_id AND v.link_expires_at>clock_timestamp()))`, job, attempt, status, reason)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n != 1 {
+		return ErrConflict
+	}
+	return tx.Commit()
+}

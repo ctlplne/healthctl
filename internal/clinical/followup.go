@@ -77,6 +77,7 @@ func (e *Encounter) ReconcileFact(source *Encounter, c Command, emergency string
 	e.changed()
 	origin := FactOrigin{Category: c.Category, ReconciliationStatus: c.ReconciliationStatus, OriginalStatus: old.Status, OriginalTimeContext: old.TimeContext, EncounterID: source.ID, FactID: old.ID, HistoryRevision: old.HistoryRevision, Date: date, Note: note, SourceType: old.SourceType, DocumentID: old.DocumentID, RowID: old.RowID}
 	f := *old
+	f.Medicine = nil // A product selection cannot establish ongoing use.
 	f.ID = id("f", len(e.Facts))
 	f.SourceType = "reconciled_history"
 	f.Origin = &origin

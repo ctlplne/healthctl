@@ -1,0 +1,15 @@
+{
+  "name": "healthctl · Experimental health history",
+  "short_name": "healthctl",
+  "description": "Open your self-hosted health history and visit preparation workspace.",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/",
+  "background_color": "#f9f8ef",
+  "theme_color": "#123d39",
+  "display": "standalone",
+  "icons": [
+    { "src": "/healthctl-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/healthctl-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

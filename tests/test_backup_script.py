@@ -22,6 +22,8 @@ class BackupScript(unittest.TestCase):
         }
         for name, body in tools.items():
             p = bin_dir / name
+            if name == "pg_restore" and p.exists():
+                continue
             p.write_text(body)
             p.chmod(p.stat().st_mode | stat.S_IEXEC)
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"], BACKUP_DIR=str(self.data),
@@ -57,6 +59,82 @@ class BackupScript(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("backup: FAILED", r.stderr)
         self.assertEqual(sorted(p.name for p in self.data.glob("clinical-*.dump")), before)
+
+    def test_cannot_allocate_or_publish_never_prunes(self):
+        for command in ("mktemp","ln"):
+            fake=Path(self.tmp.name)/"bin"/command
+            fake.parent.mkdir(exist_ok=True)
+            fake.write_text("#!/bin/sh\nexit 1\n")
+            fake.chmod(0o700)
+            before={p.name:p.read_bytes() for p in self.data.iterdir()}
+            r=self.run_once()
+            self.assertNotEqual(r.returncode,0)
+            self.assertIn("backup: FAILED",r.stderr)
+            self.assertEqual(before,{p.name:p.read_bytes() for p in self.data.iterdir()})
+            fake.unlink()
+
+    def fake(self, name, body):
+        path = Path(self.tmp.name) / "bin" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("#!/bin/sh\n" + body + "\n")
+        path.chmod(0o700)
+
+    def test_rotation_is_limited_to_regular_calendar_named_archives(self):
+        aged = time.time() - 50 * 86400
+        names = ["clinical-20151231T210000Z.dump", "clinical-20160229T210000Z.dump"]
+        # The first slot belongs to today's new archive. Invalid or linked
+        # files must not count toward the other slot.
+        for f in self.data.glob("*.dump"):
+            f.unlink()
+        regular = ["clinical-notadateT000000Z.dump", "clinical-20190229T110000Z.dump",
+                   "clinical-20000100T000000Z.dump", "clinical-20000431T120000Z.dump",
+                   "clinical-20000101T245960Z.dump", "clinical-20190002T120000Z.dump",
+                   "clinical-20190101T020000Z.dump.sealed"]
+        for name in names + regular:
+            path = self.data / name
+            path.write_text("fictional")
+            os.utime(path, (aged, aged))
+        linked = self.data / "clinical-20191231T080000Z.dump"
+        linked.symlink_to(self.data / regular[0])
+        directory = self.data / "clinical-20181231T120000Z.dump"
+        directory.mkdir()
+        (directory / "inside").write_text("preserve")
+        self.fake("date", "echo 20261231T120000Z")
+        result = self.run_once()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(linked.is_symlink())
+        self.assertEqual((directory / "inside").read_text(), "preserve")
+        for name in regular:
+            self.assertTrue((self.data / name).is_file(), name)
+        self.assertTrue((self.data / names[1]).is_file())
+        self.assertFalse((self.data / names[0]).exists())
+
+    def test_existing_directory_cannot_receive_the_link_or_trigger_pruning(self):
+        self.fake("date", "echo 20261231T120000Z")
+        folder = self.data / "clinical-20261231T120000Z.dump"
+        folder.mkdir()
+        before = sorted(self.data.rglob("*"))
+        result = self.run_once()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("backup: FAILED", result.stderr)
+        self.assertEqual(before, sorted(self.data.rglob("*")))
+
+    def test_incomplete_snapshot_fails_before_rotation(self):
+        # Simulate a dump whose table of contents can be read but whose
+        # data stream fails. Require reading the body before publication.
+        self.fake("pg_restore", 'if [ "$1" = --list ]; then exit 0; fi\ncat >/dev/null\nexit 1')
+        before = sorted(self.data.iterdir())
+        result = self.run_once()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("backup: FAILED", result.stderr)
+        self.assertEqual(before, sorted(self.data.iterdir()))
+
+    def test_required_key_cannot_fall_back_to_plain_archive(self):
+        env=dict(os.environ, BACKUP_DIR=str(self.data), BACKUP_KEEP="2", BACKUP_INTERVAL_HOURS="24",
+                 BACKUP_KEY_REQUIRED="1", BACKUP_KEY_FILE=str(self.data/"missing"))
+        r=subprocess.run(["sh",str(ROOT/"scripts"/"backup.sh"),"once"],env=env,capture_output=True,text=True,timeout=10)
+        self.assertEqual(r.returncode,2)
+        self.assertIn("separate backup encryption key",r.stderr)
 
     def test_bad_settings_fail_loudly(self):
         env = dict(os.environ, BACKUP_DIR=str(self.data), BACKUP_KEEP="2", BACKUP_KEEP_DAYS="none", BACKUP_INTERVAL_HOURS="24")

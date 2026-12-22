@@ -564,3 +564,85 @@ func TestModelFollowupLinksSpecificSelectedImagingRow(t *testing.T) {
 		t.Fatal("general question acquired a false document attribution")
 	}
 }
+
+func TestPrintedRegionStaysLocal(t *testing.T) {
+	e := reportCase(t, DemoReportConcern, true)
+	doc := docFixture()
+	region := PageRegion{X: 10, Y: 25, Width: 410, Height: 37, PageWidth: 800, PageHeight: 300}
+	doc.Rows[0].Region = &region
+	doc.Rows[0].Uncertain = true
+	attach(t, e, doc)
+	if len(e.Facts) > 0 || e.PendingTask() != "" {
+		t.Fatal("unconfirmed OCR produced work or facts")
+	}
+	r := doc.Rows[0]
+	r.Region = &PageRegion{X: 220}
+	r.Excerpt = "Leukocyte esterase  Trace"
+	apply(t, e, Command{Action: "review_report_row", DocumentID: doc.ID, RowID: r.ID, Row: r})
+	if got := e.ReportReviews[0].Row.Region; got == nil || *got != region {
+		t.Fatal("region changed on edit")
+	}
+	approve(t, e, "lab")
+	apply(t, e, Command{Action: "continue"})
+	apply(t, e, Command{Action: "answer", Text: "After the sample"})
+	if strings.Contains(modelJSON(t, e), "pageWidth") {
+		t.Fatal("region sent to provider")
+	}
+	invalid := docFixture()
+	invalid.ID = "doc-2"
+	invalid.Rows[0].Region = &PageRegion{X: 100, Y: 200, Width: 20, Height: 2, PageWidth: 100, PageHeight: 202}
+	if e.AttachReport(invalid, "") == nil {
+		t.Fatal("invalid image bounds")
+	}
+}
+
+func TestReturnWireKeepsAttributionWithoutEarlierIdentifiers(t *testing.T) {
+	source := intake(t, "My father had a cough.", false)
+	source.ID = "fbcadeafcabdfefedeadcafeefcdcbae"
+	f := find(source.Answers[0], "My father had a cough.", "Cough", "reported_present")
+	f.Subject = "family"
+	turn(t, source, Proposal{Action: "review", Findings: []FindingProposal{f}})
+	apply(t, source, Command{Action: "confirm"})
+	target := intake(t, "Returning for a follow-up.", false)
+	target.ID = "return"
+	selection := ReturnVisit{Source: source.ID, Revision: source.Revision, Consent: true, Facts: []ReturnFact{{ID: source.Facts[0].ID, Status: "still_applies"}}}
+	if err := target.StartReturn(source, selection, ""); err != nil {
+		t.Fatal(err)
+	}
+	before, err := EncodeEncounter(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, task := range []string{"interview", "assessment"} {
+		in := target.inputHistory(task)
+		if len(in.Facts) != 1 || in.Facts[0].Origin == nil {
+			t.Fatal("missing earlier context")
+		}
+		raw, err := json.Marshal(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wire, _, err := in.Minimize(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(wire), source.ID) || strings.Contains(string(wire), `"encounterId"`) {
+			t.Error(task, "disclosed earlier encounter identifier")
+		}
+		var visible Input
+		if err := json.Unmarshal(wire, &visible); err != nil {
+			t.Fatal(err)
+		}
+		chosen := visible.Facts[0]
+		if chosen.Quote != f.Quote || chosen.Subject != f.Subject || chosen.Origin == nil || chosen.Origin.ReconciliationStatus != "still_applies" || chosen.Origin.Date == "" {
+			t.Error(task, "lost reconciliation context")
+		}
+		if chosen.Origin.EncounterID != "" || chosen.Origin.FactID != "" || chosen.Origin.DocumentID != "" || chosen.Origin.RowID != "" {
+			t.Error(task, "included prior record locators")
+		}
+	}
+	after, err := EncodeEncounter(target)
+	if err != nil || string(before) != string(after) || target.Report().Facts[0].Origin.EncounterID != source.ID {
+		t.Fatal("local origin changed during model preparation")
+	}
+}

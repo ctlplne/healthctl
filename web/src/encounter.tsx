@@ -1,3 +1,6 @@
+import { CarerGuidance } from './carer'
+import { PracticeBrief } from './practiceBrief'
+import { Arithmetic } from './arithmetic'
 import { ObservationPhotos } from './observationPhotos'
 import { SafetyNet, safetyCheckDue } from './safetynet'
 import { EncounterUsage } from './usage'
@@ -24,14 +27,15 @@ import {
 } from 'lucide-react'
 import type { AssessmentNotice, Encounter, Fact, Fields, Provider, Report } from './types'
 import { date, kinds, stateName } from './types'
-import { Callout, ContextBox, DemoTag, Notice, PageTitle } from './shared'
+import { Callout, ContextBox, DemoTag, ImmediateWarning, Notice, PageTitle } from './shared'
 import { AssessmentRequest, History } from './history'
+import { AnswerCheck } from './answerCheck'
 import { ticked, toggleTick } from './ticks'
 import { cleanEntries, entriesReady, EntryFields, type Entry } from './entries'
 import { Estimate, ReportBody, UrgencyReminder } from './report'
 import type { Run } from './forms'
 import { api, download } from './api'
-import { groupWarnings } from './warnings'
+import { groupWarnings, promptTitle } from './warnings'
 import { SourceReview } from './documents'
 import { Destination, PlanUsage, ManageUsage } from './chatgpt'
 import { Timeline } from './timeline'
@@ -85,6 +89,7 @@ type Props = {
   onTab?: (tab: Tab) => void
   // patient is a visit session in clinic mode: it fills in and confirms one
   // history and has none of the owner's tools. The server enforces the same.
+  practiceSharing?: boolean
   patient?: boolean
 }
 export function EncounterPage({
@@ -101,6 +106,7 @@ export function EncounterPage({
   onUpdate,
   careDestination,
   patient,
+  practiceSharing,
   pollError,
   startAtSources = false,
   initialTab,
@@ -173,7 +179,9 @@ export function EncounterPage({
   }, [ownWords])
   const activeWarnings = e.warnings.filter((w) => w.active)
   const latest = e.assessments.at(-1),
-    current = latest?.historyRevision === e.historyRevision ? latest : undefined
+    current = !e.scopeReason && latest?.historyRevision === e.historyRevision ? latest : undefined
+  // A poll and a report request may complete in either order.
+  const displayedReport = report?.id === e.id && report.revision === e.revision ? report : e
   const stale = latest && !current,
     failure = e.state === 'failed_recoverably'
   useEffect(() => {
@@ -306,7 +314,7 @@ export function EncounterPage({
   return (
     <>
       <div className="screen-encounter">
-        <PageTitle title="Encounter record" onBack={onLeave} />
+        <PageTitle title="Encounter record" onBack={patient ? undefined : onLeave} />
         <div className="encounter-top">
           <div className="record-metadata">
             <span className="tag">{stateName(e.state)}</span>
@@ -320,7 +328,7 @@ export function EncounterPage({
           </p>
         </div>
         {groupWarnings(activeWarnings).map((g) => (
-          <Callout key={g.level} title={g.level === 'check' ? 'Get this checked promptly' : 'Urgent warning'} alert>
+          <Callout key={g.level} title={promptTitle[g.level]} alert>
             {g.messages.map((m) => (
               <p key={m}>{m}</p>
             ))}
@@ -349,6 +357,7 @@ export function EncounterPage({
             Local care information · {careDestination}
           </p>
         )}
+        {!patient && <Arithmetic key={e.id+e.revision} e={e} />}
         <div ref={statusPanel} className={e.pending ? 'callout model-wait' : undefined}>
           {e.pending && (pollError
             ? <WifiOff size={20} aria-hidden="true" />
@@ -536,7 +545,7 @@ export function EncounterPage({
                       disabled={busy}
                       onClick={onLeave}
                     >
-                      Pause and return to journal
+                      {patient ? 'Pause and sign out' : 'Pause and return to journal'}
                     </button>
                     {e.state !== 'history_review' && (
                       <button
@@ -577,6 +586,7 @@ export function EncounterPage({
                   <>
                     {e.returnSource && safetyCheckDue(e, 'return') && (
                       <SafetyNet
+                        emergency={emergency}
                         point="return"
                         busy={busy}
                         onAnswer={(answer) => void act({ action: 'safety_check', category: 'return', status: answer })}
@@ -584,8 +594,7 @@ export function EncounterPage({
                     )}
                     {e.answeredBy && (
                       <p className="callout answering-for" role="note">
-                        You are answering for the patient as their {e.answeredBy}. Answer every question about the
-                        patient, not about yourself.
+                        You are answering for this person as their {e.answeredBy}. Answer each question about them.
                       </p>
                     )}
                     {e.question && e.questionSource?.section && (
@@ -660,6 +669,7 @@ export function EncounterPage({
                           <textarea
  autoComplete="off"
                             ref={textarea}
+                            aria-describedby={e.answeredBy ? 'carer-guidance' : undefined}
                             maxLength={4000}
                             rows={2}
                             value={answer}
@@ -674,6 +684,7 @@ export function EncounterPage({
                           />
                         </label>
                       )}
+                      {writeAnswer && e.answeredBy && <CarerGuidance words={answer} />}
                       {byFields && (
                         <EntryFields
                           fields={fields}
@@ -788,15 +799,7 @@ export function EncounterPage({
                           I may be having a medical emergency right now.
                         </span>
                       </label>
-                      {urgentNow && (
-                        <Callout
-                          alert
-                          title="Seek local emergency care immediately."
-                        >
-                          {emergency ||
-                            'Do not wait for this interview to seek help.'}
-                        </Callout>
-                      )}
+                      {urgentNow && <ImmediateWarning emergency={emergency} />}
                       <div className="actions">
                         <button
                           className="primary"
@@ -863,16 +866,18 @@ export function EncounterPage({
                     act={async (c) => !!(await onAction(c))}
                   />
                 )}
+                {patient && <AnswerCheck e={e} />}
                 <History
+                  emergency={emergency}
                   patient={patient}
                   assessmentRequest={
                     patient ? (
                       <div role="status">
                         <h2>Thank you. Your history is saved.</h2>
                         <p>
-                          Your clinician can now read it. Tell the front desk you have finished, and hand back the
-                          device if it is theirs. You can still correct an answer above before your visit.
+                          Your clinician can now read it. Make any corrections above. Sign out before returning a shared device.
                         </p>
+                        <button className="secondary" disabled={busy} onClick={onLeave}>Finish and sign out</button>
                       </div>
                     ) : (
                       assessmentRequest
@@ -896,7 +901,7 @@ export function EncounterPage({
                 <UrgencyReminder warnings={e.warnings} />
                 {e.pending === 'assessment' ? null : current ? (
                   <>
-                    <Estimate a={current} facts={e.facts} onFact={viewFact} />
+                    <Estimate installed={e.runningContent} a={current} facts={e.facts} onFact={viewFact} />
                     <div className="actions">
                       <button
                         className="primary"
@@ -956,12 +961,12 @@ export function EncounterPage({
                         <details className="archive" key={a.version}>
                           <summary>
                             Version {a.version} ·{' '}
-                            {a.historyRevision === e.historyRevision
+                            {!e.scopeReason && a.historyRevision === e.historyRevision
                               ? 'For this history revision'
                               : 'Outdated'}{' '}
                             · {date(a.createdAt)}
                           </summary>
-                          <Estimate a={a} facts={e.facts} onFact={viewFact} />
+                          <Estimate installed={e.runningContent} a={a} facts={e.facts} onFact={viewFact} earlier={a.version !== current?.version} />
                         </details>
                       ))}
                   </details>
@@ -983,7 +988,7 @@ export function EncounterPage({
                     onClick={() =>
                       run(async () => {
                         setBrief(
-                          await api<Brief>('/encounters/' + e.id + '/brief'),
+                          await api<Brief>('/encounters/' + e.id + '/brief?revision=' + e.revision),
                         )
                         setFormat('brief')
                       })
@@ -998,6 +1003,7 @@ export function EncounterPage({
                     Provenance appendix
                   </button>
                 </div>
+                {e.pending && <p role="status">This report is still being prepared. You can save the current history now. It will exclude any later changes.</p>}
                 <div className="report-actions">
                   <button className="primary" onClick={() => window.print()}>
                     <Printer size={17} />
@@ -1005,25 +1011,29 @@ export function EncounterPage({
                   </button>
                   <a
                     className="secondary"
-                    href={'/api/encounters/' + e.id + '/export'}
+                    href={'/api/encounters/' + e.id + '/export?revision=' + e.revision}
                     download="healthctl.json"
                     onClick={(ev) => {
                       ev.preventDefault()
-                      run(() => download('/encounters/' + e.id + '/export', 'healthctl.json'))
+                      run(() => download('/encounters/' + e.id + '/export?revision=' + e.revision, 'healthctl.json'))
                     }}
                   >
                     <Download size={17} />
-                    Download JSON
+                    {e.pending ? 'Save unfinished history (JSON)' : 'Download JSON'}
                   </a>
+                  <button className="secondary" disabled={busy} onClick={() => run(() => download('/encounters/' + e.id + '/export?schema=2&revision=' + e.revision, 'healthctl-history-2.json'))}>
+                    {e.pending ? 'Save unfinished history with sources (v2)' : 'Save history with sources (v2)'}
+                  </button>
                 </div>
                 {format === 'brief' && brief ? (
                   <BriefBody b={brief} e={e} name={name} />
                 ) : format === 'appendix' ? (
                   <Appendix e={e} name={name} />
                 ) : (
-                  <ReportBody e={report || e} name={name} />
+                  <ReportBody e={displayedReport} name={name} />
                 )}
-                <Interop e={e} busy={busy} run={run} />
+                {practiceSharing && <PracticeBrief e={e} mode="personal" />}
+                <Interop key={e.id + "/" + e.revision} e={e} busy={busy} run={run} />
               </>
             )}
           </div>
@@ -1054,9 +1064,9 @@ export function EncounterPage({
                     : 'Awaiting confirmation'}
                 </dd>
               </dl>
-              <button className="text-button" onClick={onLeave}>
+              <button className="text-button" disabled={patient && busy} onClick={onLeave}>
                 <CirclePause size={16} />
-                Pause and return
+                {patient ? 'Leave this visit' : 'Pause and return'}
               </button>
             </div>
             <details className="manage" hidden={patient}>
@@ -1175,7 +1185,7 @@ export function EncounterPage({
         ) : format === 'appendix' ? (
           <Appendix e={e} name={name} />
         ) : (
-          <ReportBody e={report || e} name={name} />
+          <ReportBody e={displayedReport} name={name} />
         )}
       </div>
     </>

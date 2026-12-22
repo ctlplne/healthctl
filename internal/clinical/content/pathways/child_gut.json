@@ -11,7 +11,7 @@
   },
   "recognizedBy": "(?i)\\b(vomit\\w*|throwing up|being sick|diarrh(?:ea|oea)|loose stools?|stomach|belly|tummy)\\b",
   "interviewGuidance": [
-    "The patient is under 18 and a parent or carer may be answering. Establish how often the child vomits or passes stool, what the child can keep down, and how much urine is passed.",
+    "The person is under 18 and a parent or carer may be answering. Establish how often the child vomits or passes stool, what the child can keep down, and how much urine is passed.",
     "Signs of drying out, blood in the stool, green vomit or a swollen painful belly may need an immediate interruption."
   ],
   "requiredDetails": [

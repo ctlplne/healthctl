@@ -10,7 +10,10 @@ import (
 	"time"
 )
 
-type Library struct{ DB *sql.DB }
+type Library struct {
+	DB       *sql.DB
+	Audience string
+}
 
 var cache struct {
 	sync.Mutex
@@ -65,7 +68,7 @@ func (l Library) Collections(ctx context.Context, owner int) ([]Collection, erro
 	if err := l.seed(ctx, owner); err != nil {
 		return nil, err
 	}
-	rows, err := l.DB.QueryContext(ctx, `SELECT collection,version,manifest->>'title',origin,status,reason,installed_at,jsonb_array_length(manifest->'passages') FROM evidence_versions WHERE owner_id=$1 ORDER BY collection, installed_at DESC`, owner)
+	rows, err := l.DB.QueryContext(ctx, `SELECT collection,version,manifest->>'title',origin,status,reason,installed_at,jsonb_array_length(manifest->'passages'), manifest->'access',content_hash, `+readable+` FROM evidence_versions WHERE owner_id=$1 AND ($2 IN ('personal','legacy') OR ($2='clinic-review' AND manifest->'access'->>'audience'='clinic') OR (origin='bundled' AND $2<>'clinic-review') OR (manifest->'access'->>'audience'=$2 AND status='active' AND `+readable+`)) ORDER BY collection, installed_at DESC`, owner, l.Audience)
 	if err != nil {
 		return nil, err
 	}
@@ -73,9 +76,16 @@ func (l Library) Collections(ctx context.Context, owner int) ([]Collection, erro
 	result := []Collection{}
 	for rows.Next() {
 		var c Collection
+		var access []byte
 		var t time.Time
-		if err := rows.Scan(&c.ID, &c.Version, &c.Title, &c.Origin, &c.Status, &c.Reason, &t, &c.Passages); err != nil {
+		if err := rows.Scan(&c.ID, &c.Version, &c.Title, &c.Origin, &c.Status, &c.Reason, &t, &c.Passages, &access, &c.ContentHash, &c.Usable); err != nil {
 			return nil, err
+		}
+		if len(access) > 0 {
+			if err := json.Unmarshal(access, &c.Access); err != nil {
+				return nil, err
+			}
+			c.ReviewBlocked = c.Access == nil || !c.Access.current()
 		}
 		c.InstalledAt = t.UTC().Format(time.RFC3339)
 		result = append(result, c)
@@ -93,7 +103,7 @@ func (l Library) Catalog(ctx context.Context, owner int) (Catalog, error) {
 	}
 	defer tx.Rollback()
 	var digest sql.NullString
-	if err := tx.QueryRowContext(ctx, `SELECT string_agg(content_hash,',' ORDER BY collection) FROM evidence_versions WHERE owner_id=$1 AND status='active'`, owner).Scan(&digest); err != nil {
+	if err := tx.QueryRowContext(ctx, `SELECT string_agg(content_hash,',' ORDER BY collection) FROM evidence_versions WHERE owner_id=$1 AND status='active' AND `+readable, owner, l.Audience).Scan(&digest); err != nil {
 		return Catalog{}, err
 	}
 	key := Hash([]byte(digest.String))
@@ -102,7 +112,7 @@ func (l Library) Catalog(ctx context.Context, owner int) (Catalog, error) {
 	if cache.key == key {
 		return cache.catalog, nil
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT manifest,content_hash FROM evidence_versions WHERE owner_id=$1 AND status='active' ORDER BY collection`, owner)
+	rows, err := tx.QueryContext(ctx, `SELECT manifest,content_hash FROM evidence_versions WHERE owner_id=$1 AND status='active' AND `+readable+` ORDER BY collection`, owner, l.Audience)
 	if err != nil {
 		return Catalog{}, err
 	}
@@ -114,7 +124,7 @@ func (l Library) Catalog(ctx context.Context, owner int) (Catalog, error) {
 		if err := rows.Scan(&raw, &p.Hash); err != nil {
 			return Catalog{}, err
 		}
-		if err := json.Unmarshal(raw, &p.Pack); err != nil {
+		if p.Pack, err = verifyStored(raw, p.Hash); err != nil {
 			return Catalog{}, err
 		}
 		packs = append(packs, p)
@@ -135,19 +145,36 @@ func (l Library) Get(ctx context.Context, owner int, id, version, passageID stri
 		return Passage{}, err
 	}
 	var raw []byte
-	var status string
-	err := l.DB.QueryRowContext(ctx, `SELECT p,status FROM evidence_versions v CROSS JOIN LATERAL jsonb_array_elements(v.manifest->'passages') p WHERE owner_id=$1 AND collection=$2 AND version=$3 AND p->>'id'=$4`, owner, id, version, passageID).Scan(&raw, &status)
+	var status, hash string
+	err := l.DB.QueryRowContext(ctx, `SELECT manifest,status,content_hash FROM evidence_versions WHERE owner_id=$1 AND `+readable+` AND collection=$3 AND version=$4 AND status IN ('active','retired')`, owner, l.Audience, id, version).Scan(&raw, &status, &hash)
 	if err != nil {
 		return Passage{}, err
 	}
-	var p Passage
-	if err = json.Unmarshal(raw, &p); err != nil {
+	pack, err := verifyStored(raw, hash)
+	if err != nil {
 		return Passage{}, err
 	}
-	p.Collection = id
-	p.Version = version
-	p.Status = status
-	return p, nil
+	if status != "active" && pack.Access != nil {
+		return Passage{}, sql.ErrNoRows
+	}
+	for _, p := range pack.Passages {
+		if p.ID == passageID {
+			p.Collection = id
+			p.Version = version
+			p.Status = status
+			p.ManifestHash = hash
+			p.License = pack.Access
+			if len(p.ConflictsWith) > 0 {
+				cat, err := l.Catalog(ctx, owner)
+				if err != nil {
+					return Passage{}, err
+				}
+				return cat.visible(p), nil
+			}
+			return p, nil
+		}
+	}
+	return Passage{}, sql.ErrNoRows
 }
 
 func (l Library) Install(ctx context.Context, owner int, p Pack) error {
@@ -194,10 +221,20 @@ func (l Library) Install(ctx context.Context, owner int, p Pack) error {
 	if count >= 128 {
 		return ErrCapacity
 	}
-	if err := retireActive(ctx, tx, owner, p.ID, "Replaced by "+p.Version); err != nil {
+	status := "active"
+	var managed bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM evidence_versions WHERE owner_id=$1 AND collection=$2 AND manifest ? 'access')`, owner, p.ID).Scan(&managed); err != nil {
 		return err
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO evidence_versions(owner_id,collection,version,origin,status,manifest,content_hash) VALUES($1,$2,$3,'operator','active',$4::jsonb,$5)`, owner, p.ID, p.Version, string(data), digest)
+	if managed && p.Access == nil {
+		return ErrConflict
+	}
+	if p.Access != nil {
+		status = "quarantined"
+	} else if err := retireActive(ctx, tx, owner, p.ID, "Replaced by "+p.Version); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO evidence_versions(owner_id,collection,version,origin,status,manifest,content_hash) VALUES($1,$2,$3,'operator',$6,$4::jsonb,$5)`, owner, p.ID, p.Version, string(data), digest, status)
 	if err != nil {
 		return err
 	}
@@ -212,7 +249,13 @@ func retireActive(ctx context.Context, tx *sql.Tx, owner int, id, reason string)
 	INSERT INTO evidence_events(owner_id,collection,version,reason,action) SELECT owner_id,collection,version,reason,'retired' FROM retired`, owner, id, reason)
 	return err
 }
-func (l Library) Change(ctx context.Context, owner int, id, version, status, reason string) error {
+func (l Library) Change(ctx context.Context, owner int, id, version, status, reason, reviewedHash string) error {
+	return l.ChangeGuarded(ctx, owner, id, version, status, reason, reviewedHash, nil)
+}
+
+// ChangeGuarded applies an authorization and audit callback with the owner
+// lock held. No status or audit change survives a failed decision.
+func (l Library) ChangeGuarded(ctx context.Context, owner int, id, version, status, reason, reviewedHash string, guard func(*sql.Tx) error) error {
 	if !ValidID(id) || !ValidID(version) || !bounded(reason, 300) || (status != "active" && status != "withdrawn") {
 		return errors.Join(ErrInvalid, errors.New("select an installed version, new status and short reason"))
 	}
@@ -227,14 +270,41 @@ func (l Library) Change(ctx context.Context, owner int, id, version, status, rea
 	if _, err = tx.ExecContext(ctx, `SELECT id FROM owners WHERE id=$1 FOR UPDATE`, owner); err != nil {
 		return err
 	}
-	var current string
-	if err := tx.QueryRowContext(ctx, `SELECT status FROM evidence_versions WHERE owner_id=$1 AND collection=$2 AND version=$3`, owner, id, version).Scan(&current); err != nil {
+	var current, hash string
+	var raw []byte
+	if err := tx.QueryRowContext(ctx, `SELECT status,manifest,content_hash FROM evidence_versions WHERE owner_id=$1 AND collection=$2 AND version=$3`, owner, id, version).Scan(&current, &raw, &hash); err != nil {
 		return err
+	}
+	if guard != nil {
+		if err := guard(tx); err != nil {
+			return err
+		}
 	}
 	if current == status {
 		return nil
 	}
 	if status == "active" {
+		p, err := verifyStored(raw, hash)
+		if err != nil {
+			return err
+		}
+		if a := p.Access; a != nil {
+			if reviewedHash != hash {
+				return ErrConflict
+			}
+			if !a.current() || current == "withdrawn" {
+				return errors.Join(ErrInvalid, errors.New("withdrawn, expired or unauthorized collection requires a new authorized version"))
+			}
+			if current == "quarantined" {
+				var active string
+				if err := tx.QueryRowContext(ctx, `SELECT COALESCE((SELECT version FROM evidence_versions WHERE owner_id=$1 AND collection=$2 AND status='active'),'')`, owner, id).Scan(&active); err != nil {
+					return err
+				}
+				if a.Supersedes != active {
+					return ErrConflict
+				}
+			}
+		}
 		if err := retireActive(ctx, tx, owner, id, "Replaced by "+version); err != nil {
 			return err
 		}
@@ -246,4 +316,23 @@ func (l Library) Change(ctx context.Context, owner int, id, version, status, rea
 		return err
 	}
 	return tx.Commit()
+}
+
+// Review returns a quarantined manifest to the local operator for an
+// explicit, hash-bound decision. It cannot be used as a passage search.
+func (l Library) Review(ctx context.Context, owner int, id, version string) (Pack, error) {
+	var raw []byte
+	var hash string
+	err := l.DB.QueryRowContext(ctx, `SELECT manifest,content_hash FROM evidence_versions WHERE owner_id=$1 AND collection=$2 AND version=$3 AND status='quarantined'`, owner, id, version).Scan(&raw, &hash)
+	if err != nil {
+		return Pack{}, err
+	}
+	p, err := verifyStored(raw, hash)
+	if err != nil {
+		return Pack{}, err
+	}
+	if p.Access == nil || !p.Access.current() {
+		return Pack{}, ErrInvalid
+	}
+	return p, nil
 }

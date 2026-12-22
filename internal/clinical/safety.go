@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// Development policy v4. These rules have not been clinically reviewed. They
+// Development policy. See the version history in POLICY.md. These rules have not been clinically reviewed. They
 // complement the explicit emergency question and model flags. Their silence never
 // means a person can wait. Scope and sources are in POLICY.md.
 
@@ -41,6 +41,7 @@ type signMatch struct {
 
 // urgentSignMatches returns non-overlapping urgent sign matches, longest first.
 func urgentSignMatches(text string) []signMatch {
+	text, offsets := warningText(text)
 	var all []signMatch
 	for _, s := range urgentSigns {
 		for _, m := range s.pattern.FindAllStringIndex(text, -1) {
@@ -65,6 +66,11 @@ func urgentSignMatches(text string) []signMatch {
 			continue
 		}
 		out = append(out, m)
+	}
+	if offsets != nil {
+		for i, m := range out {
+			out[i].start, out[i].end = offsets[m.start], offsets[m.end]
+		}
 	}
 	return out
 }
@@ -91,6 +97,7 @@ func levelFor(c spanContext, base string) string {
 
 // screenText is the one safety screen for user text. Every input path calls it.
 func screenText(text string, src textSource) []urgentSignal {
+	text, offsets := warningText(text)
 	var out []urgentSignal
 	for _, re := range []*regexp.Regexp{yellowEyeWords, yellowSkin} {
 		for _, m := range re.FindAllStringIndex(text, -1) {
@@ -111,35 +118,57 @@ func screenText(text string, src textSource) []urgentSignal {
 		}
 		out = append(out, urgentSignal{m.start, m.end, levelFor(c, m.level), "reported_warning"})
 	}
+	if offsets != nil {
+		for i, m := range out {
+			out[i].start, out[i].end = offsets[m.start], offsets[m.end]
+		}
+	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].start < out[j].start })
 	return out
 }
 
-// ScreenText exposes the screen to inputs that live outside an encounter, such
-// as diary entries and dictation drafts. It returns the most serious signal.
+// ScreenText returns the highest-priority signal and any separate language
+// limitation. Keep the full message readable by earlier diary clients.
 func ScreenText(text, emergency string) (ScreenResult, bool) {
-	signals := screenText(text, fromUser)
-	if len(signals) == 0 {
-		// Drafts and diary entries in another script were not screened either.
-		if quote := otherScript(text); quote != "" {
-			return ScreenResult{Level: warningCheck, Quote: quote, Message: warningMessage(unreadLanguage, warningCheck, emergency), PolicyVersion: PolicyVersion}, true
+	return screenEntry(text, emergency, false, false)
+}
+
+func screenEntry(text, emergency string, explicit, earlier bool) (ScreenResult, bool) {
+	res := ScreenResult{PolicyVersion: PolicyVersion, ContentEdition: ContentFingerprint(), LanguageQuote: unreadText(text)}
+	switch {
+	case explicit:
+		res.Rule, res.Level, res.Quote = "explicit_screen", warningEmergency, urgentYes
+	default:
+		for _, signal := range screenText(text, fromUser) {
+			if res.Level == "" || (signal.level == warningEmergency && res.Level != warningEmergency) {
+				res.Rule, res.Level, res.Quote = signal.rule, signal.level, text[signal.start:signal.end]
+			}
 		}
-		return ScreenResult{}, false
-	}
-	best := signals[0]
-	for _, s := range signals {
-		if s.level == warningEmergency && best.level != warningEmergency {
-			best = s
+		if res.Level == "" {
+			if res.LanguageQuote == "" {
+				return ScreenResult{}, false
+			}
+			res.Rule, res.Level, res.Quote = unreadLanguage, warningCheck, res.LanguageQuote
+		}
+		if earlier && res.Level == warningEmergency {
+			res.Level = warningCheck
 		}
 	}
-	return ScreenResult{Level: best.level, Quote: text[best.start:best.end], Message: warningMessage(best.rule, best.level, emergency), PolicyVersion: PolicyVersion}, true
+	res.Message = warningMessage(res.Rule, res.Level, emergency)
+	if res.LanguageQuote != "" && res.Rule != unreadLanguage {
+		res.Message += " " + language.Notice
+	}
+	return res, true
 }
 
 type ScreenResult struct {
-	Level         string `json:"level"`
-	Quote         string `json:"quote"`
-	Message       string `json:"message"`
-	PolicyVersion string `json:"policyVersion"`
+	Level          string `json:"level"`
+	Quote          string `json:"quote"`
+	Rule           string `json:"rule,omitempty"`
+	LanguageQuote  string `json:"languageQuote,omitempty"`
+	Message        string `json:"message"`
+	PolicyVersion  string `json:"policyVersion"`
+	ContentEdition string `json:"contentEdition,omitempty"`
 }
 
 func warningMessage(rule, level, emergency string) string {
@@ -148,7 +177,7 @@ func warningMessage(rule, level, emergency string) string {
 	case rule == "reported_yellow_eyes" && level != warningCheck:
 		message = "If the whites of your eyes or your skin look newly yellow, seek urgent medical advice today. Do not wait to finish the interview or take a photo. If you may be having an emergency, seek local emergency care immediately."
 	case rule == unreadLanguage:
-		message = "Part of what you wrote is not in English, so the app could not check it for signs that need urgent care. If you think this may be urgent, tell the clinic staff or seek local emergency care now. Please write your answers in English, or ask someone to help you."
+		message = language.Notice
 	case level == warningCheck:
 		message = "Get this checked promptly by a doctor, nurse or urgent care service. If it gets worse, or you think it may be an emergency, seek local emergency care immediately."
 	}
@@ -160,13 +189,17 @@ func warningMessage(rule, level, emergency string) string {
 
 func (e *Encounter) addWarning(ev Evidence, rule, level, emergency string) {
 	for _, w := range e.Warnings {
-		if w.Active && w.Evidence == ev {
+		if w.Active && w.Evidence == ev && (w.Rule == unreadLanguage) == (rule == unreadLanguage) {
 			return
 		}
 	}
 	factID := ""
 	for _, f := range e.Facts {
-		if f.Active && f.Evidence == ev && (rule == "reported_warning" || rule == "structured_finding") && (urgentSignIn(f.Concept) || f.Corrected) {
+		if !f.Active || f.Evidence != ev {
+			continue
+		}
+		standard := rule == "reported_warning" || rule == "structured_finding"
+		if (standard && (f.Corrected || urgentSignIn(f.Concept))) || (rule == "reported_yellow_eyes" && f.Corrected) {
 			factID = f.ID
 			break
 		}
@@ -175,7 +208,7 @@ func (e *Encounter) addWarning(ev Evidence, rule, level, emergency string) {
 	if stored == warningEmergency {
 		stored = ""
 	}
-	e.Warnings = append(e.Warnings, Warning{Evidence: ev, FactID: factID, ID: id("w", len(e.Warnings)), Rule: rule, Level: stored, PolicyVersion: PolicyVersion, Message: warningMessage(rule, level, emergency), Active: true, CreatedAt: time.Now().UTC()})
+	e.Warnings = append(e.Warnings, Warning{Evidence: ev, FactID: factID, ID: id("w", len(e.Warnings)), Rule: rule, Level: stored, PolicyVersion: PolicyVersion, ContentEdition: ContentFingerprint(), Message: warningMessage(rule, level, emergency), Active: true, CreatedAt: time.Now().UTC()})
 }
 
 // affirmative replies to a question that names an urgent sign report that sign.
@@ -184,6 +217,7 @@ var secondPerson = strings.NewReplacer("yourself", "myself", "Yourself", "Myself
 
 func (e *Encounter) screen(a Answer, emergency string) {
 	if pastEvent(a) {
+		e.noteLanguage(a, emergency)
 		return
 	}
 	if a.Kind == "screen" {
@@ -193,7 +227,7 @@ func (e *Encounter) screen(a Answer, emergency string) {
 		return
 	}
 	signals := screenText(a.Text, sourceOf(a))
-	for _, s := range signals {
+	for _, s := range strongestOccurrences(a.Text, signals) {
 		if s.rule == "reported_yellow_eyes" {
 			e.addWarning(Evidence{a.ID, a.Text[s.start:s.end]}, s.rule, s.level, emergency)
 			continue
@@ -203,15 +237,26 @@ func (e *Encounter) screen(a Answer, emergency string) {
 	if len(signals) == 0 && a.Kind == "reply" && affirmative.MatchString(a.Text) {
 		e.screenAffirmative(a, emergency)
 	}
-	// The urgent signs are English wording. Words in another script were not
-	// screened at all, and the user and the clinician need to know that.
-	if quote := otherScript(a.Text); quote != "" {
+	e.noteLanguage(a, emergency)
+}
+
+// Understanding the wording is independent of who reported the event,
+// its date and whether the structured finding is currently active.
+func (e *Encounter) noteLanguage(a Answer, emergency string) {
+	if quote := unreadText(a.Text); quote != "" {
 		e.addWarning(Evidence{a.ID, quote}, unreadLanguage, warningCheck, emergency)
 	}
 }
 
 // unreadLanguage is the rule for an answer the urgent screen could not read.
 const unreadLanguage = "unread_language"
+
+func unreadText(text string) string {
+	if quote := otherScript(text); quote != "" {
+		return quote
+	}
+	return romanized(text)
+}
 
 // otherScript returns the first run of three or more letters written in a
 // script other than Latin, such as Devanagari, Tamil or Arabic. It cannot see
@@ -291,7 +336,7 @@ func (e *Encounter) recordUrgentSign(a Answer, s urgentSignal, emergency string)
 // reported words with a capital letter. The title always contains an urgent
 // sign, so correcting the finding still clears its warning.
 func urgentTitle(words string) string {
-	words = strings.TrimSpace(words)
+	words, _ = warningText(strings.TrimSpace(words))
 	if t, ok := lookupConcept(words); ok && urgentSignIn(t.Term) {
 		return t.Term
 	}
@@ -312,15 +357,22 @@ func firstPersonIn(text string) bool {
 // independently report a new symptom, even when the corrected finding is family
 // history, denied or historical.
 func (e *Encounter) screenCorrection(a Answer, f FindingProposal, emergency string) {
+	e.noteLanguage(a, emergency)
 	active := isCurrentPersonalFinding(f)
 	primarySign := false
-	for _, s := range screenText(a.Text, sourceOf(a)) {
-		if s.rule != "reported_warning" {
-			continue
-		}
+	var yellowLevel string
+	for _, s := range strongestOccurrences(a.Text, screenText(a.Text, sourceOf(a))) {
 		cs, ce := clauseRange(a.Text, s.start)
 		clause := a.Text[cs:ce]
 		separate := cs > 0 && strings.TrimSpace(a.Text[:cs]) != "" && (firstPersonIn(clause) || f.Subject == "self" && strings.Contains(strings.ToLower(clause), "now"))
+		if s.rule == "reported_yellow_eyes" {
+			if separate {
+				e.addWarning(Evidence{a.ID, a.Text[s.start:s.end]}, s.rule, s.level, emergency)
+			} else if active && yellowLevel != warningEmergency {
+				yellowLevel = s.level
+			}
+			continue
+		}
 		if separate {
 			e.recordUrgentSign(a, s, emergency)
 			continue
@@ -331,6 +383,8 @@ func (e *Encounter) screenCorrection(a Answer, f FindingProposal, emergency stri
 	}
 	if active && (primarySign || urgentSignIn(f.Concept) && !analyzeSpan(f.Quote, 0, len(f.Quote), fromUser).blocked()) {
 		e.addWarning(f.Evidence, "structured_finding", warningEmergency, emergency)
+	} else if yellowLevel != "" {
+		e.addWarning(f.Evidence, "reported_yellow_eyes", yellowLevel, emergency)
 	}
 }
 

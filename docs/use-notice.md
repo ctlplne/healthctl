@@ -1,5 +1,7 @@
 # Using the healthctl public preview
 
+On the experimental 1.0 branch use fictional information only. The warning screen missed 12 of 28 urgent examples in a separate synthetic check. This small set cannot predict performance in a population. The evidence, medicine, measurement and draft tools require independent clinical and rights review. No clinical deployment or real-data pilot has been approved. A local task sends no notification. Do not rely on a task list for follow-up care.
+
 November 22, 2026 · healthctl, a ctlplne studio product
 
 healthctl helps you tell your story in your own words, check a summary against what you said, and prepare questions for a healthcare visit. You control what to record, correct, export and share. When requested, the tool can show individualized AI-generated possibilities before a clinician has reviewed them. It cannot confirm a diagnosis, rule out disease, or establish that waiting for care is safe. A plausible suggestion or a missing warning can both be wrong.

@@ -28,7 +28,7 @@ func (s *Server) settings(w http.ResponseWriter, r *http.Request, owner int) err
 		return err
 	}
 	allowed, creds := s.Models.Status()
-	emit(w, 200, object{"provider": cfg, "allowlist": allowed, "credentialStatus": creds})
+	emit(w, 200, object{"provider": cfg, "routing": s.Models.Routing(cfg), "allowlist": allowed, "credentialStatus": creds})
 	return nil
 }
 func (s *Server) updateSettings(w http.ResponseWriter, r *http.Request, owner int) error {
@@ -73,11 +73,16 @@ func (s *Server) testSettings(w http.ResponseWriter, r *http.Request, owner int)
 	}
 	probe := object{}
 	if in.Provider.Kind != "demo" {
-		if err := s.Models.Test(r.Context(), in.Provider); err != nil {
+		meta, err := s.Models.TestWithMetadata(r.Context(), in.Provider)
+		s.recordOperation(r.Context(), owner, "", in.Provider, meta, err, nil, "probe", "connection")
+		if err != nil {
 			return problem{422, err.Error()}
 		}
 		var failed bool
-		probe, failed = s.clinicalProbe(r, in.Provider)
+		probe, failed = s.clinicalProbe(r, owner, in.Provider)
+		if probe["reason"] == "request_limit" {
+			return problem{422, provider.ErrRequestLimit.Error()}
+		}
 		if failed {
 			return problem{422, "The model connected, but its answer to a short synthetic interview didn't pass the app's checks (" + probe["reason"].(string) + "). Choose another model or structured-output setting."}
 		}
@@ -89,7 +94,7 @@ func (s *Server) testSettings(w http.ResponseWriter, r *http.Request, owner int)
 // clinicalProbe sends a tiny fictional interview through the real validator, so
 // a model that can't meet the contract fails at setup rather than mid-interview.
 // A transport or provider error leaves the probe inconclusive.
-func (s *Server) clinicalProbe(r *http.Request, cfg provider.Config) (object, bool) {
+func (s *Server) clinicalProbe(r *http.Request, owner int, cfg provider.Config) (object, bool) {
 	// A slow model must not hold up the connection test; it stays inconclusive.
 	ctx, cancel := context.WithTimeout(r.Context(), probeTimeout)
 	defer cancel()
@@ -106,6 +111,7 @@ func (s *Server) clinicalProbe(r *http.Request, cfg provider.Config) (object, bo
 		dropped = rejected
 		return err
 	})
+	s.recordOperation(r.Context(), owner, "", cfg, m, err, dropped, "interview", "connection")
 	if err == nil {
 		return object{"passed": true, "droppedItems": clinical.RejectionCounts(dropped)}, false
 	}
@@ -130,7 +136,7 @@ func (s *Server) validateModelChoice(r *http.Request, owner int, cfg provider.Co
 	if s.localPlanOrigin(r) == "" {
 		return bad("Use the local 127.0.0.1 installation address for your ChatGPT plan.")
 	}
-	accounts, err := s.Store.PlanAccounts(r.Context(), owner)
+	accounts, err := s.Store.PlanAccounts(r.Context(), planOwner(owner))
 	if err != nil {
 		return bad("Could not load the ChatGPT accounts.")
 	}

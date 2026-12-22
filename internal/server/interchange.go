@@ -6,33 +6,58 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/ctlplne/healthctl/internal/interchange"
+	"github.com/ctlplne/healthctl/internal/store"
 )
 
 func (s *Server) interchangeRoutes(m *http.ServeMux) {
 	s.route(m, "GET /api/encounters/{id}/brief", true, s.brief)
 	s.route(m, "GET /api/encounters/{id}/fhir", true, s.sensitive(s.fhir))
 	s.route(m, "GET /api/encounters/{id}/abdm", true, s.sensitive(s.abdm))
+	s.route(m, "GET /api/encounters/{id}/abdm-health", true, s.sensitive(s.abdm))
 	s.route(m, "GET /api/encounters/{id}/access", true, s.access)
 	s.route(m, "POST /api/encounters/{id}/access", true, s.sensitive(s.access))
 	s.route(m, "DELETE /api/encounters/{id}/access", true, s.access)
 	s.route(m, "GET /api/integration/brief", false, s.sharedBrief)
 }
+
+// Legacy API consumers may omit the revision. The browser supplies the
+// exact displayed revision, including after a password confirmation.
+func checkReviewedRevision(r *http.Request, revision int) error {
+	if values, supplied := r.URL.Query()["revision"]; supplied && (len(values) != 1 || values[0] != strconv.Itoa(revision)) {
+		return problem{409, "The record changed. Reopen the report to review it before downloading."}
+	}
+	return nil
+}
+
 func (s *Server) brief(w http.ResponseWriter, r *http.Request, owner int) error {
 	e, err := s.Store.Get(r.Context(), owner, r.PathValue("id"))
 	if err != nil {
 		return err
 	}
+	if err := checkReviewedRevision(r, e.Revision); err != nil {
+		return err
+	}
 	s.refreshEvidence(r.Context(), owner, e)
-	emit(w, 200, interchange.FromEncounter(e))
+	b := interchange.FromEncounter(e)
+	// Only the signed-in brief carries the directory. Shared credentials,
+	// document exports and model requests never include it.
+	if role := callerOf(r.Context()).Role; role == roleOwner || role == roleClinician {
+		b.Guidance = e.IndianGuidance()
+	}
+	emit(w, 200, b)
 	return nil
 }
 func (s *Server) fhir(w http.ResponseWriter, r *http.Request, owner int) error {
 	e, err := s.Store.Get(r.Context(), owner, r.PathValue("id"))
 	if err != nil {
+		return err
+	}
+	if err := checkReviewedRevision(r, e.Revision); err != nil {
 		return err
 	}
 	s.refreshEvidence(r.Context(), owner, e)
@@ -50,12 +75,17 @@ func (s *Server) abdm(w http.ResponseWriter, r *http.Request, owner int) error {
 	if err != nil {
 		return err
 	}
+	if r.Pattern != "GET /api/encounters/{id}/abdm-health" {
+		if err := checkReviewedRevision(r, e.Revision); err != nil {
+			return err
+		}
+	}
 	visit, patient, err := s.Store.VisitForEncounter(ctx, owner, id)
 	if err != nil {
 		return err
 	}
 	if visit == "" {
-		return problem{409, "An ABDM record needs a patient record. It is available for histories taken for a clinic visit."}
+		return problem{409, "An ABDM record requires a clinic registration and visit history."}
 	}
 	p, err := s.Store.Patient(ctx, owner, patient)
 	if err != nil {
@@ -66,10 +96,26 @@ func (s *Server) abdm(w http.ResponseWriter, r *http.Request, owner int) error {
 		return err
 	}
 	s.refreshEvidence(ctx, owner, e)
+	who := interchange.ABDMSubject{PatientID: p.ID, Name: p.Name, RecordNumber: p.RecordNumber, ABHA: p.ABHA, BirthYear: p.BirthYear, Clinic: s.ClinicName, VisitDay: v.Day}
+	brief := interchange.FromEncounter(e)
+	if r.Pattern == "GET /api/encounters/{id}/abdm-health" {
+		if callerOf(ctx).Role != roleClinician {
+			return errForbidden
+		}
+		if checkReviewedRevision(r, e.Revision) != nil || r.URL.Query().Get("revision") == "" || !brief.Confirmed || brief.HistoryRevision == 0 {
+			return store.ErrConflict
+		}
+		doc, err := interchange.HealthDocument(brief, who)
+		if err != nil {
+			return bad("The PDF cannot preserve this text or length. Use the full JSON download for this visit.")
+		}
+		w.Header().Set("Content-Type", "application/fhir+json")
+		w.Header().Set("Content-Disposition", `attachment; filename="healthctl-abdm-history.json"`)
+		return json.NewEncoder(w).Encode(doc)
+	}
 	w.Header().Set("Content-Type", "application/fhir+json")
 	w.Header().Set("Content-Disposition", `attachment; filename="healthctl-abdm-opconsult.json"`)
-	return json.NewEncoder(w).Encode(interchange.ABDM(interchange.FromEncounter(e), interchange.ABDMSubject{
-		PatientID: p.ID, Name: p.Name, RecordNumber: p.RecordNumber, ABHA: p.ABHA, BirthYear: p.BirthYear, Clinic: s.ClinicName, VisitDay: v.Day}))
+	return json.NewEncoder(w).Encode(interchange.ABDM(brief, who))
 }
 func (s *Server) access(w http.ResponseWriter, r *http.Request, owner int) error {
 	ctx, id := r.Context(), r.PathValue("id")
@@ -95,6 +141,9 @@ func (s *Server) access(w http.ResponseWriter, r *http.Request, owner int) error
 		}
 		emit(w, 200, object{"revoked": true})
 	default:
+		if err := checkReviewedRevision(r, e.Revision); err != nil {
+			return err
+		}
 		if e.ConfirmedRevision != e.HistoryRevision {
 			return bad("Confirm the current history before granting brief access.")
 		}

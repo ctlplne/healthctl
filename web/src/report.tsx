@@ -1,11 +1,22 @@
-import { detailLine } from './visitPrep'
+import { activeTitle, groupWarnings, noticeTitle, warningKind } from './warnings'
+import { detailLine, questionLabel } from './visitPrep'
 import { ClipboardList } from 'lucide-react'
 import { AttachedLiterature } from './evidence'
+import { interviewLinks, linkLimit, noLink } from './answerLinks'
 import { factSource } from './records'
 import { Notice } from './shared'
 import { Destination } from './chatgpt'
 import { date, human, kinds } from './types'
 import type { Assessment, Encounter, Fact, Report } from './types'
+export function SourceReview({ encounter }: { encounter: Pick<Encounter, 'turns'> }) {
+  if (!encounter.turns?.some((turn) => (turn.meta?.settings?.rejectedItems?.concept_not_in_source ?? 0) > 0)) return null
+  return (
+    <p className="hint">
+      Check the original answers. During this history the app left out one or more suggested details because it could not verify them against their source. Check for missing information before sharing.
+    </p>
+  )
+}
+
 export function BulletList({ values }: { values: string[] | null }) {
   return values?.length ? (
     <ul className="bullets">
@@ -72,12 +83,25 @@ export function Evidence({
 export function byName<T extends { name: string }>(items: T[]) {
   return items.map((item, i) => ({ item, i })).sort((x, y) => x.item.name.localeCompare(y.item.name))
 }
+export function editionLabel(record: { policyVersion?: string; contentEdition?: string }, installed?: string) {
+  const key = record.contentEdition
+  const policy = record.policyVersion || 'Policy unknown'
+  if (!key || !/^sha256:[0-9a-f]{64}$/.test(key)) return policy + ' · Original content version unverified'
+  const reference = policy + ' · Content ' + key.slice(7, 19)
+  if (!installed || !/^sha256:[0-9a-f]{64}$/.test(installed)) return reference + ' · Installed version unverified'
+  return reference + (installed === key ? '' : ' · Recorded with different content. Review before reuse.')
+}
+
 export function Estimate({
+  installed,
   a,
+  earlier,
   facts,
   onFact,
 }: {
   a: Assessment
+  installed?: string
+  earlier?: boolean
   facts: Fact[]
   onFact?: (f: Fact) => void
 }) {
@@ -99,6 +123,12 @@ export function Estimate({
             · <Destination p={a.destination} />
           </>
         )}
+        <span style={{ display: 'block' }}>{editionLabel(a, installed)}</span>
+        {a.provider.appVersion && <span style={{ display: 'block', overflowWrap: 'anywhere' }}>
+          Generated with healthctl {a.provider.appVersion}
+          {a.provider.promptVersion && <> · {a.provider.promptVersion}</>}
+          {a.provider.validatorVersion && <> · {a.provider.validatorVersion}</>}
+        </span>}
       </p>
       <StabilityNote a={a} />
       {a.items?.length ? (
@@ -150,7 +180,7 @@ export function Estimate({
                 {(a.literature || [])
                   .filter((s) => s.itemIndex === i)
                   .map((s, j) => (
-                    <AttachedLiterature key={j} result={s} facts={facts} />
+                    <AttachedLiterature key={j} result={s} facts={facts} earlier={earlier} />
                   ))}
                 {!!item.limitations?.length && (
                   <>
@@ -187,18 +217,14 @@ export function UrgencyReminder({
 }: {
   warnings: Encounter['warnings']
 }) {
-  const messages = [
-    ...new Set(warnings.filter((w) => w.active).map((w) => w.message)),
-  ]
-  if (!messages.length) return null
-  return (
-    <aside className="report-alert-summary" aria-label="Active urgent warning">
-      <strong>Active urgent warning</strong>
+  return groupWarnings(warnings).map(({ level, messages }) => (
+    <aside key={level} className="report-alert-summary" aria-label={activeTitle[level]}>
+      <strong>{activeTitle[level]}</strong>
       {messages.map((message) => (
         <p key={message}>{message}</p>
       ))}
     </aside>
-  )
+  ))
 }
 export function ReportBody({
   e,
@@ -207,9 +233,10 @@ export function ReportBody({
   e: Encounter | Report
   name: string
 }) {
+  const links = interviewLinks(e)
   const active = e.facts.filter((f) => f.active && !f.sourceOutdated),
     current = e.assessments
-      .filter((a) => a.historyRevision === e.historyRevision)
+      .filter((a) => !e.scopeReason && a.historyRevision === e.historyRevision)
       .at(-1),
     answers = e.answers.filter((a) => a.active && !a.sourceOutdated)
   return (
@@ -237,19 +264,16 @@ export function ReportBody({
       <Notice text={e.notice} />
       {!!e.warnings?.length && (
         <section className="report-warnings">
-          <h2>Urgency notices shown</h2>
+          <h2>Warnings and language notices</h2>
           {e.warnings.map((w) => (
             <div key={w.id}>
               <strong>
-                {w.active
-                  ? w.level === 'check'
-                    ? 'Active warning · get this checked promptly'
-                    : 'Active warning'
-                  : 'Earlier warning, since corrected'}
+                {w.active && warningKind(w) === 'urgent' ? 'Active warning · urgent' : noticeTitle(w)}
               </strong>
               <p>{w.message}</p>
               <p>
-                Reported wording: “{w.quote}” · {date(w.createdAt, true)}
+                Reported wording “{w.quote}” · {date(w.createdAt, true)} · {editionLabel(w, e.runningContent)}
+                {w.languageQuote && w.quote !== w.languageQuote && <> · Unchecked wording “{w.languageQuote}”</>}
               </p>
             </div>
           ))}
@@ -258,7 +282,7 @@ export function ReportBody({
       <section>
         {e.answeredBy && (
           <p className="metadata">
-            Answered by the patient’s {e.answeredBy}, not by the patient. Findings are that person’s account.
+            The person’s {e.answeredBy} supplied these answers on their behalf. Findings reflect that account.
           </p>
         )}
         <h2>Chief concern</h2>
@@ -279,13 +303,17 @@ export function ReportBody({
       </section>
       <section>
         <h2>History in your words</h2>
+        {links.size > 0 && <p className="metadata">The concern, background and detailed replies are marked when no finding quotes them. {linkLimit}</p>}
+        {e.attributionCheck && <p>{e.attributionCheck.message}</p>}
         <div className="print-timeline">
           {answers.map((a) => (
             <div key={a.id}>
-              <h4>{a.question}</h4>
+              <h4>{questionLabel(a)}</h4>
               {a.detail && <small>{detailLine(a)}</small>}
               <p>{a.text}</p>
-              <small>Recorded {date(a.createdAt, true)}</small>
+              {links.get(a.id)?.findings.length === 0 && <strong>{noLink}</strong>}
+              <small>Recorded {date(a.createdAt, true)}{a.by && ' · ' + a.by}</small>
+              {e.attributionCheck?.answerIds.includes(a.id) && <strong>Check who this answer describes</strong>}
             </div>
           ))}
         </div>
@@ -298,6 +326,7 @@ export function ReportBody({
               <h4>{f.concept}</h4>
               <p>{factDetail(f)}</p>
               <q>{f.quote}</q>
+              {f.medicine && !f.sourceOutdated && <p>{f.medicine.description}</p>}
             </div>
           ))
         ) : (
@@ -306,6 +335,7 @@ export function ReportBody({
       </section>
       <section>
         <h2>Unresolved information</h2>
+        <SourceReview encounter={e} />
         {e.outstanding?.length ? (
           <BulletList values={e.outstanding} />
         ) : (
@@ -334,15 +364,17 @@ export function ReportBody({
         {current && <UrgencyReminder warnings={e.warnings} />}
         {current && (
           <p className="metadata">
-            Software-generated from patient-reported history · Not verified · Not reviewed by a healthcare
+            Software-generated from user-reported history · Not verified · Not reviewed by a healthcare
             professional
           </p>
         )}
         {current ? (
-          <Estimate a={current} facts={e.facts} />
+          <Estimate installed={e.runningContent} a={current} facts={e.facts} />
         ) : (
           <p>
-            {e.assessments.length
+            {e.scopeReason
+              ? 'History only. Any earlier topics are outdated.'
+              : e.assessments.length
               ? 'Earlier topics are outdated. None are available for this history revision.'
               : 'No topics have been requested for this history revision.'}
           </p>

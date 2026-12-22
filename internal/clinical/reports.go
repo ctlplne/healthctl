@@ -45,7 +45,7 @@ func isoDay(s string) bool {
 	return err == nil
 }
 func rowValid(r ReportRow) bool {
-	if !utf8.ValidString(r.Original) || len(r.Original) > 8192 || len(r.Excerpt) > 4000 || len(r.Locator) > 300 || len(r.Name) > 180 || len(r.Value) > 500 || len(r.Units) > 80 || len(r.ReferenceRange) > 200 || len(r.Flag) > 80 || len(r.Note) > 1200 {
+	if !r.Region.valid() || !utf8.ValidString(r.Original) || len(r.Original) > 8192 || len(r.Excerpt) > 4000 || len(r.Locator) > 300 || len(r.Name) > 180 || len(r.Value) > 500 || len(r.Units) > 80 || len(r.ReferenceRange) > 200 || len(r.Flag) > 80 || len(r.Note) > 1200 {
 		return false
 	}
 	return len(r.ID) <= 128 && len(r.IssueDate) <= 100 && len(r.CollectionDate) <= 100 && (r.Subject == "" || validSubject(r.Subject))
@@ -125,22 +125,28 @@ func reportAlert(r ReportRow) bool {
 }
 
 func (e *Encounter) screenDocument(d SourceDocument, emergency string) {
-	if d.BelongsTo == "other" {
-		return
-	}
 	for _, r := range d.Rows {
-		if !reportAlert(r) && !documentUrgentSign(d, r) {
-			continue
-		}
-		e.raiseReportWarning(d, r, emergency)
+		e.screenReportRow(d, r, emergency)
 	}
 }
 
-func (e *Encounter) raiseReportWarning(d SourceDocument, r ReportRow, emergency string) {
-	rule := "report_printed_urgency"
+// One source row may contain both a printed flag and a current statement.
+// Keep separate histories so correcting one cannot dismiss the other.
+func (e *Encounter) screenReportRow(d SourceDocument, r ReportRow, emergency string) {
+	if d.BelongsTo == "other" {
+		return
+	}
+	if reportAlert(r) {
+		e.raiseReportWarning(d, r, "report_printed_urgency", emergency)
+	}
+	if documentUrgentSign(d, r) {
+		e.raiseReportWarning(d, r, "report_possible_current_symptom", emergency)
+	}
+}
+
+func (e *Encounter) raiseReportWarning(d SourceDocument, r ReportRow, rule, emergency string) {
 	msg := "This report appears to contain a critical flag or urgent instruction. Check the original report now and promptly contact the service that issued it. If you believe you have an emergency, seek local emergency care immediately."
-	if !reportAlert(r) && documentUrgentSign(d, r) {
-		rule = "report_possible_current_symptom"
+	if rule == "report_possible_current_symptom" {
 		msg = "A passage in this report may describe an urgent symptom. Check the date and original wording. If this is happening now, seek local emergency care immediately."
 	}
 	for _, w := range e.Warnings {
@@ -156,14 +162,19 @@ func (e *Encounter) raiseReportWarning(d SourceDocument, r ReportRow, emergency 
 	}
 	e.Warnings = append(e.Warnings, Warning{
 		ID: id("w", len(e.Warnings)), DocumentID: d.ID, RowID: r.ID, Evidence: Evidence{Quote: r.Original},
-		Rule: rule, PolicyVersion: PolicyVersion, Active: true, Message: msg, CreatedAt: time.Now().UTC(),
+		Rule: rule, PolicyVersion: PolicyVersion, ContentEdition: ContentFingerprint(), Active: true, Message: msg, CreatedAt: time.Now().UTC(),
 	})
 }
 
-func (e *Encounter) resolveDocWarning(doc, row string) {
+// Ownership and attribution corrections apply only to the document itself.
+// A first-person review comment is a distinct source.
+func (e *Encounter) resolveDocWarning(doc, row, rule string) {
 	for i := range e.Warnings {
 		w := &e.Warnings[i]
-		if w.Active && w.DocumentID == doc && (row == "" || w.RowID == row) {
+		if w.Rule != "report_printed_urgency" && w.Rule != "report_possible_current_symptom" {
+			continue
+		}
+		if w.Active && w.DocumentID == doc && (row == "" || w.RowID == row) && (rule == "" || rule == w.Rule) {
 			w.Active = false
 			w.ResolvedRevision = e.HistoryRevision
 		}
@@ -184,7 +195,7 @@ func (e *Encounter) applyReport(c Command, emergency string) error {
 			return nil
 		}
 		e.changed()
-		e.resolveDocWarning(d.ID, "")
+		e.resolveDocWarning(d.ID, "", "")
 		e.ReportIdentityChanges = append(e.ReportIdentityChanges, ReportIdentityChange{d.ID, d.BelongsTo, c.BelongsTo, e.HistoryRevision, time.Now().UTC()})
 		d.BelongsTo = c.BelongsTo
 		for i := range e.ReportReviews {
@@ -205,9 +216,7 @@ func (e *Encounter) applyReport(c Command, emergency string) error {
 		r := ReportRow{ID: rowID, Original: c.Text, Locator: c.Locator, Manual: true, Uncertain: true}
 		d.Rows = append(d.Rows, r)
 		e.changed()
-		if d.BelongsTo != "other" && (reportAlert(r) || documentUrgentSign(*d, r)) {
-			e.raiseReportWarning(*d, r, emergency)
-		}
+		e.screenReportRow(*d, r, emergency)
 	case "review_report_row":
 		if d.BelongsTo != "self" {
 			return errors.New("Confirm this is your report before reviewing entries")
@@ -223,9 +232,13 @@ func (e *Encounter) applyReport(c Command, emergency string) error {
 		row.ID = source.ID
 		row.Original = source.Original
 		row.Locator = source.Locator
+		row.Region = source.Region
 		row.Manual = source.Manual
 		if row.IssueDate == "" {
-			row.IssueDate = d.IssueDate
+			row.IssueDate = source.IssueDate
+			if row.IssueDate == "" {
+				row.IssueDate = d.IssueDate
+			}
 		}
 		if row.Excerpt == "" {
 			row.Excerpt = source.Original
@@ -265,11 +278,15 @@ func (e *Encounter) applyReport(c Command, emergency string) error {
 			Corrected: prior != "", Supersedes: previousFact,
 		})
 		e.ReportReviews = append(e.ReportReviews, review)
-		if row.Subject == "self" && (PrintedCriticalFlag(row.Flag) || reportAlert(*source)) {
-			e.raiseReportWarning(*d, *source, emergency)
-		}
-		if row.Subject != "self" || (PrintedCriticalFlag(source.Flag) && !PrintedCriticalFlag(row.Flag) && !explicitReportUrgency.MatchString(source.Original)) {
-			e.resolveDocWarning(d.ID, row.ID)
+		if row.Subject != "self" {
+			e.resolveDocWarning(d.ID, row.ID, "")
+		} else {
+			// Use the reviewed flag and subject with the original text.
+			// Age alone cannot retire an already issued warning.
+			e.screenReportRow(*d, row, emergency)
+			if !PrintedCriticalFlag(row.Flag) && !explicitReportUrgency.MatchString(source.Original) {
+				e.resolveDocWarning(d.ID, row.ID, "report_printed_urgency")
+			}
 		}
 		e.screenReviewComment(*d, row, emergency)
 	case "withdraw_report_row":
@@ -388,7 +405,12 @@ func (e *Encounter) HandoffWarnings() []Warning {
 		if w.DocumentID == "" {
 			continue
 		}
+		original := w.Quote
 		w.Quote = "Original report passage retained in the private encounter."
+		// Never place a newer transcription beside a historical warning.
+		if !w.Active {
+			continue
+		}
 		d := e.document(w.DocumentID)
 		if d == nil || d.BelongsTo != "self" {
 			continue
@@ -397,6 +419,9 @@ func (e *Encounter) HandoffWarnings() []Warning {
 		if r != nil && !r.Withdrawn {
 			quote := r.Row.Excerpt
 			if w.Rule == "report_review_comment" {
+				if !strings.Contains(r.Row.Note, original) {
+					continue
+				}
 				quote = r.Row.Note
 			}
 			if quote != "" && !identifierHeader.MatchString(quote) {
@@ -420,7 +445,7 @@ func documentUrgentSign(d SourceDocument, r ReportRow) bool {
 	}
 	for _, s := range screenText(r.Original, fromUser) {
 		clause := clauseAt(r.Original, s.start)
-		if s.rule == "reported_warning" && documentCurrent.MatchString(clause) && !conditionalPrinted.MatchString(clause) {
+		if documentCurrent.MatchString(clause) && !conditionalPrinted.MatchString(clause) {
 			return true
 		}
 	}
@@ -430,10 +455,15 @@ func documentUrgentSign(d SourceDocument, r ReportRow) bool {
 // An owner may add a new personal concern while correcting a transcription.
 // Keep that warning distinct from a printed flag on the same row.
 func (e *Encounter) screenReviewComment(d SourceDocument, r ReportRow, emergency string) {
+	// An empty form after withdrawal or a change of owner is not a
+	// correction of the user's independent statement.
+	if strings.TrimSpace(r.Note) == "" {
+		return
+	}
 	var quote string
 	for _, s := range screenText(r.Note, fromUser) {
 		clause := clauseAt(r.Note, s.start)
-		if s.rule == "reported_warning" && firstPersonIn(clause) && !conditionalPrinted.MatchString(clause) {
+		if firstPersonIn(clause) && !conditionalPrinted.MatchString(clause) {
 			quote = strings.TrimSpace(clause)
 			break
 		}
@@ -455,5 +485,5 @@ func (e *Encounter) screenReviewComment(d SourceDocument, r ReportRow, emergency
 	if emergency != "" {
 		msg += " " + strings.TrimSpace(emergency)
 	}
-	e.Warnings = append(e.Warnings, Warning{ID: id("w", len(e.Warnings)), DocumentID: d.ID, RowID: r.ID, Evidence: Evidence{Quote: quote}, Rule: "report_review_comment", PolicyVersion: PolicyVersion, Message: msg, Active: true, CreatedAt: time.Now().UTC()})
+	e.Warnings = append(e.Warnings, Warning{ID: id("w", len(e.Warnings)), DocumentID: d.ID, RowID: r.ID, Evidence: Evidence{Quote: quote}, Rule: "report_review_comment", PolicyVersion: PolicyVersion, ContentEdition: ContentFingerprint(), Message: msg, Active: true, CreatedAt: time.Now().UTC()})
 }

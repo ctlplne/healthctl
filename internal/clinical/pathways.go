@@ -41,23 +41,38 @@ func (e *Encounter) activePathways() []Pathway {
 }
 func matchPathways(answers []Answer, audience string) []Pathway {
 	var out []Pathway
+	// Check eligibility once per answer in this routing decision. Keep
+	// the original ordering of pathways, answers and matching spans.
+	type candidate struct {
+		answer   *Answer
+		source   textSource
+		resolved bool
+	}
+	eligible := make([]candidate, 0, len(answers))
+	for i := range answers {
+		a := &answers[i]
+		if a.Active && !a.SourceOutdated && a.Kind != "screen" && !pastEvent(*a) && systemSource(a.QuestionSource) == "" {
+			eligible = append(eligible, candidate{answer: a})
+		}
+	}
 	for _, p := range pathways {
 		if p.audience != audience {
 			continue
 		}
 		found := p.always
-		for _, a := range answers {
-			if !a.Active || a.SourceOutdated || a.Kind == "screen" || pastEvent(a) || systemSource(a.QuestionSource) != "" {
-				continue
+		for i := range eligible {
+			if found {
+				break
 			}
-			for _, span := range p.concern.FindAllStringIndex(a.Text, -1) {
-				if personalCurrent(a.Text, span[0], span[1], sourceOf(a)) {
+			c := &eligible[i]
+			for _, span := range p.concern.FindAllStringIndex(c.answer.Text, -1) {
+				if !c.resolved {
+					c.source, c.resolved = sourceOf(*c.answer), true
+				}
+				if personalCurrent(c.answer.Text, span[0], span[1], c.source) {
 					found = true
 					break
 				}
-			}
-			if found {
-				break
 			}
 		}
 		if found {

@@ -97,7 +97,7 @@ def drift(current, baseline, path="scorecard"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scorecard", type=Path)
-    parser.add_argument("--baseline", type=Path, default=Path("evaluation/release-fixture-results.json"))
+    parser.add_argument("--baseline", type=Path, default=Path("evaluation/release-development-9.json"))
     parser.add_argument("--drift", action="store_true", help="Also fail when any deterministic field differs from the baseline.")
     args = parser.parse_args()
     current = json.loads(args.scorecard.read_text())

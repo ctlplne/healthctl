@@ -2,8 +2,9 @@
 // stands and records a clinician's signed review of one file.
 //
 //	go run ./cmd/contentreview status
-//	go run ./cmd/contentreview sign -file pathways/fever.json -reviewer "Dr A Example, MCI 00000" -date 2026-12-20
-//	go run ./cmd/contentreview unsign -file pathways/fever.json
+//	go run ./cmd/contentreview inventory
+//	go run ./cmd/contentreview compare PRIOR.json
+//	go run ./cmd/contentreview affected PRIOR.json HISTORY.json
 //
 // sign is for a person who holds the clinician's signed form. It records the
 // reviewer, the date and a digest of the content, so a later edit to the file
@@ -25,16 +26,22 @@ import (
 
 const root = "internal/clinical/content"
 
-var reviewBlock = regexp.MustCompile(`(?s)"review":\s*\{[^{}]*\}`)
+var reviewBlock = regexp.MustCompile(`(?s)"review"\s*:\s*\{(?:[^"{}]|"(?:[^"\\]|\\.)*")*\}`)
 
 func main() { os.Exit(run(os.Args[1:])) }
 
 func run(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: contentreview status | sign -file F -reviewer R -date D | unsign -file F")
+		fmt.Fprintln(os.Stderr, "usage: contentreview status | inventory | compare PRIOR | affected PRIOR HISTORY | sign -file F -reviewer R -date D | unsign -file F (both require -digest SHA -decision RECORD -history PRIVATE_DIR)")
 		return 2
 	}
 	switch args[0] {
+	case "inventory", "compare", "affected":
+		if err := inspect(args, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "contentreview:", err)
+			return 1
+		}
+		return 0
 	case "status":
 		files, err := clinical.ContentFiles()
 		if err != nil {
@@ -57,10 +64,13 @@ func run(args []string) int {
 		file := flags.String("file", "", "content file, relative to "+root)
 		reviewer := flags.String("reviewer", "", "the clinician's name and registration, as on the signed form")
 		date := flags.String("date", "", "date of the review, YYYY-MM-DD")
-		if flags.Parse(args[1:]) != nil {
+		digest := flags.String("digest", "", "full content digest from the review form")
+		evidence := flags.String("decision", "", "private signed scope or withdrawal record")
+		history := flags.String("history", "", "private directory for preserving prior decisions")
+		if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
 			return 2
 		}
-		if err := record(*file, *reviewer, *date, args[0] == "sign"); err != nil {
+		if err := recordDecision(*file, *reviewer, *date, args[0] == "sign", decision{*digest, *evidence, *history}, clinical.Inventory()); err != nil {
 			fmt.Fprintln(os.Stderr, "contentreview:", err)
 			return 1
 		}
@@ -72,12 +82,12 @@ func run(args []string) int {
 	return 2
 }
 
-func record(file, reviewer, date string, sign bool) error {
+func recordDecision(file, reviewer, date string, sign bool, d decision, inventory clinical.ContentEdition) error {
 	if file == "" || strings.Contains(file, "..") || filepath.IsAbs(file) || !strings.HasSuffix(file, ".json") {
 		return fmt.Errorf("name a content file such as pathways/fever.json")
 	}
 	path := filepath.Join(root, filepath.FromSlash(file))
-	raw, err := os.ReadFile(path)
+	raw, err := localFile(path, 1<<20)
 	if err != nil {
 		return err
 	}
@@ -97,10 +107,24 @@ func record(file, reviewer, date string, sign bool) error {
 		}
 		review = map[string]string{"status": "reviewed", "reviewer": reviewer, "reviewedOn": date, "contentDigest": digest}
 	}
+	var doc struct{ Review struct{ Status string } }
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return err
+	}
+	if sign && doc.Review.Status != "development" || !sign && doc.Review.Status != "reviewed" {
+		return fmt.Errorf("withdraw an existing review before changing its decision")
+	}
+	evidence, err := d.check(file, raw, inventory)
+	if err != nil {
+		return err
+	}
+	if sign {
+		review["decisionDigest"] = evidence
+	}
 	if len(reviewBlock.FindAll(raw, -1)) != 1 {
 		return fmt.Errorf("%s: expected exactly one review block", file)
 	}
-	keys := []string{"status", "reviewer", "reviewedOn", "contentDigest"}
+	keys := []string{"status", "reviewer", "reviewedOn", "contentDigest", "decisionDigest"}
 	var b strings.Builder
 	b.WriteString("\"review\": {")
 	first := true
@@ -118,5 +142,11 @@ func record(file, reviewer, date string, sign bool) error {
 	}
 	b.WriteString("\n  }")
 	out := reviewBlock.ReplaceAllLiteral(raw, []byte(b.String()))
-	return os.WriteFile(path, out, 0o644)
+	if err := clinical.CheckReview(out); err != nil {
+		return err
+	}
+	if err := d.preserve(file, evidence, raw, out, inventory.Digest); err != nil {
+		return err
+	}
+	return replaceContent(path, raw, out)
 }

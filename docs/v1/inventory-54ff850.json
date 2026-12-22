@@ -1,0 +1,164 @@
+{
+  "revision": "54ff850cf4e34d7fcd539b1bfb57b3b8746466cf",
+  "scope": "synthetic engineering only",
+  "date": "2026-12-21",
+  "host": "darwin/arm64",
+  "signature": "ad hoc Mac only",
+  "artifacts": [
+    {
+      "file": "amd64/LICENSE",
+      "bytes": 4456,
+      "sha256": "e3b76bcca91ed6d7188d2004cb55c8400de6b4fd346e65f324ecaf4f39400eb6"
+    },
+    {
+      "file": "amd64/THIRD_PARTY_NOTICES.md",
+      "bytes": 5146,
+      "sha256": "fd6f2839a5c7e951f8cc81d247518b3f7e0c3bd39da114c1d7b6b7860028a355"
+    },
+    {
+      "file": "amd64/app.spdx.json",
+      "bytes": 2935844,
+      "sha256": "6dbdb6b73439481a41c56da82f2e461e7fd1a1271cb7ee834d49d8df008e2d9c"
+    },
+    {
+      "file": "amd64/app.tar",
+      "bytes": 80713728,
+      "sha256": "a242efb3eb8631dd9fce265df13fa355954b39b05dcbf60122fef894273b4177"
+    },
+    {
+      "file": "amd64/manifest.json",
+      "bytes": 740,
+      "sha256": "7076d66eaf96a6f218ef797f8d4517f3145981d465e7361ebb6fa3851be2d7b8"
+    },
+    {
+      "file": "amd64/use-notice.md",
+      "bytes": 4401,
+      "sha256": "e29e3047f2abc0c6e974e5b51db7a08fd2c1c3ba8b9f30b794b7e508b18af572"
+    },
+    {
+      "file": "arm64/LICENSE",
+      "bytes": 4456,
+      "sha256": "e3b76bcca91ed6d7188d2004cb55c8400de6b4fd346e65f324ecaf4f39400eb6"
+    },
+    {
+      "file": "arm64/THIRD_PARTY_NOTICES.md",
+      "bytes": 5146,
+      "sha256": "fd6f2839a5c7e951f8cc81d247518b3f7e0c3bd39da114c1d7b6b7860028a355"
+    },
+    {
+      "file": "arm64/app.spdx.json",
+      "bytes": 2935697,
+      "sha256": "ab142ccc3d3d379cb42548ae8b6ff847b2b7b82831286774fb31b980d339cd5d"
+    },
+    {
+      "file": "arm64/app.tar",
+      "bytes": 79538688,
+      "sha256": "b12d478a4719f5c3d8ea41932310bd26b1728f4cc603970435870919d3ad5666"
+    },
+    {
+      "file": "arm64/manifest.json",
+      "bytes": 740,
+      "sha256": "abbb8ec7194b195ee4a7d4a6a40fbab5c840d14b4b16f8a4d9f5a4fcc6891bcd"
+    },
+    {
+      "file": "arm64/use-notice.md",
+      "bytes": 4401,
+      "sha256": "e29e3047f2abc0c6e974e5b51db7a08fd2c1c3ba8b9f30b794b7e508b18af572"
+    },
+    {
+      "file": "components/components.json",
+      "bytes": 2830,
+      "sha256": "5537b93661e41c03e71089878dad9b4f3e3cdab1149d3013d176faed6a888c6f"
+    },
+    {
+      "file": "components/darwin-arm64/healthctl",
+      "bytes": 15724706,
+      "sha256": "16d94e7a5206ac43d1ca92b807d2fef5ca5ddd1e561ccf65af59e6d3d42b9335"
+    },
+    {
+      "file": "components/darwin-arm64/healthctl-archive",
+      "bytes": 1875682,
+      "sha256": "02dccf1cc08bcdb9fe72d0fdca26d3a40a408f884208ec85ff1d552165f63b5d"
+    },
+    {
+      "file": "components/darwin-arm64/healthctl-bundle",
+      "bytes": 2772562,
+      "sha256": "60c55aad86845b343db9a9d40bc32b50a56853eed157be1c9f30174fb158102b"
+    },
+    {
+      "file": "components/darwin-arm64/healthctl-local",
+      "bytes": 6272610,
+      "sha256": "2b22e0dd41c29b0f673bc446f29b6eb9e0b6203558321ffe674df36c8b7a3500"
+    },
+    {
+      "file": "components/linux-amd64/healthctl",
+      "bytes": 16560290,
+      "sha256": "606e4d2342fc8086e04ca2b00743bdb0c641446d3e85d82ce492749c12cd9b00"
+    },
+    {
+      "file": "components/linux-amd64/healthctl-archive",
+      "bytes": 1863842,
+      "sha256": "4d3b99ab69d2bbef991aa49486a7c9f96d9cc9b4b37a3104e021cdedd11ca160"
+    },
+    {
+      "file": "components/linux-amd64/healthctl-bundle",
+      "bytes": 2924706,
+      "sha256": "ddb2a3300ae1d3341ff376ebd2674b3980750c8d17ca9d1f05516a9e6ce23495"
+    },
+    {
+      "file": "components/linux-amd64/healthctl-local",
+      "bytes": 6635682,
+      "sha256": "97a76cdc58d02212cb49fe41ff6304ad28a2a05bc94ff08a6c1650f6f877a77c"
+    },
+    {
+      "file": "components/linux-arm64/healthctl",
+      "bytes": 15335586,
+      "sha256": "ddc1298f864c0eb4964e431b80e821438529bc75b842d64188efb01482ce6eaf"
+    },
+    {
+      "file": "components/linux-arm64/healthctl-archive",
+      "bytes": 1769634,
+      "sha256": "9a586ff769795ab6d81abfd95df3d484c67e6a2adb2601b549da614564a45d00"
+    },
+    {
+      "file": "components/linux-arm64/healthctl-bundle",
+      "bytes": 2818210,
+      "sha256": "9301efd3397df332d2183adfe0c54ac3cb2681ef343e0d45f16749e1ffc70e40"
+    },
+    {
+      "file": "components/linux-arm64/healthctl-local",
+      "bytes": 6160546,
+      "sha256": "5ec0f8e224c33f2f097207828da7e5caf57c986d0620ecbad5451215daf171e5"
+    },
+    {
+      "file": "components/windows-amd64/healthctl-archive.exe",
+      "bytes": 1942528,
+      "sha256": "ea12b4354042549b672b072c2988b1678edb8aff8147c0505cf4e66d2c53e8b5"
+    },
+    {
+      "file": "components/windows-amd64/healthctl-bundle.exe",
+      "bytes": 3046912,
+      "sha256": "c103d14964cbc5dcaa228fd8da6fb9ce7bcbfc52e74d2c76943c082396a3e3b0"
+    },
+    {
+      "file": "components/windows-amd64/healthctl-local.exe",
+      "bytes": 6855680,
+      "sha256": "a1c28eb66335e8f509a563d771a60410c6a734f1162df5f9b8a7c40523c793d2"
+    },
+    {
+      "file": "components/windows-amd64/healthctl.exe",
+      "bytes": 16995840,
+      "sha256": "93a2e2707f2abe2e7e5e8deeb5d2b4a7cf07d93f6dab5bab1e977f77852b3082"
+    },
+    {
+      "file": "healthctl-arm64-model-free.dmg",
+      "bytes": 1831190,
+      "sha256": "90112aaeb0daf1d2dee2a0937721f38b62b345187f45077c7cdbdba6a7e0e070"
+    },
+    {
+      "file": "healthctl-arm64-native-preview.dmg",
+      "bytes": 20885923,
+      "sha256": "887e22010e10feb59880e0d17c9fbf744c1d09c9197c394165ba3ac7b6f5eed8"
+    }
+  ]
+}

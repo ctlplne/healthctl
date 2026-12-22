@@ -90,15 +90,24 @@ func lookupConcept(concept string) (conceptTerm, bool) {
 		words = words[1:]
 	}
 	core := strings.Join(words, " ")
-	for _, t := range vocabulary {
-		for _, n := range t.names() {
-			if core == strings.Join(strings.Fields(nonWord.ReplaceAllString(strings.ToLower(n), " ")), " ") {
-				return t, true
+	term, ok := conceptIndex[core]
+	return term, ok
+}
+
+// Normalize only immutable vocabulary strings once. Keep the original
+// first-match rule for shared aliases. No user text enters the index.
+var conceptIndex = func() map[string]conceptTerm {
+	result := map[string]conceptTerm{}
+	for _, term := range vocabulary {
+		for _, name := range term.names() {
+			key := strings.Join(strings.Fields(nonWord.ReplaceAllString(strings.ToLower(name), " ")), " ")
+			if _, ok := result[key]; !ok {
+				result[key] = term
 			}
 		}
 	}
-	return conceptTerm{}, false
-}
+	return result
+}()
 
 // sameConcept compares two findings by vocabulary term when both have one.
 func sameConcept(a, b string) bool {

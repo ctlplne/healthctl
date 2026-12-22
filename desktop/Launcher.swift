@@ -2,7 +2,8 @@ import AppKit
 import UniformTypeIdentifiers
 
 final class Launcher: NSObject, NSApplicationDelegate {
-    private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 540, height: 450),
+    private let native = Bundle.main.url(forResource: "healthctl-local", withExtension: nil) != nil
+    private let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 638),
                                   styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
     private let status = NSTextField(wrappingLabelWithString: "Your workspace runs on this Mac using Docker Desktop.")
     private let stack = NSStackView()
@@ -10,12 +11,15 @@ final class Launcher: NSObject, NSApplicationDelegate {
     private var working = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if native {
+            status.stringValue = "Native preview · fictional use only. The app and PostgreSQL run on this Mac. Keep 1 GiB free for setup. PDF and English print readers included. No local speech."
+        }
         window.title = "healthctl · a ctlplne studio product"
         let heading = NSTextField(labelWithString: "healthctl")
         heading.font = NSFont.systemFont(ofSize: 29, weight: .semibold)
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = 12
+        stack.spacing = 9
         stack.addArrangedSubview(heading)
         guard let url = Bundle.main.url(forResource: "preview", withExtension: "txt"),
               let preview = try? String(contentsOf: url, encoding: .utf8) else {
@@ -26,13 +30,15 @@ final class Launcher: NSObject, NSApplicationDelegate {
             return
         }
         stack.addArrangedSubview(NSTextField(wrappingLabelWithString: preview.trimmingCharacters(in: .whitespacesAndNewlines)))
-        for (label, action) in [("Open journal or try the demo", #selector(openJournal)), ("Connect a model", #selector(settings)),
-                                ("Set or clear an OpenAI API key…", #selector(platformKey)), ("Back up workspace…", #selector(backup)), ("Restore a backup into a new workspace…", #selector(restore)),
-                                ("Reset owner password…", #selector(resetPassword)),
+        for (label, action) in [("Check this Mac before setup", #selector(preflight)), ("Open journal or try the demo", #selector(openJournal)), ("Connect a model", #selector(settings)),
+                                ("Set or clear an OpenAI API key…", #selector(platformKey)), ("Back up workspace…", #selector(backup)), (native ? "Check or restore a backup…" : "Restore a backup into a new workspace…", #selector(restore)),
+                                ("Update workspace…", #selector(updateWorkspace)), ("Reset owner password…", #selector(resetPassword)),
                                 ("Stop the workspace", #selector(stop)), ("Save logs…", #selector(logs)),
                                 ("Delete this workspace…", #selector(deleteWorkspace)), ("Remove all healthctl data…", #selector(uninstall)),
                                 ("Get Docker Desktop", #selector(dockerLink))] {
-            let button = NSButton(title: label, target: self, action: action)
+            if !native && (action == #selector(preflight) || action == #selector(updateWorkspace)) { continue }
+            if native && action == #selector(dockerLink) { continue }
+            let button = NSButton(title: native && label == "Save logs…" ? "Save diagnostics…" : label, target: self, action: action)
             buttons.append(button)
             stack.addArrangedSubview(button)
         }
@@ -58,6 +64,7 @@ final class Launcher: NSObject, NSApplicationDelegate {
         }
         return "Starting the local workspace…"
     }
+    @objc private func preflight() { run(["preflight"], message: "Checking local files, storage and ports…") }
     @objc private func openJournal() { run(["start"], message: startupMessage) }
     @objc private func settings() { run(["start"], message: startupMessage, settings: true) }
     @objc private func stop() { run(["stop"], message: "Stopping the local workspace…") }
@@ -81,6 +88,11 @@ final class Launcher: NSObject, NSApplicationDelegate {
         run(["delete"], message: "Deleting the workspace…")
     }
     @objc private func uninstall() {
+        if native {
+            guard confirm("Delete every native preview workspace?", "Back up anything you need first. This removes the active workspace and earlier native copies. Your Docker installation stays separate.", "Remove native workspaces") else { return }
+            run(["uninstall"], message: "Removing native preview workspaces…")
+            return
+        }
         guard confirm("Remove all healthctl data from this Mac?", "Every workspace, its records and the app's Docker images are deleted and can't be recovered. Back up anything you need first. Afterwards you can move healthctl to the Trash.", "Remove everything") else { return }
         run(["uninstall"], message: "Removing healthctl's workspaces and images…")
     }
@@ -154,33 +166,69 @@ final class Launcher: NSObject, NSApplicationDelegate {
         guard panel.runModal() == .OK, let path = panel.url?.path, let pass = passphrase(creating: true) else { return }
         run(["backup",path], message: "Encrypting your backup…", pass: pass)
     }
+    @objc private func updateWorkspace() {
+        guard confirm("Move the journal to this build?", "Use only a verified replacement. Keep the original closed. Check the backup before any rollback. Close all journal tabs first. Choose a new encrypted backup outside the workspace. The app will stop the old service and restore a separate copy. Review access and deletions before resuming. Sign in again and reconnect model accounts if needed.", "Choose backup location") else { return }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "healthctl-before-update-\(Int(Date().timeIntervalSince1970)).healthctl"
+        guard panel.runModal() == .OK, let path = panel.url?.path, let pass = passphrase(creating: true) else { return }
+        run(["update",path], message: "Saving the original and preparing a separate workspace…", pass: pass)
+    }
     @objc private func restore() {
+        var checkOnly = false
+        if native {
+            let choice = NSAlert()
+            choice.messageText = "How do you want to use this backup?"
+            choice.informativeText = "Before going back to an older app, check the exact backup. Earlier programs can reopen child or pregnancy assessments. A check uses a temporary database and leaves your journal selected. Restore opens a separate workspace in this build."
+            choice.addButton(withTitle: "Check before rollback")
+            choice.addButton(withTitle: "Cancel")
+            choice.addButton(withTitle: "Restore a copy")
+            switch choice.runModal() {
+            case .alertFirstButtonReturn: checkOnly = true
+            case .alertThirdButtonReturn: break
+            default: return
+            }
+        }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let path = panel.url?.path, let pass = passphrase(creating: false) else { return }
-        run(["restore",path], message: "Verifying and restoring a separate workspace…", pass: pass)
+        if checkOnly {
+            run(["check-rollback",path], message: "Checking the backup in a temporary workspace…", pass: pass)
+        } else {
+            run(["restore",path], message: "Verifying and restoring a separate workspace…", pass: pass)
+        }
     }
     private func run(_ args: [String], message: String, pass: String = "", settings: Bool = false) {
         guard !working else { return }
         working = true
         status.stringValue = message
+        let started = ProcessInfo.processInfo.systemUptime
+        let progress = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            let seconds = Int(ProcessInfo.processInfo.systemUptime - started)
+            self?.status.stringValue = message + " · " + String(seconds) + " s"
+        }
         buttons.forEach { $0.isEnabled = false }
-        let executable = Bundle.main.resourceURL!.appendingPathComponent("manage.sh")
+        let executable = Bundle.main.resourceURL!.appendingPathComponent(native ? "healthctl-local" : "manage.sh")
         DispatchQueue.global(qos: .userInitiated).async {
             let task = Process(), input = Pipe(), output = Pipe(), diagnostics = Pipe()
             task.executableURL = executable
             task.arguments = args
+            if self.native {
+                var env = ProcessInfo.processInfo.environment
+                env.removeValue(forKey: "HEALTHCTL_DESKTOP_STATE")
+                task.environment = env
+            }
             task.standardInput = input
             task.standardOutput = output
             task.standardError = diagnostics
             var result = "The desktop operation could not start."
             var address: URL?
+            var report: String?
             do {
                 try task.run()
                 input.fileHandleForWriting.write(Data((pass + "\n").utf8))
                 input.fileHandleForWriting.closeFile()
-                // The helper's standard output is limited to a local URL. Drain
+                // The helper returns a local URL or a short setup summary. Drain
                 // Docker progress as it arrives to avoid blocking on a full pipe.
                 let log = diagnostics.fileHandleForReading.readDataToEndOfFile()
                 let data = output.fileHandleForReading.readDataToEndOfFile()
@@ -188,25 +236,36 @@ final class Launcher: NSObject, NSApplicationDelegate {
                 if task.terminationStatus == 0 {
                     switch args[0] {
                     case "backup": result = "Encrypted backup saved."
+                    case "update": result = "Updated a separate copy. Review access and deletions before continuing. Check the backup before any rollback."
                     case "stop": result = "Workspace stopped. Your history is kept."
                     case "logs": result = "Logs saved."
                     case "delete": result = "Workspace deleted. Opening the journal creates a new, empty one."
-                    case "uninstall": result = "healthctl's workspaces and images were removed. You can now move the app to the Trash."
+                    case "uninstall": result = "Workspace removal complete. You can now move the app to the Trash."
                     case "reset-password": result = "Password reset. Sign in with the new password, and connect ChatGPT again if you used it."
                     default: result = "Local workspace ready."
                     }
                     let line = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-                    if let url = URL(string: line + (settings ? "?desktop=settings" : "")), url.host == "127.0.0.1", url.scheme == "http" { address = url }
+                    if args[0] == "preflight" || args[0] == "check-rollback" {
+                        report = line
+                        result = "Check complete. Active workspace unchanged."
+                    } else if let url = URL(string: line + (settings ? "?desktop=settings" : "")), url.host == "127.0.0.1", url.scheme == "http" { address = url }
                 } else {
                     let lines = String(decoding: log, as: UTF8.self).split(separator: "\n")
-                    result = String(lines.last?.prefix(240) ?? "Operation failed. Check Docker Desktop and try again.")
+                    result = String(lines.last?.prefix(240) ?? "Operation failed. Check storage and service availability.")
                 }
             } catch {}
-            let notice = result, destination = address
+            let notice = result, destination = address, checked = report
             DispatchQueue.main.async {
+                progress.invalidate()
                 self.working = false
                 self.status.stringValue = notice
                 self.buttons.forEach { $0.isEnabled = true }
+                if let text = checked {
+                    let info = NSAlert()
+                    info.messageText = "Native preview on this Mac"
+                    info.informativeText = ProcessInfo.processInfo.operatingSystemVersionString + "\n" + text
+                    info.runModal()
+                }
                 if let url = destination { NSWorkspace.shared.open(url) }
             }
         }

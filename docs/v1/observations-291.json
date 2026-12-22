@@ -1,0 +1,410 @@
+{
+  "format": "healthctl/disconnected-samples-1",
+  "synthetic": true,
+  "modelTrials": 0,
+  "imageIDs": {
+    "observedBrowser": "sha256:b7d13de8b9f7c9532010604ac1ff4362945111a5fa31d93a3cb62ca0bc69ac14",
+    "observedDatabase": "sha256:b8c67526571efe0879173ff2641bbac90a02193236d9a114030a5d84433d1eb2",
+    "observedApp": "sha256:02d5b0b90a8009a88a8f368222fe6c841989812050414de0f2f45cc38cca2d74",
+    "browserBase": "sha256:3426effa12221a4b166217dc1af6b5f094d4c49030cada349aa7e51c675ffbe5"
+  },
+  "samples": {
+    "chromium": {
+      "version": "140.0.7339.186",
+      "logSHA256": "de263d80f819c5c92076c17449d2d3fc53d1a8730fa74db5d40377ce3e0337ee",
+      "browser": {
+        "source/journeys": {
+          "sockets": 3792,
+          "application": 157,
+          "unix": 18,
+          "kernel": 6,
+          "connected": 200341,
+          "otherPeer": 3606,
+          "batch": 0,
+          "unknown": 7,
+          "targets": {
+            "resolverMatches": 3480,
+            "probeMatches": 126,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 3606
+          }
+        },
+        "source/source": {
+          "sockets": 152,
+          "application": 5,
+          "unix": 7,
+          "kernel": 2,
+          "connected": 7427,
+          "otherPeer": 136,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 132,
+            "probeMatches": 4,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 136
+          }
+        },
+        "source/restart": {
+          "sockets": 91,
+          "application": 5,
+          "unix": 7,
+          "kernel": 2,
+          "connected": 4479,
+          "otherPeer": 75,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 72,
+            "probeMatches": 3,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 75
+          }
+        },
+        "restore/restore": {
+          "sockets": 92,
+          "application": 6,
+          "unix": 7,
+          "kernel": 2,
+          "connected": 4440,
+          "otherPeer": 75,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 72,
+            "probeMatches": 3,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 75
+          }
+        },
+        "restore/restart": {
+          "sockets": 80,
+          "application": 6,
+          "unix": 7,
+          "kernel": 2,
+          "connected": 4484,
+          "otherPeer": 63,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 60,
+            "probeMatches": 3,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 63
+          }
+        },
+        "printed/printed": {
+          "sockets": 118,
+          "application": 5,
+          "unix": 7,
+          "kernel": 2,
+          "connected": 3198,
+          "otherPeer": 101,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 96,
+            "probeMatches": 5,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 101
+          }
+        }
+      },
+      "localSamples": {
+        "source/source": {
+          "appLoopbackDatabase": 12,
+          "databaseSockets": 5
+        },
+        "source/restart": {
+          "appLoopbackDatabase": 6,
+          "databaseSockets": 5
+        },
+        "restore/restore": {
+          "appLoopbackDatabase": 5,
+          "databaseSockets": 5
+        },
+        "restore/restart": {
+          "appLoopbackDatabase": 5,
+          "databaseSockets": 5
+        },
+        "printed/printed": {
+          "appLoopbackDatabase": 6,
+          "databaseSockets": 5
+        }
+      },
+      "failed": [
+        "source/journeys",
+        "source/source",
+        "source/restart",
+        "restore/restore",
+        "restore/restart",
+        "printed/printed"
+      ],
+      "totals": {
+        "otherPeer": 4056,
+        "unknown": 7,
+        "batch": 0
+      }
+    },
+    "webkit": {
+      "version": "26.0",
+      "logSHA256": "43519b64fb065a02d5bafe987e14001b9b6a9fa91d4c9f1ba1a6a72772609899",
+      "browser": {
+        "source/source": {
+          "sockets": 134,
+          "application": 19,
+          "unix": 107,
+          "kernel": 0,
+          "connected": 4712,
+          "otherPeer": 0,
+          "batch": 0,
+          "unknown": 0
+        },
+        "source/restart": {
+          "sockets": 122,
+          "application": 7,
+          "unix": 107,
+          "kernel": 0,
+          "connected": 2144,
+          "otherPeer": 0,
+          "batch": 0,
+          "unknown": 0
+        },
+        "restore/restore": {
+          "sockets": 122,
+          "application": 7,
+          "unix": 107,
+          "kernel": 0,
+          "connected": 2160,
+          "otherPeer": 0,
+          "batch": 0,
+          "unknown": 0
+        },
+        "restore/restart": {
+          "sockets": 122,
+          "application": 7,
+          "unix": 107,
+          "kernel": 0,
+          "connected": 2115,
+          "otherPeer": 0,
+          "batch": 0,
+          "unknown": 0
+        },
+        "printed/printed": {
+          "sockets": 120,
+          "application": 5,
+          "unix": 107,
+          "kernel": 0,
+          "connected": 1502,
+          "otherPeer": 0,
+          "batch": 0,
+          "unknown": 0
+        }
+      },
+      "localSamples": {
+        "source/source": {
+          "appLoopbackDatabase": 84,
+          "databaseSockets": 5
+        },
+        "source/restart": {
+          "appLoopbackDatabase": 6,
+          "databaseSockets": 5
+        },
+        "restore/restore": {
+          "appLoopbackDatabase": 5,
+          "databaseSockets": 5
+        },
+        "restore/restart": {
+          "appLoopbackDatabase": 6,
+          "databaseSockets": 5
+        },
+        "printed/printed": {
+          "appLoopbackDatabase": 5,
+          "databaseSockets": 5
+        }
+      },
+      "failed": [],
+      "totals": {
+        "otherPeer": 0,
+        "unknown": 0,
+        "batch": 0
+      }
+    },
+    "firefox": {
+      "version": "141.0",
+      "logSHA256": "c17b91fcbf76d7120d7e827ccf0ea15a5c64cdf0b2a29e85b1d53ba704f6dd09",
+      "browser": {
+        "source/source": {
+          "sockets": 84,
+          "application": 3,
+          "unix": 76,
+          "kernel": 7,
+          "connected": 12779,
+          "otherPeer": 4,
+          "batch": 0,
+          "unknown": 1,
+          "targets": {
+            "resolverMatches": 4,
+            "probeMatches": 0,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 4
+          }
+        },
+        "source/restart": {
+          "sockets": 86,
+          "application": 5,
+          "unix": 76,
+          "kernel": 7,
+          "connected": 7802,
+          "otherPeer": 4,
+          "batch": 0,
+          "unknown": 1,
+          "targets": {
+            "resolverMatches": 4,
+            "probeMatches": 0,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 4
+          }
+        },
+        "restore/restore": {
+          "sockets": 85,
+          "application": 4,
+          "unix": 76,
+          "kernel": 7,
+          "connected": 7951,
+          "otherPeer": 4,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 4,
+            "probeMatches": 0,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 4
+          }
+        },
+        "restore/restart": {
+          "sockets": 85,
+          "application": 4,
+          "unix": 76,
+          "kernel": 7,
+          "connected": 8184,
+          "otherPeer": 4,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 4,
+            "probeMatches": 0,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 4
+          }
+        },
+        "printed/printed": {
+          "sockets": 83,
+          "application": 4,
+          "unix": 74,
+          "kernel": 7,
+          "connected": 6930,
+          "otherPeer": 4,
+          "batch": 0,
+          "unknown": 0,
+          "targets": {
+            "resolverMatches": 4,
+            "probeMatches": 0,
+            "loopbackVfour": 0,
+            "loopbackVsix": 0,
+            "anyVfour": 0,
+            "anyVsix": 0,
+            "database": 0,
+            "localDns": 0,
+            "unreachable": 4
+          }
+        }
+      },
+      "localSamples": {
+        "source/source": {
+          "appLoopbackDatabase": 85,
+          "databaseSockets": 5
+        },
+        "source/restart": {
+          "appLoopbackDatabase": 6,
+          "databaseSockets": 5
+        },
+        "restore/restore": {
+          "appLoopbackDatabase": 3,
+          "databaseSockets": 5
+        },
+        "restore/restart": {
+          "appLoopbackDatabase": 4,
+          "databaseSockets": 5
+        },
+        "printed/printed": {
+          "appLoopbackDatabase": 5,
+          "databaseSockets": 5
+        }
+      },
+      "failed": [
+        "source/source",
+        "source/restart",
+        "restore/restore",
+        "restore/restart",
+        "printed/printed"
+      ],
+      "totals": {
+        "otherPeer": 20,
+        "unknown": 2,
+        "batch": 0
+      }
+    }
+  },
+  "failed": true
+}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"net"
@@ -17,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ctlplne/healthctl/internal/buildinfo"
 	"github.com/ctlplne/healthctl/internal/clinical"
 	"github.com/ctlplne/healthctl/internal/ehr"
 	"github.com/ctlplne/healthctl/internal/provider"
@@ -32,14 +34,12 @@ func env(k, fallback string) string {
 	return fallback
 }
 func main() {
-	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {
-		client := &http.Client{Timeout: 2 * time.Second}
-		resp, err := client.Get(healthURL(env("CLINICAL_LISTEN", "127.0.0.1:8437")))
-		if err != nil {
-			os.Exit(1)
-		}
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
+	if len(os.Args) == 2 && os.Args[1] == "version" {
+		fmt.Println(buildinfo.AppVersion())
+		return
+	}
+	if len(os.Args) == 2 && (os.Args[1] == "healthcheck" || os.Args[1] == "livecheck") {
+		if !healthcheck(os.Args[1] == "livecheck") {
 			os.Exit(1)
 		}
 		return
@@ -47,6 +47,12 @@ func main() {
 	logger := log.New(os.Stderr, "healthctl ", log.LstdFlags|log.LUTC)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if len(os.Args) == 2 && os.Args[1] == "hospital-entrance" {
+		if err := serveEntrance(ctx); err != nil {
+			logger.Fatal("hospital HTTPS entry unavailable")
+		}
+		return
+	}
 	// Secrets can arrive as files (Compose secrets) instead of environment
 	// variables, so they don't appear in the container's configuration.
 	// An explicitly set variable wins, so maintenance runs keep working.
@@ -61,15 +67,32 @@ func main() {
 	if err != nil || len(key) != 32 {
 		logger.Fatal("invalid installation data key")
 	}
+	if len(os.Args) == 2 && os.Args[1] == "check-rollback-scope" {
+		scan, cancel := context.WithTimeout(ctx, 15*time.Minute)
+		defer cancel()
+		if store.CheckRollbackScope(scan, os.Getenv("DATABASE_URL"), key) != nil {
+			logger.Fatal("cannot clear specialist history check, keep access closed and use isolated forward recovery")
+		}
+		fmt.Println("rollback-scope-v1-ok")
+		return
+	}
 	open, cancel := context.WithTimeout(ctx, 20*time.Second)
 	db, err := store.Open(open, os.Getenv("DATABASE_URL"), key)
 	cancel()
+	if err == store.ErrIncompatibleSchema {
+		logger.Fatal("incompatible database history, use the matching verified build or recover an intact snapshot in isolation")
+	}
 	if err != nil {
 		logger.Fatal("database initialization or installation key verification failed")
 	}
 	defer db.DB.Close()
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
+		case "prepare-restore":
+			if err = db.MarkRestore(ctx); err != nil {
+				logger.Fatal("stop every replica and verify the restored database before preparing recovery")
+			}
+			return
 		case "check-key":
 			return
 		case "recover-owner", "rotate-key":
@@ -101,6 +124,10 @@ func main() {
 		logger.Fatal("cannot start during maintenance")
 	}
 	defer runtimeLock.Close()
+	review, err := db.CheckRestore(ctx)
+	if err != nil {
+		logger.Fatal("could not verify installation recovery state")
+	}
 	if err = db.RecoverPending(ctx); err != nil {
 		logger.Fatal("encounter recovery failed")
 	}
@@ -134,10 +161,14 @@ func main() {
 	}
 	models := provider.New()
 	var plan *server.ChatGPTIntegration
-	if origin == "" && !secure {
+	routingMode, routeFile := os.Getenv("HEALTHCTL_ROUTING_MODE"), os.Getenv("HEALTHCTL_ROUTING_FILE")
+	digest, region := os.Getenv("HEALTHCTL_ROUTING_SHA256"), os.Getenv("HEALTHCTL_ROUTING_REGION")
+	if origin == "" && !secure && routingMode == "" && routeFile == "" && digest == "" && region == "" {
 		plan = server.NewChatGPTIntegration(db)
 		models = provider.NewWithChatGPT(plan.Token)
 	}
+	models.ConfigureRequestLimits(db.ReserveModelRequest)
+	models.ConfigureRouting(routingMode, routeFile, digest, region)
 	if err := server.ValidateRegion(os.Getenv("CLINICAL_EMERGENCY_CONTACT"), os.Getenv("CLINICAL_CARE_DESTINATION")); err != nil {
 		logger.Fatal(err)
 	}
@@ -148,8 +179,24 @@ func main() {
 			logger.Fatal("CLINICAL_PATIENT_RETENTION_DAYS must be a whole number of days, or empty to keep records")
 		}
 	}
-	app := &server.Server{Lifetime: ctx, Store: db, Models: models, ChatGPT: plan, EHR: portal, Name: env("CLINICAL_DISPLAY_NAME", "healthctl"), Emergency: os.Getenv("CLINICAL_EMERGENCY_CONTACT"), ClinicMode: os.Getenv("CLINICAL_CLINIC_MODE") == "on", ClinicName: strings.TrimSpace(os.Getenv("CLINICAL_CLINIC_NAME")), ClinicContact: strings.TrimSpace(os.Getenv("CLINICAL_CLINIC_CONTACT")), RetentionDays: retention, Scope: clinical.ScopeSettings{Children: os.Getenv("CLINICAL_SCOPE_CHILDREN") == "on", Pregnancy: os.Getenv("CLINICAL_SCOPE_PREGNANCY") == "on"}, Locale: locale.String(), Units: units, CareDestination: os.Getenv("CLINICAL_CARE_DESTINATION"), Assets: env("CLINICAL_ASSETS", "web/dist"), PublicOrigin: origin, Secure: secure, Logger: logger}
-	httpd := &http.Server{Addr: env("CLINICAL_LISTEN", "127.0.0.1:8437"), Handler: app.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: provider.PlanClinicalDeadline + 30*time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 16384}
+	app := &server.Server{DesktopArchive: os.Getenv("HEALTHCTL_DESKTOP_CONTROL") != "" || os.Getenv("HEALTHCTL_DESKTOP_ARCHIVE") == "manual-v1", Lifetime: ctx, Store: db, Models: models, ChatGPT: plan, EHR: portal, Name: env("CLINICAL_DISPLAY_NAME", "healthctl"), Emergency: os.Getenv("CLINICAL_EMERGENCY_CONTACT"), ClinicMode: os.Getenv("CLINICAL_CLINIC_MODE") == "on", ClinicName: strings.TrimSpace(os.Getenv("CLINICAL_CLINIC_NAME")), ClinicContact: strings.TrimSpace(os.Getenv("CLINICAL_CLINIC_CONTACT")), RetentionDays: retention, Scope: clinical.ScopeSettings{Children: os.Getenv("CLINICAL_SCOPE_CHILDREN") == "on", Pregnancy: os.Getenv("CLINICAL_SCOPE_PREGNANCY") == "on"}, Locale: locale.String(), Units: units, CareDestination: os.Getenv("CLINICAL_CARE_DESTINATION"), Assets: env("CLINICAL_ASSETS", "web/dist"), PublicOrigin: origin, Secure: secure, Logger: logger}
+	app.ReviewPending.Store(review)
+	if err = app.ConfigureIdentity(os.Getenv("HEALTHCTL_IDENTITY_FILE")); err != nil {
+		logger.Fatal("identity configuration invalid. Check the mounted settings and HTTPS clinic origin.")
+	}
+	cfg, err := siteTLS(true)
+	if err != nil {
+		logger.Fatal(badTLS)
+	}
+	cleanup, err := setupFile(ctx, app, logger)
+	if err != nil {
+		logger.Fatal("cannot prepare a private setup code. Check the secret file or temporary directory.")
+	}
+	defer cleanup()
+	if cfg != nil {
+		app.CertificateExpiry = cfg.Certificates[0].Leaf.NotAfter
+	}
+	httpd := &http.Server{TLSConfig: cfg, Addr: env("CLINICAL_LISTEN", "127.0.0.1:8437"), Handler: app.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: provider.PlanClinicalDeadline + 30*time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 16384}
 	go func() {
 		<-ctx.Done()
 		deadline, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -157,12 +204,14 @@ func main() {
 		httpd.Shutdown(deadline)
 	}()
 	// Patient records past the retention period are removed at startup and
-	// then hourly. With no period set this does nothing.
+	// then hourly. Closed request metadata expires independently after 30 days.
 	go func() {
 		tick := time.NewTicker(time.Hour)
 		defer tick.Stop()
 		for {
-			if n, err := app.SweepRetention(ctx); err != nil {
+			if app.ReviewPending.Load() {
+				logger.Print("event=restore_review_pending")
+			} else if n, err := app.SweepRetention(ctx); err != nil {
 				logger.Print("event=retention_sweep_failed")
 			} else if n > 0 {
 				logger.Printf("event=retention_sweep removed=%d", n)
@@ -175,7 +224,14 @@ func main() {
 		}
 	}()
 	logger.Print("event=server_ready")
-	if err = httpd.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	if folder := os.Getenv("HEALTHCTL_DESKTOP_CONTROL"); folder != "" {
+		err = desktopServe(ctx, stop, httpd, folder)
+	} else if cfg == nil {
+		err = httpd.ListenAndServe()
+	} else {
+		err = httpd.ListenAndServeTLS("", "")
+	}
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		logger.Fatal("server stopped unexpectedly")
 	}
 }
