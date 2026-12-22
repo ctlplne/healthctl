@@ -2,6 +2,8 @@
 
 ## 1.0 implementation · 2026-12-22
 
+M1–3 · [Clinical fixes and education](docs/v1/runs.md#clinical-batch-after-5871218) · [matrix 142](docs/v1/matrix.md). Clinical-v12, validator-8 and development-10 preserve symptom triggers and cover additional warning expressions. On development examples, 22/595 external omissions remain, down from 26. The offline library grew from 8 to 33 passages. No clinical approval. Keep the beta hold.
+
 M1, M4–7 · [Shared-device return and intake replay](docs/decisions/0020-visit-return.md) · [matrix revision 141](docs/v1/matrix.md). J55–56 reproduced and corrected misleading intake success, changed destinations and return with a session still active. Next focus on extraction and expanded educational coverage. The maintainer authorized batched source pushes to main, continued included-only synthetic calls within the plan cap, local kind and public reference review. Use stand-ins for unavailable sites. Defer recruitment, physical phone, independent clinical decisions, local inference and distribution.
 
 **1.0 on hold.** [D1–D8 and the decisions still needed](docs/v1/decision.md#decisions-against-the-definition-of-done) · [matrix revision 140](docs/v1/matrix.md). [P108–109, R150, W44 and H129](docs/v1/runs.md) verified both lab starts, the 35-file inventory, 164 migration checkpoints, two print-reader runs, the rendered single-host workloads, 75 database tests plus photo lifecycle, 100 browser checks, 12 spoken labels and 27 printed pages. [Start the fictional labs](docs/v1/decision.md#start-from-a-private-checkout) on application 16fa4a1. Test driver 98fba5d, practice tools c709999. Earlier log entries below describe earlier checkpoints.

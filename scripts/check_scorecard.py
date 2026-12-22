@@ -94,14 +94,28 @@ def drift(current, baseline, path="scorecard"):
     return out
 
 
+def development_10():
+    """Keep the frozen cases intact and pin the new editions independently of the run."""
+    before = Path("evaluation/release-development-9.json").read_text()
+    for old, new, expected in (
+        ('"policyVersion": "development-9"', '"policyVersion": "development-10"', 1),
+        ("419e2a30ed7f1e6600d1", "c024ca65608ff6cbcc28", 5),
+        ("nih-adult-reference/2026-11-21.2/", "nih-adult-reference/2026-12-22.1/", 4),
+    ):
+        if before.count(old) != expected:
+            raise ValueError("Unexpected frozen policy or citation inventory")
+        before = before.replace(old, new)
+    return json.loads(before)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scorecard", type=Path)
-    parser.add_argument("--baseline", type=Path, default=Path("evaluation/release-development-9.json"))
+    parser.add_argument("--baseline", type=Path, help="Override the pinned development-10 expectation")
     parser.add_argument("--drift", action="store_true", help="Also fail when any deterministic field differs from the baseline.")
     args = parser.parse_args()
     current = json.loads(args.scorecard.read_text())
-    baseline = json.loads(args.baseline.read_text())
+    baseline = json.loads(args.baseline.read_text()) if args.baseline else development_10()
     failures, known = compare(current, baseline)
     if args.drift:
         changed = drift(current, baseline)

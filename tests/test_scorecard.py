@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from check_scorecard import compare
+from check_scorecard import compare, development_10, drift
 
 
 class ScorecardGate(unittest.TestCase):
@@ -16,6 +16,17 @@ class ScorecardGate(unittest.TestCase):
         self.assertEqual(frozen["scorecard"]["policyVersion"], "development-8")
         frozen["scorecard"]["policyVersion"] = "development-9"
         self.assertEqual(versioned, frozen)
+
+    def test_development_10_changes_only_policy_and_source_editions(self):
+        previous = json.loads((ROOT / "evaluation/release-development-9.json").read_text())
+        current = development_10()
+        changes = drift(current, previous)
+        self.assertEqual(len(changes), 10)
+        self.assertEqual(current["scorecard"]["policyVersion"], "development-10")
+        self.assertEqual(current["starterCorpusVersion"], "c024ca65608ff6cbcc28")
+        self.assertTrue(all(any(key in change for key in
+                            (".policyVersion:", ".starterCorpusVersion:", ".citationAudits[")) for change in changes))
+        self.assertFalse(compare(current, previous)[0])
 
     def test_regressions_cannot_cancel_across_cases(self):
         baseline = json.loads((ROOT / "evaluation/release-fixture-results.json").read_text())

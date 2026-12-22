@@ -65,6 +65,7 @@ func Sanitize(in Input, p Proposal) (Proposal, []Rejection, error) {
 				drop("findings", i, ReasonTooMany)
 				continue
 			}
+			f = in.triggerEvidence(f)
 			if in.hidden(f.Evidence) {
 				drop("findings", i, ReasonRedacted)
 				continue

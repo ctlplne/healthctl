@@ -121,6 +121,14 @@ var negationCue = regexp.MustCompile(`(?i)\b(?:no longer|not any ?more|negative 
 // Phrases that contain a negation word but don't negate the symptom.
 var pseudoNegation = regexp.MustCompile(`(?i)\b(?:not only|not just|no change|no better|no improvement|no relief|no matter|no one|nobody|no idea|nothing helps|no reason|not that i know|not (?:too |really |entirely |completely )?(?:sure|certain)|(?:don['’]t|do not) (?:know|remember)|not (?:usually|normally))\b|\b(?:not|isn['’]t|is not|aren['’]t|wasn['’]t)\s+(?:getting|going|improving|helping|stopping|working|easing|settling|better|coming)\b|\b(?:doesn['’]t|does not|don['’]t|didn['’]t|won['’]t|hasn['’]t|haven['’]t|isn['’]t|aren['’]t)\s+(?:go(?:ne)? away|help|helped|helping|stop(?:ped)?|ease|eased|settle|settled|improve|improved|work|worked|working|matter|answering|home|like)\b|\bnever\b[^.;!?]{0,40}\b(?:before|like this|like that|this bad|so bad|this severe)\b|\b(?:not|n['’]t|never)\b[^.;!?]{0,40}\buntil\b|\b(?:can['’]t|cannot|can not|couldn['’]t|unable to)\b[^.;!?]{0,30}\bwithout\b|\bwithout\s+(?:trying|meaning to|warning|any warning|reason|any reason|explanation|cause|knowing|realizing|realising)\b|\bno\s+(?:appetite|energy|strength|sleep|motivation|interest|sense of (?:smell|taste)|taste|smell)\b|\b(?:not|n['’]t)\s+(?:\w+\s+){0,2}(?:well|properly|normally|myself|great|good)\b|\bnot\s+(?:feeling|doing|looking|sleeping|eating|breathing)\s+right\b`)
 
+// A denial of fast breathing has a different object from a report
+// that breathing stopped. Keep all other breathing alerts independent.
+var fastRate = regexp.MustCompile(`(?i)^ (?:very |really |extremely |unusually )?(?:fast|quickly|rapidly)(?:[.!]|$)`)
+
+func deniedBreathingRate(text string, start, end int) bool {
+	return strings.EqualFold(text[start:end], "not breathing") && fastRate.MatchString(text[end:])
+}
+
 var postNegation = regexp.MustCompile(`(?i)^\s*(?:[:?–—-]\s*(?:no|none|nope|negative|denied|absent)\b|(?:is |was |are |were )?(?:absent|not present|negative|denied)\b)`)
 
 var scopeTerminator = map[string]bool{"but": true, "however": true, "although": true, "though": true, "yet": true, "except": true, "whereas": true, "which": true, "who": true, "because": true, "since": true, "unless": true, "while": true, "so": true, "then": true}
@@ -300,6 +308,16 @@ func hypotheticalScopeEnd(text string, toks []token, c cueSpan, clauseEnd int) i
 	cue := strings.ToLower(text[c.start:c.end])
 	if cue != "if" && cue != "what if" {
 		return clauseEnd
+	}
+	// In a complete habitual report such as "If I run my chest
+	// hurts", the possessive starts the observation. Require the whole
+	// two-part statement so that a question or conjecture stays masked.
+	if cue == "if" && c.start == 0 {
+		for _, rule := range triggerReports {
+			if m := rule.before.FindStringSubmatchIndex(text); m != nil {
+				return m[2]
+			}
+		}
 	}
 	subjects := 0
 	for i, t := range toks {
@@ -799,7 +817,65 @@ var sourcePhrases = map[string][]string{
 	"drowsiness":         {"can't stay awake", "cannot stay awake"},
 }
 
+// A symptom with a trigger is a single report when the entire answer
+// consists of that trigger and a first-person, present-tense observation.
+// The captured predicate must be the provider's own exact span. A modifier
+// on its own can never supply the missing symptom.
+type triggerPattern struct{ before, after *regexp.Regexp }
+
+func trigger(activity, observation string) triggerPattern {
+	when := "(?:when|whenever|every time|each time)"
+	return triggerPattern{
+		regexp.MustCompile("(?i)^(?:" + when + "|if) i " + activity + ",? (" + observation + ")[.!]?$"),
+		regexp.MustCompile("(?i)^(" + observation + ") " + when + " i " + activity + "[.!]?$"),
+	}
+}
+
+var triggerReports = func() map[string]triggerPattern {
+	exercise := "(?:exercise|climb (?:the )?stairs|walk (?:fast|uphill|briskly)|run|jog|walk up (?:a hill|stairs))"
+	standing := "(?:stand(?: up)?|rise to my feet|get up)"
+	dizzy := trigger(standing+"(?: after (?:taking |starting )?my (?:new )?(?:medicine|medication|tablets?))?", "i (?:get|feel|become) dizzy")
+	return map[string]triggerPattern{
+		"exertional chest pain":                trigger(exercise, "(?:i (?:get|feel|have) chest pain|my chest hurts)"),
+		"exertional chest tightness":           trigger(exercise, "(?:i (?:get|feel|have) chest tightness|my chest feels tight)"),
+		"fainting on standing":                 trigger(standing, "i (?:pass out|faint)"),
+		"breathing difficulty when lying flat": trigger("lie flat", "i (?:can['’]t breathe|cannot breathe|have (?:trouble|difficulty) breathing)"),
+		"dizziness on standing":                dizzy, "positional dizziness": dizzy,
+	}
+}()
+
+func triggerReport(a Answer, f FindingProposal) bool {
+	if f.Status != "reported_present" || f.Subject != "self" || f.Value != "" || f.Units != "" || f.TimeContext != "" || a.By != "" || (a.Kind != "concern" && a.Kind != "reply") || sourceOf(a) != fromUser {
+		return false
+	}
+	rule, ok := triggerReports[strings.ToLower(strings.TrimSpace(f.Concept))]
+	if !ok {
+		return false
+	}
+	for _, r := range []*regexp.Regexp{rule.before, rule.after} {
+		if m := r.FindStringSubmatch(a.Text); m != nil && (f.Quote == m[1] || f.Quote == m[0] || f.Quote == strings.TrimRight(m[0], ".!")) {
+			return true
+		}
+	}
+	return false
+}
+
+// Expand only to a verified contiguous source, then subject that exact text
+// to the ordinary redaction, correction, context and assertion checks.
+func (in Input) triggerEvidence(f FindingProposal) FindingProposal {
+	if _, ok := triggerReports[strings.ToLower(strings.TrimSpace(f.Concept))]; !ok {
+		return f
+	}
+	if a, err := verifySource(in, f.Evidence); err == nil && triggerReport(a, f) {
+		f.Quote = a.Text
+	}
+	return f
+}
+
 func explicitSupport(a Answer, f FindingProposal, external bool) bool {
+	if f.Quote == a.Text && triggerReport(a, f) {
+		return true
+	}
 	quote := strings.ToLower(f.Quote)
 	label := strings.ToLower(strings.TrimSpace(f.Concept))
 	if external {
@@ -947,6 +1023,9 @@ next:
 }
 
 func sameAssertion(a Answer, f FindingProposal) bool {
+	if f.Quote == a.Text && triggerReport(a, f) {
+		return assertionValues(a, f)
+	}
 	parts := assertionParts(f.Quote)
 	// Ignore trailing punctuation without treating a single short reply
 	// as an independent statement divorced from its actual question.

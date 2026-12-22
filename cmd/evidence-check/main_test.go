@@ -8,7 +8,7 @@ import (
 func TestEmbeddedCollectionCasesAndMissingTopics(t *testing.T) {
 	p := evidence.Starter()
 	r := measure(p)
-	if len(r.Trials) != 26 || len(r.Failed) > 0 || len(r.Coverage) != 8 {
+	if len(r.Trials) != 59 || len(r.Failed) > 0 || len(r.Coverage) != 33 {
 		t.Fatalf("incomplete coverage or failures %v", r.Failed)
 	}
 	p.Passages = p.Passages[:1]

@@ -45,7 +45,9 @@ func urgentSignMatches(text string) []signMatch {
 	var all []signMatch
 	for _, s := range urgentSigns {
 		for _, m := range s.pattern.FindAllStringIndex(text, -1) {
-			all = append(all, signMatch{m[0], m[1], s.level, s.atomic})
+			if !deniedBreathingRate(text, m[0], m[1]) {
+				all = append(all, signMatch{m[0], m[1], s.level, s.atomic})
+			}
 		}
 	}
 	sort.SliceStable(all, func(i, j int) bool {

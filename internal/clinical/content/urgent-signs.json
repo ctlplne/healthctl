@@ -4,6 +4,14 @@
     "reviewer": "",
     "reviewedOn": ""
   },
+  "sources": [
+    "Development examples and earlier references in internal/clinical/POLICY.md.",
+    "https://www.cdc.gov/stroke/signs-symptoms/index.html",
+    "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+    "https://www.nhs.uk/symptoms/shortness-of-breath/",
+    "https://www.nhs.uk/conditions/anaphylaxis/",
+    "https://www.nhs.uk/conditions/sepsis/"
+  ],
   "signs": [
     {
       "group": "Breathing",
@@ -30,6 +38,18 @@
       "pattern": "chok(?:e|es|ed|ing)|(?:bad|severe|serious|major) asthma attack|(?:having|had) an asthma attack"
     },
     {
+      "group": "Breathing",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "breathing (?:very|really|extremely|unusually) (?:fast|quickly|rapidly)|(?:too|so) (?:breathless|short of breath) (?:to|that (?:i|she|he|they) can(?:not|['’]t)) (?:speak|talk|finish (?:a|one|my) sentence|get (?:any |the )?words out)"
+    },
+    {
+      "group": "Breathing",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:lips?|tongue|skin) (?:are |is |look |looks |turned |turning |went |have turned |has turned |have gone |has gone |gone |turn |starting to turn |going )?(?:turning |going )?(?:blue|bluish|grey|gray|greyish|grayish)|(?:blue|grey|gray) (?:lips|skin)"
+    },
+    {
       "group": "Chest",
       "level": "emergency",
       "atomic": false,
@@ -40,6 +60,12 @@
       "level": "emergency",
       "atomic": false,
       "pattern": "pain (?:is )?(?:spreading|going|moving|radiating|shooting) (?:to|into|down|up) (?:my|his|her|their) (?:left |right )?(?:arm|jaw|neck|back|shoulder)"
+    },
+    {
+      "group": "Chest",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:squeezing|pressing (?:down |hard )?on) (?:my|his|her|their) chest|chest (?:feels? |is |being |feels like it['’]s )(?:being )?(?:squeezed|compressed)|(?:pain|pressure|tightness|squeezing|heaviness|discomfort) across (?:my|his|her|their|the) chest|fullness in (?:the (?:middle|centre|center) of )?(?:my|his|her|their|the) chest"
     },
     {
       "group": "Stroke and other sudden neurological change",
@@ -114,6 +140,12 @@
       "pattern": "pass(?:ed|ing|es)? out|(?:lost|lose|losing) consciousness|faint(?:ed|ing|s)?|seeing double|feel(?:ing)? faint|black(?:ed|ing|s)? out|lost consciousness|loss of consciousness|unconscious|collaps(?:e|ed|es|ing)|seizures?|(?:had|having|have) a fit|fitting|convuls(?:ing|ion|ions|ed)|(?:very|extremely) (?:drowsy|sleepy)"
     },
     {
+      "group": "Stroke and other sudden neurological change",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:sudden(?:ly)?|all of a sudden) (?:(?:i |he |she |they )?(?:feel |feels |felt |have |has |got |get |became |am |is |are ))?(?:dizzy|dizziness|off[ -]balance|unsteady|lack of coordination|poor coordination|loss of (?:balance|coordination)|lost (?:my |his |her |their )?(?:balance|coordination)|(?:trouble|difficulty|problems?) understanding (?:words|speech|what people (?:are saying|say))|blurred vision|blurry vision|double vision)|vision suddenly (?:became|becomes|is|went) (?:blurry|blurred|double)|(?:left|right|one) (?:arm|leg|hand) suddenly (?:went|goes|became|is) limp"
+    },
+    {
       "group": "Headache, neck and rash",
       "level": "emergency",
       "atomic": false,
@@ -160,6 +192,12 @@
       "level": "emergency",
       "atomic": false,
       "pattern": "(?:throat|airway) (?:is |feels |feels like it['’]s |feels like it is |may be |might be |seems |is starting |started )?(?:closing|swelling shut|tight)|(?:lips|tongue|face|throat|mouth)(?: and (?:lips|tongue|face|throat|mouth))? (?:is |are |has |have )?(?:started |been |starting )?(?:swelling|swollen|swelled)(?: up)?|(?:can(?:not|['’]t)|could(?:n['’]t| not)) swallow|(?:severe|serious|bad) allergic reaction|anaphyla(?:xis|ctic)"
+    },
+    {
+      "group": "Severe allergic reaction",
+      "level": "emergency",
+      "atomic": false,
+      "pattern": "(?:lips|tongue|throat|mouth) (?:has |have |are |is )?suddenly (?:become |became |got |started )?(?:swollen|swelling|swelled)(?: up)?|struggl(?:e|es|ing) to swallow|tightness in (?:my|his|her|their|the) throat"
     },
     {
       "group": "Abdomen, eye and testicle",

@@ -196,7 +196,7 @@ func (c *Client) run(parent context.Context, cfg Config, p call, validate func([
 				settings["routingRegion"] = c.routing.region
 			}
 			settings["capabilities"] = map[string]any{"provider": cfg.Kind, "structuredOutput": format, "streaming": p.stream, "reasoningEffort": p.reasoningEffort, "requestedOutputTokens": p.maxTokens, "repairAvailable": validate != nil}
-			return reply, Metadata{Provider: cfg.Kind, Endpoint: cfg.Destination(), RequestedModel: cfg.Model, ReturnedModel: returned, PromptVersion: "clinical-v11", SchemaVersion: "proposal-v2-" + p.task, AppVersion: buildinfo.AppVersion(), Settings: settings}, nil
+			return reply, Metadata{Provider: cfg.Kind, Endpoint: cfg.Destination(), RequestedModel: cfg.Model, ReturnedModel: returned, PromptVersion: "clinical-v12", SchemaVersion: "proposal-v2-" + p.task, AppVersion: buildinfo.AppVersion(), Settings: settings}, nil
 		}
 		if !mayRepair || (!errors.Is(err, errInvalid) && !errors.Is(err, errEnvelope)) {
 			return nil, zero, err

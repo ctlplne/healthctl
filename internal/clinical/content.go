@@ -783,8 +783,9 @@ func loadVocabulary() (contentVocabulary, []conceptTerm) {
 var vocabularyContent, vocabulary = loadVocabulary()
 
 type contentSigns struct {
-	Review contentReview `json:"review"`
-	Signs  []struct {
+	Sources []string      `json:"sources"`
+	Review  contentReview `json:"review"`
+	Signs   []struct {
 		Group   string `json:"group"`
 		Level   string `json:"level"`
 		Atomic  bool   `json:"atomic"`

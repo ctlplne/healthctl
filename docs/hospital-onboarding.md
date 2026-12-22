@@ -51,7 +51,7 @@ Users’ words are sent to a language model to choose follow-up questions. **Dec
 
 ## 8. Language
 
-The pilot is English only. People who cannot write English need a relative, carer or staff member to answer with them; the app records who answered. If a person types in another script (Hindi in Devanagari, Tamil, Bengali, Urdu and so on), the app keeps the answer and warns the person and the clinician that it was not checked for urgent signs. **It cannot detect Hindi or another language typed in English letters**, so front desk staff should tell people to answer in English or ask for help. **Tell us:** what share of people this excludes, and which language matters most. Adding a language is new safety content (urgent signs, negation, review by a clinician fluent in it), not a translation of the screens.
+The pilot is English only. People who cannot write English need a relative, carer or staff member to answer with them; the app records who answered. If a person types in another script (Hindi in Devanagari, Tamil, Bengali, Urdu and so on), the app keeps the answer and warns the person and the clinician that it was not checked for urgent signs. The app can flag some Hindi typed in English letters. It missed 9 of 300 fictional samples in the [second wording check](v1/safety.md#regional-language-detection--series-2). This notice does not check urgent signs in Hindi. Ask people to answer in English or get help. Record how many people this excludes and which language matters most. Adding a language is new safety content (urgent signs, negation, review by a clinician fluent in it), not a translation of the screens.
 
 ## 9. Running it
 

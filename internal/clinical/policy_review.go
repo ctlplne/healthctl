@@ -21,15 +21,16 @@ type PolicyRecord struct {
 const notReviewed = "Development content. These rules have not been clinically reviewed."
 
 var policyRecords = map[string]PolicyRecord{
-	"development-1": {Version: "development-1", Status: "development", Note: notReviewed},
-	"development-2": {Version: "development-2", Status: "development", Note: notReviewed},
-	"development-3": {Version: "development-3", Status: "development", Note: notReviewed},
-	"development-4": {Version: "development-4", Status: "development", Note: notReviewed},
-	"development-5": {Version: "development-5", Status: "development", Note: notReviewed},
-	"development-6": {Version: "development-6", Status: "development", Note: notReviewed},
-	"development-8": {Version: "development-8", Status: "development", Note: notReviewed},
-	"development-7": {Version: "development-7", Status: "development", Note: notReviewed},
-	"development-9": {Version: "development-9", Status: "development", Note: notReviewed},
+	"development-1":  {Version: "development-1", Status: "development", Note: notReviewed},
+	"development-2":  {Version: "development-2", Status: "development", Note: notReviewed},
+	"development-3":  {Version: "development-3", Status: "development", Note: notReviewed},
+	"development-4":  {Version: "development-4", Status: "development", Note: notReviewed},
+	"development-5":  {Version: "development-5", Status: "development", Note: notReviewed},
+	"development-6":  {Version: "development-6", Status: "development", Note: notReviewed},
+	"development-8":  {Version: "development-8", Status: "development", Note: notReviewed},
+	"development-7":  {Version: "development-7", Status: "development", Note: notReviewed},
+	"development-9":  {Version: "development-9", Status: "development", Note: notReviewed},
+	"development-10": {Version: "development-10", Status: "development", Note: notReviewed},
 }
 
 // PolicyReview returns the review record for a policy version.

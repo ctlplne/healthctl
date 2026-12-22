@@ -1,7 +1,7 @@
 {
   "id": "nih-adult-reference",
   "title": "NIH health education passages",
-  "version": "2026-11-21.2",
+  "version": "2026-12-22.1",
   "passages": [
     {
       "id": "cold-definition",
@@ -314,6 +314,1263 @@
             "Nasal congestion"
           ]
         }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "asthma-symptoms",
+      "title": "Asthma",
+      "section": "Summary · What are the symptoms of asthma?",
+      "text": "Chest tightness\nCoughing, especially at night or early morning\nShortness of breath\nWheezing, which causes a whistling sound when you breathe out",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/asthma.html",
+      "published": "2024-01-24",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected symptoms. A match cannot identify the cause of breathing trouble or judge its severity.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "asthma"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "asthma"
+      ],
+      "features": [
+        {
+          "quote": "Chest tightness",
+          "concepts": [
+            "chest tightness"
+          ]
+        },
+        {
+          "quote": "Coughing",
+          "concepts": [
+            "cough",
+            "coughing"
+          ]
+        },
+        {
+          "quote": "Shortness of breath",
+          "concepts": [
+            "shortness of breath",
+            "breathlessness",
+            "dyspnea",
+            "dyspnoea"
+          ]
+        },
+        {
+          "quote": "Wheezing",
+          "concepts": [
+            "wheeze",
+            "wheezing"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "anemia-symptoms",
+      "title": "Anemia",
+      "section": "Summary",
+      "text": "Anemia can make you feel tired, cold, dizzy, and irritable. You may be short of breath or have a headache.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/anemia.html",
+      "published": "2025-06-03",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Symptoms alone cannot establish anemia, its severity or the reason for it.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "anemia",
+        "anaemia"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "anemia",
+        "anaemia"
+      ],
+      "features": [
+        {
+          "quote": "tired",
+          "concepts": [
+            "fatigue",
+            "tiredness"
+          ]
+        },
+        {
+          "quote": "dizzy",
+          "concepts": [
+            "dizziness"
+          ]
+        },
+        {
+          "quote": "irritable",
+          "concepts": [
+            "irritability"
+          ]
+        },
+        {
+          "quote": "short of breath",
+          "concepts": [
+            "shortness of breath",
+            "dyspnea",
+            "dyspnoea",
+            "breathlessness"
+          ]
+        },
+        {
+          "quote": "headache",
+          "concepts": [
+            "headache"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "highbloodpressure-description",
+      "title": "High Blood Pressure",
+      "section": "Summary · How is high blood pressure diagnosed?",
+      "text": "High blood pressure usually has no symptoms.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/highbloodpressure.html",
+      "published": "2026-01-22",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "This observation cannot rule hypertension in or out or interpret a blood pressure reading.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "high blood pressure",
+        "hypertension"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "high blood pressure",
+        "hypertension"
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "diabetes-symptoms",
+      "title": "Diabetes",
+      "section": "Summary · What are the symptoms of diabetes?",
+      "text": "Feeling very thirsty\nFeeling very hungry\nUrinating (peeing) more often, including at night\nFatigue\nBlurry vision",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/diabetes.html",
+      "published": "2025-02-03",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Part of a symptom list. This cannot identify diabetes, determine type or interpret a glucose result.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "diabetes",
+        "diabetes mellitus"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "diabetes",
+        "diabetes mellitus"
+      ],
+      "features": [
+        {
+          "quote": "Feeling very thirsty",
+          "concepts": [
+            "excessive thirst"
+          ]
+        },
+        {
+          "quote": "Feeling very hungry",
+          "concepts": [
+            "excessive hunger"
+          ]
+        },
+        {
+          "quote": "Urinating (peeing) more often, including at night",
+          "concepts": [
+            "frequent urination",
+            "urinary frequency"
+          ]
+        },
+        {
+          "quote": "Fatigue",
+          "concepts": [
+            "fatigue",
+            "tiredness"
+          ]
+        },
+        {
+          "quote": "Blurry vision",
+          "concepts": [
+            "blurred vision",
+            "blurry vision"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "dehydration-symptoms",
+      "title": "Dehydration",
+      "section": "Summary · What are the symptoms of dehydration?",
+      "text": "Feeling very thirsty\nDry mouth\nUrinating and sweating less than usual\nDark-colored urine\nDry skin\nFeeling tired\nDizziness",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/dehydration.html",
+      "published": "2023-12-29",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Adult symptoms only. This list cannot determine hydration status, severity or fluid needs.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "dehydration"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "dehydration"
+      ],
+      "features": [
+        {
+          "quote": "Feeling very thirsty",
+          "concepts": [
+            "excessive thirst"
+          ]
+        },
+        {
+          "quote": "Dry mouth",
+          "concepts": [
+            "dry mouth"
+          ]
+        },
+        {
+          "quote": "Dark-colored urine",
+          "concepts": [
+            "dark urine",
+            "dark coloured urine"
+          ]
+        },
+        {
+          "quote": "Dry skin",
+          "concepts": [
+            "dry skin"
+          ]
+        },
+        {
+          "quote": "Feeling tired",
+          "concepts": [
+            "tiredness",
+            "fatigue"
+          ]
+        },
+        {
+          "quote": "Dizziness",
+          "concepts": [
+            "dizziness"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "hypothyroidism-symptoms",
+      "title": "Hypothyroidism",
+      "section": "Summary · What are the symptoms of hypothyroidism?",
+      "text": "Fatigue\nWeight gain\nA puffy face\nTrouble tolerating cold\nJoint and muscle pain\nConstipation\nDry skin",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/hypothyroidism.html",
+      "published": "2026-08-05",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected symptoms only. This passage cannot explain a thyroid test result.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "hypothyroidism",
+        "underactive thyroid"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "hypothyroidism",
+        "underactive thyroid"
+      ],
+      "features": [
+        {
+          "quote": "Fatigue",
+          "concepts": [
+            "fatigue",
+            "tiredness"
+          ]
+        },
+        {
+          "quote": "Weight gain",
+          "concepts": [
+            "weight gain"
+          ]
+        },
+        {
+          "quote": "A puffy face",
+          "concepts": [
+            "puffy face"
+          ]
+        },
+        {
+          "quote": "Trouble tolerating cold",
+          "concepts": [
+            "cold intolerance"
+          ]
+        },
+        {
+          "quote": "Joint and muscle pain",
+          "concepts": [
+            "joint pain",
+            "muscle pain"
+          ]
+        },
+        {
+          "quote": "Constipation",
+          "concepts": [
+            "constipation"
+          ]
+        },
+        {
+          "quote": "Dry skin",
+          "concepts": [
+            "dry skin"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "sleepapnea-symptoms",
+      "title": "Sleep Apnea",
+      "section": "Summary",
+      "text": "People with sleep apnea often snore loudly. However, not everyone who snores has sleep apnea.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/sleepapnea.html",
+      "published": "2025-09-28",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "One association. The source cautions against inferring sleep apnea from snoring.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "sleep apnea",
+        "sleep apnoea"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "sleep apnea",
+        "sleep apnoea"
+      ],
+      "features": [
+        {
+          "quote": "snore loudly",
+          "concepts": [
+            "loud snoring"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "gout-symptoms",
+      "title": "Gout",
+      "section": "Summary · What is gout?",
+      "text": "Gout is a common type of inflammatory arthritis. It causes pain, swelling, and redness in one or more joints.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/gout.html",
+      "published": "2024-02-26",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "The description cannot distinguish gout from infection or other causes of joint symptoms.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "gout"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "gout"
+      ],
+      "features": [
+        {
+          "quote": "pain, swelling, and redness in one or more joints",
+          "concepts": [
+            "joint pain",
+            "joint swelling",
+            "joint redness",
+            "swollen joints"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "osteoarthritis-symptoms",
+      "title": "Osteoarthritis",
+      "section": "Summary · What are the symptoms of osteoarthritis?",
+      "text": "Swollen joints, especially after using the joint a lot\nLess movement in the joint than normal\nA joint that feels loose or unstable",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/osteoarthritis.html",
+      "published": "2024-01-08",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected symptoms only. This excerpt cannot determine the type of arthritis or the reason for reduced movement.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "osteoarthritis"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "osteoarthritis"
+      ],
+      "features": [
+        {
+          "quote": "Swollen joints",
+          "concepts": [
+            "swollen joints",
+            "joint swelling"
+          ]
+        },
+        {
+          "quote": "Less movement in the joint than normal",
+          "concepts": [
+            "reduced joint movement"
+          ]
+        },
+        {
+          "quote": "A joint that feels loose or unstable",
+          "concepts": [
+            "feeling of joint instability"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "rheumatoidarthritis-symptoms",
+      "title": "Rheumatoid Arthritis",
+      "section": "Summary · What is rheumatoid arthritis?",
+      "text": "Rheumatoid arthritis (RA) is a form of arthritis that causes pain, swelling, and stiffness in your joints.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/rheumatoidarthritis.html",
+      "published": "2025-09-13",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "This general description does not distinguish rheumatoid arthritis from other causes of joint symptoms.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "rheumatoid arthritis"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "rheumatoid arthritis"
+      ],
+      "features": [
+        {
+          "quote": "pain, swelling, and stiffness in your joints",
+          "concepts": [
+            "joint pain",
+            "joint swelling",
+            "swollen joints",
+            "joint stiffness"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "kidneystones-symptoms",
+      "title": "Kidney Stones",
+      "section": "Summary",
+      "text": "Blood in your urine\nFever and chills\nVomiting\nUrine that smells bad or looks cloudy\nA burning feeling when you urinate",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/kidneystones.html",
+      "published": "2025-07-25",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected signs for which the source advises medical attention. This cannot distinguish a stone from infection or assess urgency.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "kidney stones",
+        "kidney stone",
+        "renal calculi"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "kidney stones",
+        "kidney stone",
+        "renal calculi"
+      ],
+      "features": [
+        {
+          "quote": "Blood in your urine",
+          "concepts": [
+            "blood in urine",
+            "hematuria",
+            "haematuria"
+          ]
+        },
+        {
+          "quote": "Fever and chills",
+          "concepts": [
+            "fever",
+            "chills"
+          ]
+        },
+        {
+          "quote": "Vomiting",
+          "concepts": [
+            "vomiting"
+          ]
+        },
+        {
+          "quote": "Urine that smells bad or looks cloudy",
+          "concepts": [
+            "cloudy urine",
+            "foul-smelling urine"
+          ]
+        },
+        {
+          "quote": "A burning feeling when you urinate",
+          "concepts": [
+            "burning urination"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "gerd-symptoms",
+      "title": "GERD",
+      "section": "Summary · What are common symptoms of GERD?",
+      "text": "The most common symptom of GERD is heartburn. This is a burning feeling in your chest or throat.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/gerd.html",
+      "published": "2025-11-24",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "A description of heartburn. Do not use this to attribute chest symptoms to reflux or rule out an emergency.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "GERD",
+        "gastroesophageal reflux disease",
+        "gastro-oesophageal reflux disease",
+        "gastrooesophageal reflux disease"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "GERD",
+        "gastroesophageal reflux disease",
+        "gastro-oesophageal reflux disease",
+        "gastrooesophageal reflux disease"
+      ],
+      "features": [
+        {
+          "quote": "heartburn",
+          "concepts": [
+            "heartburn"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "irritablebowelsyndrome-symptoms",
+      "title": "Irritable Bowel Syndrome",
+      "section": "Summary",
+      "text": "Irritable bowel syndrome (IBS) is a problem that affects the large intestine. It can cause abdominal cramping, bloating, and a change in bowel habits.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/irritablebowelsyndrome.html",
+      "published": "2025-11-18",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "This summary cannot distinguish IBS from other bowel conditions or determine a subtype.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "irritable bowel syndrome",
+        "IBS"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "irritable bowel syndrome",
+        "IBS"
+      ],
+      "features": [
+        {
+          "quote": "abdominal cramping",
+          "concepts": [
+            "abdominal cramps",
+            "abdominal cramping"
+          ]
+        },
+        {
+          "quote": "bloating",
+          "concepts": [
+            "bloating",
+            "abdominal bloating"
+          ]
+        },
+        {
+          "quote": "change in bowel habits",
+          "concepts": [
+            "change in bowel habits"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "constipation-symptoms",
+      "title": "Constipation",
+      "section": "Summary",
+      "text": "The stool (poop) can be hard and dry. Sometimes it is painful to pass.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/constipation.html",
+      "published": "2025-07-21",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected stool characteristics. Frequency, duration and the cause of symptoms are outside this excerpt.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "constipation"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "constipation"
+      ],
+      "features": [
+        {
+          "quote": "hard and dry",
+          "concepts": [
+            "hard stools",
+            "dry stools"
+          ]
+        },
+        {
+          "quote": "painful to pass",
+          "concepts": [
+            "painful bowel movements"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "diarrhea-symptoms",
+      "title": "Diarrhea",
+      "section": "Summary · What is diarrhea?",
+      "text": "Diarrhea is loose, watery stools (bowel movements).",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/diarrhea.html",
+      "published": "2025-06-01",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Definition only. The passage gives no information about duration, cause or severity.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "diarrhea",
+        "diarrhoea"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "diarrhea",
+        "diarrhoea"
+      ],
+      "features": [
+        {
+          "quote": "loose, watery stools",
+          "concepts": [
+            "loose stools",
+            "watery stools"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "gallstones-symptoms",
+      "title": "Gallstones",
+      "section": "Summary",
+      "text": "Signs of a gallstone attack may include nausea, vomiting, or pain in the abdomen, back, or just under the right arm.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/gallstones.html",
+      "published": "2025-09-03",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "The source describes a gallstone attack. These signs cannot establish the cause or exclude complications.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "gallstones",
+        "gallstone attack"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "gallstones",
+        "gallstone attack"
+      ],
+      "features": [
+        {
+          "quote": "nausea",
+          "concepts": [
+            "nausea"
+          ]
+        },
+        {
+          "quote": "vomiting",
+          "concepts": [
+            "vomiting"
+          ]
+        },
+        {
+          "quote": "pain in the abdomen, back, or just under the right arm",
+          "concepts": [
+            "abdominal pain",
+            "back pain"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "pneumonia-symptoms",
+      "title": "Pneumonia",
+      "section": "Summary · What are the symptoms of pneumonia?",
+      "text": "Fever\nChills\nCough, usually with phlegm (a type of thick mucus made in your lungs)\nShortness of breath",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/pneumonia.html",
+      "published": "2023-12-08",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Part of the symptom list. These signs cannot establish the cause of infection or its severity.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "pneumonia"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "pneumonia"
+      ],
+      "features": [
+        {
+          "quote": "Fever",
+          "concepts": [
+            "fever"
+          ]
+        },
+        {
+          "quote": "Chills",
+          "concepts": [
+            "chills"
+          ]
+        },
+        {
+          "quote": "Cough, usually with phlegm",
+          "concepts": [
+            "cough",
+            "productive cough",
+            "cough with phlegm"
+          ]
+        },
+        {
+          "quote": "Shortness of breath",
+          "concepts": [
+            "shortness of breath",
+            "breathlessness",
+            "dyspnea",
+            "dyspnoea"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "copd-symptoms",
+      "title": "COPD",
+      "section": "Summary · What are the symptoms of COPD?",
+      "text": "Wheezing or a whistling or squeaky sound when you breathe\nShortness of breath, especially with physical activity",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/copd.html",
+      "published": "2026-09-18",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected symptoms only. This passage cannot distinguish COPD from asthma or evaluate a change in breathing.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "COPD",
+        "chronic obstructive pulmonary disease"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "COPD",
+        "chronic obstructive pulmonary disease"
+      ],
+      "features": [
+        {
+          "quote": "Wheezing",
+          "concepts": [
+            "wheezing",
+            "wheeze"
+          ]
+        },
+        {
+          "quote": "Shortness of breath, especially with physical activity",
+          "concepts": [
+            "shortness of breath",
+            "exertional dyspnea",
+            "dyspnea",
+            "dyspnoea",
+            "breathlessness"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "sinusitis-symptoms",
+      "title": "Sinusitis",
+      "section": "Summary",
+      "text": "Symptoms of sinusitis can include fever, weakness, fatigue, cough, and congestion.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/sinusitis.html",
+      "published": "2025-06-29",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "This list cannot determine the cause or whether treatment is needed.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "sinusitis",
+        "sinus infection"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "sinusitis",
+        "sinus infection"
+      ],
+      "features": [
+        {
+          "quote": "fever",
+          "concepts": [
+            "fever"
+          ]
+        },
+        {
+          "quote": "weakness",
+          "concepts": [
+            "weakness"
+          ]
+        },
+        {
+          "quote": "fatigue",
+          "concepts": [
+            "fatigue",
+            "tiredness"
+          ]
+        },
+        {
+          "quote": "cough",
+          "concepts": [
+            "cough",
+            "coughing"
+          ]
+        },
+        {
+          "quote": "congestion",
+          "concepts": [
+            "congestion"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "flu-symptoms",
+      "title": "Flu",
+      "section": "Summary · What are the symptoms of the flu?",
+      "text": "Fever or feeling feverish/chills\nCough\nSore throat\nRunny or stuffy nose\nMuscle or body aches\nHeadaches\nFatigue (tiredness)",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/flu.html",
+      "published": "2024-02-28",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected symptoms only. This cannot distinguish flu from a cold or other respiratory illness.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "flu",
+        "influenza"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "flu",
+        "influenza"
+      ],
+      "features": [
+        {
+          "quote": "Fever or feeling feverish/chills",
+          "concepts": [
+            "fever",
+            "chills",
+            "feeling feverish"
+          ]
+        },
+        {
+          "quote": "Cough",
+          "concepts": [
+            "cough",
+            "coughing"
+          ]
+        },
+        {
+          "quote": "Sore throat",
+          "concepts": [
+            "sore throat"
+          ]
+        },
+        {
+          "quote": "Runny or stuffy nose",
+          "concepts": [
+            "runny nose",
+            "rhinorrhea",
+            "stuffy nose",
+            "nasal congestion"
+          ]
+        },
+        {
+          "quote": "Muscle or body aches",
+          "concepts": [
+            "body aches",
+            "muscle aches"
+          ]
+        },
+        {
+          "quote": "Headaches",
+          "concepts": [
+            "headache",
+            "headaches"
+          ]
+        },
+        {
+          "quote": "Fatigue (tiredness)",
+          "concepts": [
+            "fatigue",
+            "tiredness"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "chronicbronchitis-symptoms",
+      "title": "Chronic Bronchitis",
+      "section": "Summary · What are the symptoms of chronic bronchitis?",
+      "text": "Wheezing\nA whistling or squeaky sound when you breathe\nShortness of breath, especially with physical activity\nTightness in your chest",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/chronicbronchitis.html",
+      "published": "2024-01-26",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Selected symptoms of chronic bronchitis. This passage cannot identify acute bronchitis or assess new breathing difficulty.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "chronic bronchitis"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "chronic bronchitis"
+      ],
+      "features": [
+        {
+          "quote": "Wheezing",
+          "concepts": [
+            "wheezing",
+            "wheeze"
+          ]
+        },
+        {
+          "quote": "Shortness of breath, especially with physical activity",
+          "concepts": [
+            "shortness of breath",
+            "dyspnea",
+            "dyspnoea",
+            "exertional dyspnea",
+            "breathlessness"
+          ]
+        },
+        {
+          "quote": "Tightness in your chest",
+          "concepts": [
+            "chest tightness"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "eczema-symptoms",
+      "title": "Eczema",
+      "section": "Summary",
+      "text": "Most types cause dry, itchy skin and rashes on the face, inside the elbows, behind the knees, and on the hands and feet.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/eczema.html",
+      "published": "2025-06-15",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "The source describes common patterns across several types. A match cannot identify a rash.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "eczema"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "eczema"
+      ],
+      "features": [
+        {
+          "quote": "dry, itchy skin",
+          "concepts": [
+            "dry skin",
+            "itchy skin"
+          ]
+        },
+        {
+          "quote": "rashes",
+          "concepts": [
+            "rash",
+            "skin rash"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "shingles-symptoms",
+      "title": "Shingles",
+      "section": "Summary · What is shingles?",
+      "text": "Shingles (herpes zoster) is an infection that causes a painful rash.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/shingles.html",
+      "published": "2024-04-20",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "This description cannot determine whether an individual rash is shingles.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "shingles",
+        "herpes zoster"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "shingles",
+        "herpes zoster"
+      ],
+      "features": [
+        {
+          "quote": "painful rash",
+          "concepts": [
+            "painful rash"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "psoriasis-symptoms",
+      "title": "Psoriasis",
+      "section": "Summary",
+      "text": "Psoriasis is a skin disease that causes itchy or sore patches of thick, red skin with silvery scales.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/psoriasis.html",
+      "published": "2026-12-15",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "One general description. The appearance of patches varies and this passage cannot identify a skin condition.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "psoriasis"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "psoriasis"
+      ],
+      "features": [
+        {
+          "quote": "itchy or sore patches of thick, red skin with silvery scales",
+          "concepts": [
+            "silvery scales",
+            "itchy skin patches",
+            "sore skin patches"
+          ]
+        }
+      ],
+      "applicability": {
+        "scope": "general_education",
+        "minAge": 18,
+        "maxAge": 130
+      }
+    },
+    {
+      "id": "backpain-description",
+      "title": "Back Pain",
+      "section": "Summary",
+      "text": "Back pain can range from a dull, constant ache to a sudden, sharp pain.",
+      "publisher": "MedlinePlus, National Library of Medicine",
+      "url": "https://medlineplus.gov/backpain.html",
+      "published": "2025-06-29",
+      "verified": "2026-12-22",
+      "population": "General health education for English-speaking adults. US source.",
+      "limitations": "Descriptions of pain only. This does not address the cause of back pain or screen for warning signs.",
+      "rights": "US public-domain MedlinePlus topic summary or medical test text. Courtesy of MedlinePlus from the National Library of Medicine.",
+      "rightsUrl": "https://medlineplus.gov/about/using/usingcontent/",
+      "reviewStatus": "unreviewed_for_application",
+      "topics": [
+        "back pain",
+        "backache"
+      ],
+      "conflictsWith": [],
+      "conditions": [
+        "back pain",
+        "backache"
       ],
       "applicability": {
         "scope": "general_education",

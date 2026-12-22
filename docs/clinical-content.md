@@ -4,7 +4,7 @@ Generated from `internal/clinical/content/`. Do not edit this page: change the c
 
 Use fictional examples only. Review each source file and its intended scope against the [sign-off form](clinical-review-form.md). A file decision does not authorize a deployment. Review changes in rules, software, evidence rights and population separately. See the [withdrawal procedure](v1/content.md).
 
-Policy `development-9` · compiled inventory `sha256:a53eabd5e62e9242a59d74f3253eeaf354e486c1820321e442d5f66eb35734c0`
+Policy `development-10` · compiled inventory `sha256:ac4bc182e064b1c411904387aecaca72cea288e4fa8be73a46a0d1b42fd22ecc`
 
 ## Inventory and reassessment
 
@@ -36,11 +36,11 @@ All entries are limited to fictional exercises. An unassigned role has no appoin
 | `calculators.json` · arithmetic-development-1 | Fictional non-pregnant adults in a software test · en | Source listed per registry entry. Software exercises only. | Clinical lead unassigned · Before activation and on every scoring change | development |
 | `conditions.json` · development-3 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
 | `in-guidance.json` · in-guidance-development-1 | India directory users, subject to each publisher's limits · en-IN | Publisher and URL in each pack.links entry. Links only. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
-| `language.json` · development-9 | All English interview and draft users · en-IN | Authored synthetic language examples. No clinical authority. | Clinical lead, unassigned · Before activation and after any language, script or message change | development |
+| `language.json` · development-10 | All English interview and draft users · en-IN | Authored synthetic language examples. No clinical authority. | Clinical lead, unassigned · Before activation and after any language, script or message change | development |
 | `medicine-checks.json` · fictional-1 | Fictional adult examples only · en | healthctl authored test protocol, fictional-1 | Clinical lead unassigned · Before any pack update. No clinical use. | development |
-| `questions.json` · development-9 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `questions.json` · development-10 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
 | `report-aliases.json` · report-aliases-development-1 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
-| `urgent-signs.json` · development-9 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
+| `urgent-signs.json` · development-10 | Fictional histories across enabled groups · en | Development examples and earlier references in internal/clinical/POLICY.md. https://www.cdc.gov/stroke/signs-symptoms/index.html https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack https://www.nhs.uk/symptoms/shortness-of-breath/ https://www.nhs.uk/conditions/anaphylaxis/ https://www.nhs.uk/conditions/sepsis/ | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
 | `vocabulary.json` · development-2 | Fictional histories across enabled groups · en | Local development material in this file. Independent source verification pending. | Clinical lead, unassigned · Before any use beyond rehearsal and on changes to scope, source, wording or rules. | development |
 
 Pathway version: `development-v7`.
@@ -1252,7 +1252,7 @@ The app treats the words on each line as the same finding.
 
 ## Urgent signs
 
-File: `urgent-signs.json`, policy `development-9`. Review: **development, not clinically reviewed**.
+File: `urgent-signs.json`, policy `development-10`. Review: **development, not clinically reviewed**.
 
 The urgent screen matches these wording patterns in everything the user writes or ticks, then checks negation, timing and who is described. An **emergency** sign interrupts the interview; a **check** sign stays visible and the interview continues. The patterns are technical; each group below needs a clinician to judge what is missing.
 
@@ -1262,11 +1262,14 @@ The urgent screen matches these wording patterns in everything the user writes o
 - emergency: `struggl(?:e|es|ed|ing) (?:to|for) (?:breathe|breath|air)|(?:hard|difficult) to breathe|(?:hard|rough|terrible|awful) time breathing|(?:trouble|difficulty|problems?) breathing|breathing (?:difficulty|difficulties|problems?)|gasping|short of breath\b[^.;!?]{0,30}\b(?:at rest|resting|sitting(?: still| here| down)?|lying (?:down|flat)|can['’]t (?:finish|speak|talk)|just sitting)|(?:shortness of breath|breathless(?:ness)?) (?:at rest|while resting|lying down|sitting still)|can(?:not|['’]t) (?:speak|talk) in (?:full|whole) sentences|can['’]t finish a sentence`
 - emergency: `(?:lips?|fingers?|fingertips) (?:are |is |look |looks |turned |turning |went |have turned |has turned |have gone |has gone |gone |turn |starting to turn |going )?(?:turning |going )?(?:a )?(?:blue|bluish|blueish)|blue lips|(?:turned|gone|went|going) (?:grey|gray|ashen)`
 - emergency: `chok(?:e|es|ed|ing)|(?:bad|severe|serious|major) asthma attack|(?:having|had) an asthma attack`
+- emergency: `breathing (?:very|really|extremely|unusually) (?:fast|quickly|rapidly)|(?:too|so) (?:breathless|short of breath) (?:to|that (?:i|she|he|they) can(?:not|['’]t)) (?:speak|talk|finish (?:a|one|my) sentence|get (?:any |the )?words out)`
+- emergency: `(?:lips?|tongue|skin) (?:are |is |look |looks |turned |turning |went |have turned |has turned |have gone |has gone |gone |turn |starting to turn |going )?(?:turning |going )?(?:blue|bluish|grey|gray|greyish|grayish)|(?:blue|grey|gray) (?:lips|skin)`
 
 **Chest**
 
 - emergency: `chest (?:pains?|pressure|tightness|discomfort|heaviness)|(?:pain|pains|pressure|tightness|squeezing|heaviness|discomfort|feeling|sensation|weight) in (?:the (?:middle|centre|center) of )?(?:my|his|her|their|the) chest|(?:my|his|her|their) chest (?:hurts|is hurting|is killing me|(?:kind|sort) of hurts|feels (?:tight|heavy|crushed)|is (?:tight|heavy|crushed))|(?:sitting|standing|pressing|pushing|weight) on (?:my|his|her|their) chest|(?:grabbed|clutched|clutching|grabbing) (?:my|his|her|their) chest|heart attacks?`
 - emergency: `pain (?:is )?(?:spreading|going|moving|radiating|shooting) (?:to|into|down|up) (?:my|his|her|their) (?:left |right )?(?:arm|jaw|neck|back|shoulder)`
+- emergency: `(?:squeezing|pressing (?:down |hard )?on) (?:my|his|her|their) chest|chest (?:feels? |is |being |feels like it['’]s )(?:being )?(?:squeezed|compressed)|(?:pain|pressure|tightness|squeezing|heaviness|discomfort) across (?:my|his|her|their|the) chest|fullness in (?:the (?:middle|centre|center) of )?(?:my|his|her|their|the) chest`
 
 **Stroke and other sudden neurological change**
 
@@ -1282,6 +1285,7 @@ The urgent screen matches these wording patterns in everything the user writes o
 - emergency: `(?:suddenly|very|really|extremely) confused|confused and (?:drowsy|sleepy|can['’]t)|(?:can(?:not|['’]t)|could(?:n['’]t| not)) (?:walk straight|walk properly|keep my balance|stand up straight)|(?:trouble|difficulty) walking|(?:mini[- ]?)?strokes?`
 - emergency: `(?:doesn['’]t|does not|didn['’]t|don['’]t|do not) know where (?:he|she|they|i) (?:is|are|am|was)|(?:isn['’]t|wasn['’]t|is not|was not|not) responding|unresponsive|won['’]t wake up|(?:can['’]t|cannot|couldn['’]t) (?:wake (?:him|her|them) up|keep (?:him|her|them|myself) awake|stay awake)|(?:go to sleep|fall asleep|sleep) and never wake up|can['’]t keep (?:my|his|her|their) eyes open|no point (?:in )?(?:living|going on|being alive|being here)`
 - emergency: `pass(?:ed|ing|es)? out|(?:lost|lose|losing) consciousness|faint(?:ed|ing|s)?|seeing double|feel(?:ing)? faint|black(?:ed|ing|s)? out|lost consciousness|loss of consciousness|unconscious|collaps(?:e|ed|es|ing)|seizures?|(?:had|having|have) a fit|fitting|convuls(?:ing|ion|ions|ed)|(?:very|extremely) (?:drowsy|sleepy)`
+- emergency: `(?:sudden(?:ly)?|all of a sudden) (?:(?:i |he |she |they )?(?:feel |feels |felt |have |has |got |get |became |am |is |are ))?(?:dizzy|dizziness|off[ -]balance|unsteady|lack of coordination|poor coordination|loss of (?:balance|coordination)|lost (?:my |his |her |their )?(?:balance|coordination)|(?:trouble|difficulty|problems?) understanding (?:words|speech|what people (?:are saying|say))|blurred vision|blurry vision|double vision)|vision suddenly (?:became|becomes|is|went) (?:blurry|blurred|double)|(?:left|right|one) (?:arm|leg|hand) suddenly (?:went|goes|became|is) limp`
 
 **Headache, neck and rash**
 
@@ -1302,6 +1306,7 @@ The urgent screen matches these wording patterns in everything the user writes o
 **Severe allergic reaction**
 
 - emergency: `(?:throat|airway) (?:is |feels |feels like it['’]s |feels like it is |may be |might be |seems |is starting |started )?(?:closing|swelling shut|tight)|(?:lips|tongue|face|throat|mouth)(?: and (?:lips|tongue|face|throat|mouth))? (?:is |are |has |have )?(?:started |been |starting )?(?:swelling|swollen|swelled)(?: up)?|(?:can(?:not|['’]t)|could(?:n['’]t| not)) swallow|(?:severe|serious|bad) allergic reaction|anaphyla(?:xis|ctic)`
+- emergency: `(?:lips|tongue|throat|mouth) (?:has |have |are |is )?suddenly (?:become |became |got |started )?(?:swollen|swelling|swelled)(?: up)?|struggl(?:e|es|ing) to swallow|tightness in (?:my|his|her|their|the) throat`
 
 **Abdomen, eye and testicle**
 
@@ -1325,7 +1330,7 @@ The urgent screen matches these wording patterns in everything the user writes o
 
 ## Language limitations
 
-File `language.json` · development-9 · en-IN · All English interview and draft users · Review: **development, not clinically reviewed**.
+File `language.json` · development-10 · en-IN · All English interview and draft users · Review: **development, not clinically reviewed**.
 
 Some words may need translation. The app could not check text that is not in English for urgent signs. Please write in English or ask for language assistance. If this may be urgent, tell clinic staff or seek local emergency care now.
 

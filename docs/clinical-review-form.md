@@ -4,7 +4,7 @@ Generated from the content files. Do not edit by hand: run `UPDATE_REVIEW_SHEET=
 
 Read [the review sheet](clinical-content.md) and retain a separate signed copy of this form with the exact inventory and software revision. Mark one decision per row. Blank, conditional and declined rows stay in development. Record withdrawals separately. Never replace the previous decision. A file review cannot authorize clinical use, change the blocked deployment state or remove product warnings.
 
-Policy `development-9` · compiled inventory `sha256:a53eabd5e62e9242a59d74f3253eeaf354e486c1820321e442d5f66eb35734c0`. Each reference below is the full content digest before review.
+Policy `development-10` · compiled inventory `sha256:ac4bc182e064b1c411904387aecaca72cea288e4fa8be73a46a0d1b42fd22ecc`. Each reference below is the full content digest before review.
 
 ## Scope of this decision
 
@@ -46,11 +46,11 @@ Policy `development-9` · compiled inventory `sha256:a53eabd5e62e9242a59d74f3253
 | Arithmetic exercises | `calculators.json` | development |  | `sha256:5f493a8c5599014a08bf52f8819fa41cf64570dcc7824f195a8375bead9ba1e6` |
 | Condition list | `conditions.json` | development |  | `sha256:796e7190374dc8477bce5f8fbd5b984c44d59ef8f301ca092db0e60a5abb1ebb` |
 | Indian publisher links and checklist mapping | `in-guidance.json` | development |  | `sha256:84a82717ad15148da8611fdfc4ed116d5fe66d069dc7b168a1275b86240a1b56` |
-| Language limitations and Romanized Hindi | `language.json` | development |  | `sha256:27f1d8f9972cc69c1d60bd68313c6d900732fd9b38c30a1405f850548c2f776a` |
+| Language limitations and Romanized Hindi | `language.json` | development |  | `sha256:bff0d82ead18b4a144839ea5aa2383b1b4ff458c7049ac03ba156a06e9089e27` |
 | Fictional medicine checks | `medicine-checks.json` | development |  | `sha256:4643ed6a035be136fd67bd26e646b5778cdaa8c2eef4ae131e6ff8dd47b88791` |
 | Question wordings | `questions.json` | development |  | `sha256:e10ba12d5d4c7d6042474b0f8685ad483c7022009c78dbfbba23750cbc0de211` |
 | Report comparison labels | `report-aliases.json` | development |  | `sha256:ed12ef4a3f050b2700755710d03baaf08baf4efd8192551468344ca9d6769123` |
-| Urgent signs | `urgent-signs.json` | development |  | `sha256:973007d4c992ceea59a4f3282d5d3b745a461d7e3a4ba65400c661c0efb7e7a2` |
+| Urgent signs | `urgent-signs.json` | development |  | `sha256:79c7c0842abe479450a1196308e23e05baace90c037f2f86c9a3246e6974efe3` |
 | Symptom vocabulary | `vocabulary.json` | development |  | `sha256:65dd5647d8693491817b4eae4e5dbc6b45255e06e1a2b7ef4e8e4df575010e17` |
 
 ## Questions for the reviewer

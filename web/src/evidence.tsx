@@ -204,6 +204,7 @@ export function EvidenceLookup({
         <p className="lede">
           Search by a medical question or condition. Results show the source
           passage, who it applies to, and its limitations.
+          {mode === 'question' && ' Try “Can asthma cause wheezing?” or “What are the symptoms of dehydration?”'}
         </p>
         <form
           onSubmit={(ev) => {
@@ -286,7 +287,8 @@ export function EvidenceLookup({
                       {p.title} · {p.section}
                     </h4>
                     <PassageOrigin p={p}/>
-                    <p>{p.text}</p>
+                    <blockquote className="source-lines">{p.text}</blockquote>
+                    <p>{p.limitations}</p>
                     <p className="metadata">
                       {p.publisher} · {p.published} · {p.population}
                     </p>

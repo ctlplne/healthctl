@@ -955,6 +955,19 @@ test('Local evidence lookup supplies reference metadata and abstains without a m
   await page.getByRole('button', { name: 'Inspect citation' }).first().click()
   await expect(page.locator('.citation')).toContainText('MedlinePlus')
   await expect(page.locator('.citation')).toContainText('Applicability')
+  const question = page.getByRole('textbox', { name: 'Medical question', exact: true })
+  await question.fill('Can asthma cause wheezing?')
+  await page.getByRole('button', { name: 'Search evidence' }).click()
+  const answer = page.locator('.evidence-results')
+  await expect(answer.locator('blockquote')).toContainText('Wheezing')
+  await expect(answer).toContainText('judge its severity')
+  await expect(answer).toContainText('asthma-symptoms')
+  await answer.getByRole('button', { name: 'Inspect citation' }).click()
+  await expect(page.locator('.citation')).toContainText('Wheezing')
+  await layoutFits(page)
+  await question.fill('common cold')
+  await page.getByRole('button', { name: 'Search evidence' }).click()
+  await page.getByRole('button', { name: 'Inspect citation' }).first().click()
   // Replacing the collection between an answer and inspection must also
   // remove the original excerpt. Never re-run the question automatically.
   await page.route('**/evidence/revision', async route => {

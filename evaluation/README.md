@@ -88,3 +88,5 @@ Run `go run ./cmd/evaluate -language-check` separately. It checks [fixed synthet
 ### Warning delivery comparison
 
 [Development-9](release-development-9.json) preserves every expectation in [development-8](release-development-8.json) apart from the policy identifier. The copy was prepared before running the new evaluator. Verify with `python3 -m unittest discover -s tests -p 'test_scorecard.py'`. The default deterministic comparison now expects development-9. Use `--baseline evaluation/release-development-8.json` when checking the earlier version. Preserve the older failures and live reports separately.
+
+The current comparison uses development-10 and educational edition 2026-12-22.1. The [pinned changes](../scripts/check_scorecard.py) apply one policy identifier and nine citation version fields to development-9. No score, case, expected failure or check changed. Pass `--baseline evaluation/release-development-9.json` to compare directly with the previous edition.
