@@ -30,7 +30,7 @@ FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates poppler-utils tesseract-ocr tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
 FROM server AS archive-build
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /archive ./cmd/healthctl-archive
-FROM postgres:16.15-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea AS hospital-backup
+FROM postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8 AS hospital-backup
 COPY --from=archive-build /archive /usr/local/bin/healthctl-archive
 COPY scripts/backup.sh /opt/backup.sh
 COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/healthctl/
